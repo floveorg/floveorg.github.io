@@ -44,7 +44,7 @@ Core category patterns live in dedicated pages: [maintenance](maintenance.md#sys
 
 | Category | Core | Skills |
 |----------|------|--------|
-| `sys` | [maintenance/checkers](skills.md#skill-skills-27) | backy · jsony · optimizy · scripty · skilly · texty · translaty · validaty |
+| `sys` | [maintenance/checkers](skills.md#skill-skills-27) | analyty · backy · jsony · newappy · optimizy · scripty · skilly · texty · translaty · validaty |
 | `authoring` | [draft evidence confirm](skills.md#skill-skills-28) | blogy · brandy · diagramy · narraty |
 | `planning` | [decide before writing](skills.md#skill-skills-29) | flovy · questy · questy-manager · questy-html · questy-tasky-flove |
 | `utility` | [controlled execution](skills.md#skill-skills-30) | tasky · updaty · updaty-apk |
@@ -57,6 +57,7 @@ or `blogy`) is an authoring, planning or utility skill, not a checker.
 
 ## Skills
 
+- https://flove.org/development/standards/data/ai/skills/analyty/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/backy/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/blogy/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/brandy/SKILL.md
@@ -64,6 +65,7 @@ or `blogy`) is an authoring, planning or utility skill, not a checker.
 - https://flove.org/development/standards/data/ai/skills/flovy/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/jsony/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/narraty/SKILL.md
+- https://flove.org/development/standards/data/ai/skills/newappy/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/optimizy/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/questy/SKILL.md
 - https://flove.org/development/standards/data/ai/skills/questy-manager/SKILL.md

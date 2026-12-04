@@ -49,7 +49,7 @@ python3 tools/dev/checks/validaty-static.py
 
 ## Skills
 
-`brandy` marks/tour · `texty` copy · `translaty` i18n · `validaty` contract ·
+`newappy` new-app placement · `brandy` marks/tour · `texty` copy · `translaty` i18n · `validaty` contract ·
 `optimizy` polish · `updaty` release · `jsony` routing audit.
 
 ## Traps

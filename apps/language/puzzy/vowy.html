@@ -172,9 +172,12 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}
   }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 </style>
 </head>
 <body>
+<h1 class="sr-only">Vowy</h1>
 
 <main>
   <p class="kicker" id="kicker"></p>
@@ -397,6 +400,74 @@
     }, 5000);
   });
 })();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "vowy",
+  "status": "complete",
+  "fields": [
+    { "id": "word", "label": "Word", "type": "text" },
+    { "id": "vow", "label": "Vow", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) {
+    try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); }
+    catch (_) { return null; }
+  },
+  set: function (key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (_) { return false; }
+  }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: 'vowy', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var el = document.getElementById('word');
+    var word = el ? el.textContent.trim() : '';
+    return {
+      schema: 'flove-portrait/1',
+      app: 'vowy',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: word ? 'A vow to ' + word : 'No vow yet',
+      rows: word ? [{ title: 'Vow', items: [word] }] : []
+    };
+  },
+  validate: function (p) {
+    return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] };
+  },
+  consult: function () {
+    var p = window.flovePortrait.get();
+    return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows };
+  },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'vowy-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], 'vowy-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: 'Vowy' });
+    }
+    return Promise.resolve();
+  },
+  conformance: function () {
+    var p = window.flovePortrait.get();
+    return { ok: window.flovePortrait.validate(p).ok, app: 'vowy', schema: p.schema, rows: p.rows.length };
+  }
+};
 </script>
 </body>
 </html>

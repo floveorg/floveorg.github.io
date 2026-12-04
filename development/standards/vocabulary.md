@@ -525,6 +525,11 @@ influence > 0 and hats are selected. `risk` is the black counterpart of heart
 and shares **Inside**. App/field data comes from `tools/apps/routing.json`
 (`apps[].fields`); do not derive a second field catalog.
 
+**Frontend ↔ canonical.** The category names above are frontend synonyms; the
+canonical field names and the primary/secondary colour rule live in one table:
+[`apps.md#frontend-synonyms`](frontend/apps/apps.md#frontend-synonyms). Link
+there; do not copy the mapping.
+
 ### Flat field index (technical)
 
 - Every app with a `flove-fields/1` manifest exposes **`window.floveFieldsFlat()`**:

@@ -7,9 +7,9 @@ topic: experience
 kind: topic
 status: stable
 html_place: ["#apps"]
-owns: ["UX tiers", "model labels", "pending surfaces"]
-updated: 2026-11-21
-read_next: ["#ux-flags-evidence", "#ux-1318-minimums", "#ux-audit-scope", "#ux-frontend-stages", "#ux-experience-stages", "#ux-experience-plan", "#ux-visual-craft-plan", "#exp-quality-03", "#exp-quality-05", "#exp-quality-06", "#exp-tours-02", "#exp-quality-09", "#exp-quality-10", "#exp-quality-11", "#exp-quality-12", "#exp-tours-05", "#exp-quality-13", "#exp-tours-06"]
+owns: ["UX tiers", "model labels", "pending surfaces", "analytics gate"]
+updated: 2026-12-04
+read_next: ["#ux-flags-evidence", "#ux-1318-minimums", "#exp-analytics", "#ux-audit-scope", "#ux-frontend-stages", "#ux-experience-stages", "#ux-experience-plan", "#ux-visual-craft-plan", "#exp-quality-03", "#exp-quality-05", "#exp-quality-06", "#exp-tours-02", "#exp-quality-09", "#exp-quality-10", "#exp-quality-11", "#exp-quality-12", "#exp-tours-05", "#exp-quality-13", "#exp-tours-06"]
 CONTEXT:END -->
 
 # Experience
@@ -201,6 +201,26 @@ They are historical evidence, not current build targets.
 ## Execute the visual-craft plan in Stages
 
 > Owner: experience. Canonical UX item for `levels-14`; evidence lives in the register.
+
+<a id="exp-analytics"></a>
+## Analytics gate (§14) — views, comparisons, advice, stats
+
+> Owner: [`summary.md#1317-analytics`](../summary.md#1317-analytics) for the
+> contract and [`§13.9.1–§13.9.3`](../summary.md#1391-placement-views) for the
+> views. This section owns only the pass/fail checks; it does not restate the
+> ladder, schema or privacy rationale.
+
+| # | Check | Pass when | Standard |
+|---|---|---|---|
+| 1 | Local and clearable | total time visible; reset clears only `flove:<app>:*`; no network | §13.17 A1 |
+| 2 | Versioned run | one `v`, stable ids, bounded events | §13.17 A2 |
+| 3 | Export round-trips | JSON → import → same run | §13.12 + A2 |
+| 4 | Insight is honest | every figure traces to a source; no score | §13.17 A3 |
+| 5 | Advice is evidenced | each advice has a lens (`flaws` · `careMore` · `careLess`), evidence and confidence/min `n` | §13.9.3 + A4 |
+| 6 | Views are accessible | slots + reading order; DOM order matches; not colour/position alone | §13.9.1 |
+| 7 | Comparison is sized | `N`, `D`, 20% / 33%; empty state below min `n` | §13.9.2 |
+| 8 | Benchmark is opt-in | consent, k-anonymity, revoke | §13.17 A5 |
+| 9 | A11y / i18n | tabs, `aria-live`, bilingual strings, reduced motion | §13.2 + floor |
 
 ## Sources
 

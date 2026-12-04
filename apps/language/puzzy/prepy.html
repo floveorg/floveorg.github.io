@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prepy</title>
+<title>Prepy · FLOVE</title>
+<meta name="description" content="Arrange prepositions across two sides and save a prepared pair.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   :root{
@@ -153,6 +154,7 @@
 </style>
 </head>
 <body>
+<h1 class="sr">Prepy</h1>
   <main class="stage">
     <div class="controls">
       <button type="button" class="ctl" id="moreBtn">More</button>
@@ -404,6 +406,80 @@
 
   renderPair();
 })();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "prepy",
+  "status": "complete",
+  "fields": [
+    { "id": "left", "label": "Left side", "type": "text" },
+    { "id": "right", "label": "Right side", "type": "text" },
+    { "id": "prepositions", "label": "Prepositions", "type": "text[]" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) {
+    try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); }
+    catch (_) { return null; }
+  },
+  set: function (key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (_) { return false; }
+  }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: 'prepy', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var left = (document.getElementById('sideLeft') || {}).textContent || '';
+    var right = (document.getElementById('sideRight') || {}).textContent || '';
+    var prep = (document.getElementById('prepySelection') || {}).textContent || '';
+    left = left.trim(); right = right.trim(); prep = prep.trim();
+    return {
+      schema: 'flove-portrait/1',
+      app: 'prepy',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: prep ? prep + ': ' + left + ' → ' + right : left + ' → ' + right,
+      rows: [
+        { title: 'Pair', items: [left + ' → ' + right] },
+        { title: 'Prepositions', items: prep ? prep.split(', ').filter(Boolean) : [] }
+      ]
+    };
+  },
+  validate: function (p) {
+    return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] };
+  },
+  consult: function () {
+    var p = window.flovePortrait.get();
+    return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows };
+  },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'prepy-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], 'prepy-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: 'Prepy' });
+    }
+    return Promise.resolve();
+  },
+  conformance: function () {
+    var p = window.flovePortrait.get();
+    return { ok: window.flovePortrait.validate(p).ok, app: 'prepy', schema: p.schema, rows: p.rows.length };
+  }
+};
 </script>
 </body>
 </html>

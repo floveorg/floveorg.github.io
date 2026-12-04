@@ -59,6 +59,7 @@ EXPECTED_TICKETS = 37
 EXPECTED_ROWS = 77
 EXPECTED_TASKS = 1566
 EXPECTED_ARCHIVED = 872
+EXPECTED_SKILLS = 22
 EFFORTS = ("easiest", "easy", "medium", "hard", "hardest")
 
 def L(es, en):
@@ -1559,8 +1560,9 @@ def do_check():
         if f.get("title_es") and not f.get("title"):
             errors.append("%s: bilingual feature needs title" % f.get("id"))
     skills = data.get("skills") or []
-    if len(skills) != 20:
-        errors.append("expected 20 skills in the canonical registry (jev excluded)")
+    if len(skills) != EXPECTED_SKILLS:
+        errors.append("expected %d skills in the canonical registry (jev excluded)"
+                      % EXPECTED_SKILLS)
     # Skills chips, rows and registry must agree on category and count.
     chips = {}
     for cat, num in re.findall(r'data-filter="skill:([a-z]+)">[^<]*·\s*(\d+)</button>', html):

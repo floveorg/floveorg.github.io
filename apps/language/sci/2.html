@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>×2 / ÷2</title>
+<title>×2 / ÷2 · FLOVE</title>
+<meta name="description" content="Double a number and halve it back, with the digital-root cycle on an enneagram.">
 <style>
 :root{
   --paper:#f3efe3;
@@ -148,6 +149,8 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 .enneagram:focus-visible{outline:3px solid var(--red);outline-offset:8px;border-radius:50%}
+.enneagram-btn{background:none;border:0;padding:0;display:block;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.enneagram-btn:focus-visible{outline:3px solid var(--red);outline-offset:8px;border-radius:50%}
 .enneagram-ring{fill:none;stroke:var(--blue);stroke-width:4}
 .enn-dot{fill:var(--muted);transition:fill .2s ease,opacity .3s ease}
 .enn-dot.hit{fill:var(--ink)}
@@ -214,26 +217,30 @@ body{
   .stage .readout{width:100%}
   .enneagram{width:min(260px,74vw)}
 }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 </style>
 </head>
 <body>
+<h1 class="sr-only">×2 / ÷2</h1>
 <main class="app idle" aria-label="Double and halve">
   <div class="stage">
     <div class="readout big" id="doublesBox">
       <span class="val" id="doublesVal" aria-live="polite">0</span>
-      <div class="cycle" id="cycle" aria-label="Digital sum cycle"></div>
+      <div class="cycle" id="cycle" role="group" aria-label="Digital sum cycle"></div>
       <span class="halves empty" id="halvesVal" aria-live="polite">—</span>
     </div>
 
-    <svg class="enneagram" id="enneagram" viewBox="0 0 260 260"
-         role="button" tabindex="0" aria-label="Start from 0">
+    <button class="enneagram-btn" id="enneagram-btn" type="button" aria-label="Start from 0">
+      <svg class="enneagram" id="enneagram" viewBox="0 0 260 260" aria-hidden="true">
       <circle cx="130" cy="130" r="100" class="enneagram-ring"></circle>
       <g id="ennTri"></g>
       <g id="ennLines"></g>
       <g id="ennPoints"></g>
       <text class="enn-center" id="ennCenter" x="130" y="130"
             aria-hidden="true">0</text>
-    </svg>
+      </svg>
+    </button>
   </div>
 
   <p class="lol" id="lol" role="status" aria-live="polite">lol message</p>
@@ -277,6 +284,7 @@ body{
   var halvesVal = document.getElementById("halvesVal");
   var cycleEl = document.getElementById("cycle");
   var ennEl = document.getElementById("enneagram");
+  var ennBtn = document.getElementById("enneagram-btn");
   var ennTriG = document.getElementById("ennTri");
   var ennLines = document.getElementById("ennLines");
   var ennPoints = document.getElementById("ennPoints");
@@ -478,7 +486,7 @@ body{
     doublesVal.classList.toggle("empty", doubles === null);
     halvesVal.classList.toggle("empty", halves === null);
     ennCenter.textContent = clicks === 0 ? "0" : "×2";
-    ennEl.setAttribute("aria-label", clicks === 0
+    ennBtn.setAttribute("aria-label", clicks === 0
       ? "Start from 0"
       : "Double: multiply by 2 and halve the halves");
     appEl.classList.toggle("idle", clicks === 0);
@@ -535,13 +543,7 @@ body{
     }
   }
 
-  ennEl.addEventListener("click", step);
-  ennEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      step();
-    }
-  });
+  ennBtn.addEventListener("click", step);
   doublesBox.addEventListener("click", step);
 
   document.addEventListener("keydown", function (e) {
@@ -552,6 +554,61 @@ body{
   resetEnn();
   render(false);
 })();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "2",
+  "status": "complete",
+  "fields": [
+    { "id": "doubles", "label": "Doubles", "type": "text" },
+    { "id": "halves", "label": "Halves", "type": "text" },
+    { "id": "root", "label": "Digital root", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) { try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); } catch (_) { return null; } },
+  set: function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: '2', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var d = (document.getElementById('doublesVal') || {}).textContent || '';
+    var h = (document.getElementById('halvesVal') || {}).textContent || '';
+    var r = (document.getElementById('ennCenter') || {}).textContent || '';
+    return {
+      schema: 'flove-portrait/1',
+      app: '2',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: 'Double and halve: ' + d.trim() + ' / ' + h.trim(),
+      rows: [
+        { title: 'Doubles', items: [d.trim()] },
+        { title: 'Halves', items: [h.trim()] },
+        { title: 'Digital root', items: [r.trim()] }
+      ]
+    };
+  },
+  validate: function (p) { return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] }; },
+  consult: function () { var p = window.flovePortrait.get(); return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows }; },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '2-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], '2-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: '×2 / ÷2' });
+    return Promise.resolve();
+  },
+  conformance: function () { var p = window.flovePortrait.get(); return { ok: window.flovePortrait.validate(p).ok, app: '2', schema: p.schema, rows: p.rows.length }; }
+};
 </script>
 </body>
 </html>

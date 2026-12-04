@@ -87,7 +87,7 @@ switch flips every string.
 
 → https://flove.org/development/standards/frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json
 → https://flove.org/development/standards/frontend/experience/experience.md
-→ https://flove.org/development/standards/frontend/frontend.md (§13.17 · §13.2)
+→ https://flove.org/development/standards/frontend/summary.md#1317-analytics (§13.17 · §13.2)
 → https://flove.org/development/standards/vocabulary.md
 → https://flove.org/development/standards/community/language/language.md
 → https://flove.org/development/standards/frontend/experience/experience.md (honest exchange)

@@ -14,7 +14,7 @@ CONTEXT:END -->
 
 # Sys — maintenance and checkers
 
-Core guidance for `sys` skills: `backy · jsony · optimizy · scripty · skilly · texty · translaty · validaty`.
+Core guidance for `sys` skills: `analyty · backy · jsony · optimizy · scripty · skilly · texty · translaty · validaty`.
 
 Reference this page from sys skills instead of restating shared rules.
 

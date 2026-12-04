@@ -8,7 +8,7 @@ kind: topic
 status: stable
 html_place: ["#apps"]
 owns: ["App rollout", "tiers", "frontend build"]
-updated: 2026-11-21
+updated: 2026-12-04
 read_next: ["#app-tree-05", "#app-tree-06", "#app-tree-07", "#app-tree-08", "#app-tree-09", "#app-tree-10", "#app-shell-05", "#app-shell-06", "#app-shell-07", "#app-shell-08", "#app-shell-09", "#app-shell-10", "#app-visual-05", "#app-shell-13", "#app-tree-13", "#app-shell-11", "#app-visual-06", "#app-tree-14", "#app-shell-12", "#app-visual-07"]
 CONTEXT:END -->
 
@@ -271,6 +271,28 @@ The orthogonal **View: Apps | Dev** switch and Dev layer chips live only in
 A `check-types-sync.py` gate is **pending**: see `GATE01` in
 [`development/tasks/pendings.md`](https://flove.org/development/tasks/pendings.md).
 Until it lands, this paragraph is the only contract and no checker enforces it.
+
+<a id="frontend-synonyms"></a>
+### Frontend synonyms → canonical fields
+
+The frontend uses five category names; `whole/` and `docs/` use the canonical
+field names. This table is the one mapping — consumers link here instead of
+keeping a second copy. The **primary** colour is the frontend category colour;
+the **secondary** is the canonical field accent.
+
+| Frontend synonym | Primary colour | Canonical field | Secondary colour |
+|---|---|---|---|
+| `inside` | `#ff9b5e` | Metaphysics | `#ff5a3c` |
+| `language/sci` | `#6ed089` | Science | `#3b82f6` |
+| `mating` | `#ffd84d` | Biology | `#22a06b` |
+| `language` (`ling`) | `#6ed089` | Linguistics | `#8b5cf6` |
+| `social` / `psychosocial` | `#5ea4e6` | Psychosocial | `#e0499b` |
+| ↳ `economy` | `#6b6bd9` | ↳ Economy (child of Psychosocial) | `#e0499b` |
+
+Economy is a child of Psychosocial in `whole/`; it keeps its own frontend colour
+but shares the Psychosocial canonical accent. The frontend colour table is
+[`vocabulary.md#hats-colours`](https://flove.org/development/standards/vocabulary.md#hats-colours);
+this table adds the canonical side and the two-colour rule.
 
 <a id="app-tree-05"></a>
 ## App tree with a manifest per route: inventory and owner

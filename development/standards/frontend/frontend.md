@@ -764,6 +764,7 @@ too: reach for the simplest medium that carries the meaning.
 
 <a id="1312-model"></a><a id="1312-share"></a><a id="1312-renderer"></a>
 <a id="1312-exceptions"></a><a id="1312-conformance"></a><a id="1312-distro"></a>
+<a id="1312-analytics"></a>
 
 Goddy is the reference. The `/jsony` skill audits this contract: `jsony --app <id>` for one app's surface, `--strict` for the backbone. The former `/exporty` skill is archived; its unique runtime checks — rendered card, full round-trip, card parity, share runtime and empty state — live in `data/ai/skills/jsony/export-surface.md`.
 
@@ -772,9 +773,9 @@ Goddy is the reference. The `/jsony` skill audits this contract: `jsony --app <i
 | | What it is | Where it lives | Names |
 |---|---|---|---|
 | **Summary section** | the live panel an app builds from the filled fields: phrase, raters, views | inside the app; `window.floveSummary` exposes its model; Appy stores a published copy as `rec.portrait` | “summary”, `floveSummary`, `rec.portrait` |
-| **Portrait file** | the JSON exported *from* that section: `flove-portrait/1` with phrase + rows | a downloaded file, `<app>-portrait.json`, re-importable and renderable | “portrait”, `flovePortrait`, `<app>-portrait.json` |
+| **Portrait file** | the export *from* that section: `flove-portrait/1` JSON with phrase + rows, plus the HTML card from the same rows | two downloaded files, `<app>-portrait.json` and `<app>-portrait.html`, re-importable and renderable | “portrait”, `flovePortrait`, `<app>-portrait.json` · `<app>-portrait.html` |
 
-The model is **JSON, with an optional HTML card from the same rows**. Every app exports one JSON file; an app that ships Save HTML emits its card in the same pass. The former six-format contract survives only in the documented exceptions below. **Appy is the renderer of portraits**; a profile record stores the portrait (`rec.portrait`). Apps own the summary section; the file it emits is the portrait. The summary panel itself stays owned by §13.9 / `summary.md` and is not restated here.
+The model is **JSON plus an HTML card from the same rows**. Every app exports both by default: one `flove-portrait/1` JSON file and one `<app>-portrait.html` card generated in the same pass. An app with no visual card may omit HTML only as a documented exception; it is not the default. The former six-format contract survives only in the documented exceptions below. **Appy is the renderer of portraits**; a profile record stores the portrait (`rec.portrait`). Apps own the summary section; the file it emits is the portrait. The summary panel itself stays owned by §13.9 / `summary.md` and is not restated here.
 
 Built once per export from the summary model:
 
@@ -789,7 +790,8 @@ Built once per export from the summary model:
   summary: { text, edited: true },       // optional: the editable summary box
   words: [ … ],                          // flattened items (optional)
   completeness: { layers, total },
-  stats: { … },                          // app-specific counters (optional)
+  stats: { … },                          // flat display counters (optional)
+  analytics: { … },                      // run history (optional; shape in §13.17)
   consent: { share, purposes: ['self-reflection','export'] },
   source: { url }
 }
@@ -797,11 +799,13 @@ Built once per export from the summary model:
 
 `rows[]` is the only required payload beyond the identity fields; `phrase` and `words` feed the renderer. API: `window.flovePortrait.get / validate / consult / merge / selfTest / toSummary / toAgent`, with `window.flovePort`, `window.floveImport` and `window.floveSummary` as older fallbacks. JSON keys stay stable English; only prose follows the active language.
 
-**Parity.** One row per filled item (or app-defined group), no invented data, no dropped items; empty fields are omitted, not exported as blanks. Re-import must return the same phrase and rows. **Hostile input.** `JSON.stringify` escapes; no manual string building for the portrait. **Filename.** `<app>-portrait.json`, with no localized suffix; Appy also accepts legacy `<app>-summary.json` uploads, matched by app slug.
+**Analytics block.** Run history rides in the same file as the optional `analytics` block, never as a second download. The block shape and the run schema are owned by [`summary.md#1317-analytics`](summary.md#1317-analytics); this section owns only its place in the envelope and its round-trip. `stats` stays a flat display snapshot; `analytics.runs` is the auditable history. An app with no run history omits the key — it never exports an empty array as a placeholder. Advice is derived on read and is **not** exported; only runs and their derived facts travel.
+
+**Parity.** One row per filled item (or app-defined group), no invented data, no dropped items; empty fields are omitted, not exported as blanks. Re-import must return the same phrase and rows. When `analytics` is present, re-import must also return the same runs: validate `v`, migrate explicitly, and reject an unknown future `v` with a clear message rather than coercing it. A failed import leaves the existing history untouched. Export ordering is deterministic, so two exports of one run are byte-identical. **Hostile input.** `JSON.stringify` escapes; no manual string building for the portrait. **Filename.** `<app>-portrait.json`, with no localized suffix; Appy also accepts legacy `<app>-summary.json` uploads, matched by app slug.
 
 #### 13.12.2 · Share
 
-The summary row shows **Magic** then **Share**; the row shape is owned by `summary.md` §13.9, not copied here. **Save** is Share's first item and emits the JSON portrait. Where Save HTML ships it is a second item, generated from the same rows as the JSON. On touch, Share calls the native sheet with the JSON file attached (`navigator.canShare({files})` → `share({files:[portrait]})`), with text-only share and clipboard as fallbacks; no HTML file is attached to Web Share. On desktop it opens the small menu — Save JSON · Email, plus whatever share targets the app offers — so saving is an option of Share, never its sibling.
+The summary row shows **Magic** then **Share**; the row shape is owned by `summary.md` §13.9, not copied here. **Save** is Share's first item and emits **Save JSON + Save HTML**, both generated from the same rows; an app that documents no visual card may omit the HTML item. On touch, Share calls the native sheet with the JSON file attached (`navigator.canShare({files})` → `share({files:[portrait]})`), with text-only share and clipboard as fallbacks; no HTML file is attached to Web Share. On desktop it opens the small menu — Save JSON · Save HTML · Email, plus whatever share targets the app offers — so saving is an option of Share, never its sibling. An app whose Summary is not a persistent panel may host the same two Save items in a floating dock; the items, filenames and rows do not change.
 
 DOM hooks: `#floveSummaryMagic`, `#floveSummaryShare`, `#floveSummaryShareMenu`, `[data-action="save"]`, `[data-action="download"]`, `data-flove-save="json"` — `jsony --summary` reads them. **Share → Appy rollout (2026-11-17).** The standard-tier apps carry the inline `flove-appy-standard` action. It inserts an **Appy** item after Save JSON (or a fixed fallback control when the app's share UI predates the standard), validates `flovePortrait.get()`, writes one `via:'share'` record to `flove:appy:plays` and shows “Saved in your Appy profile · See profile”. The action never uploads: the click is consent and Appy re-validates on read.
 
@@ -1194,34 +1198,17 @@ toggle `inert`; reference `worthing.html` `.magic-arms` ↔ `#magic-open`);
 `visibility 0s linear <dur>` on the close transition so the animation is not cut).
 Panels already `display:none` when closed need nothing.
 
-### 13.17 · Transparent stats — the keys-advanced model (2026-11-18)
+<a id="1317-transparent-stats"></a>
+### 13.17 · Analytics — transparent stats, depth A1–A5 → `Frontend/summary.md#1317-analytics`
 
-Time stats are the only analytics flove allows by default. The shell they sit in
-(menu, tour, metadata, theme, language…) is §13.18; this section is the stats
-contract.
-
-#### The model
-
-`apps/language/puzzy/keys/keys-advanced.html` is the model. Copy the pattern, not the CSS.
-
-- **One pill, collapsed by default.** A ⏱ chip in the floating counters shows
-  total elapsed time; clicking expands it. The first expansion shows a short
-  reassurance line ("Don't feel it as a hurry, it's just a useful fact :)").
-- **Details in the Summary.** Total time, a per-section breakdown, a quick
-  insight ("you spent the most on…"), counters and checks — in the app, not in a
-  separate dashboard.
-- **Local only.** Time lives with the app's own state under `flove:<app>:*` in
-  localStorage. No request, no cookie, no fingerprint, no account. Works offline.
-- **Clearable.** Reset removes every `flove:<app>*` key it owns and nothing else
-  — never `localStorage.clear()`, never the language preference.
-- **Honest.** The UI says what is measured and why; the timer is a fact, not a
-  score, and it never gates content. Reduced motion does not stop it; the number
-  is text, not an animation.
-- **Consent only when data leaves.** If a build ever sends stats, it asks first
-  and says where. Default is no network.
-
-`apps/metas/souls.html` is the earlier version of the panel; keys-advanced is the
-current reference.
+> Full spec moved to the Summary chapter, where the stats panel lives; the
+> `§13.17` label is unchanged. The analytics contract (model, A1–A5 depth,
+> measurement schema, facts/insight/advice, persistence/export/consent) is
+> owned by [`Frontend/summary.md#1317-analytics`](summary.md#1317-analytics).
+> Per-page gate: [`experience.md#exp-analytics`](experience/experience.md#exp-analytics).
+> Runner: [`analyty`](https://flove.org/development/standards/data/ai/skills/analyty/SKILL.md)
+> (read-only audit, `analyty1–5`).
+> App example: [`apps/metas/cathy-analytics.md`](https://flove.org/apps/metas/cathy-analytics.md).
 
 ### 13.18 · Stages — 3 minimum · 4 function · 5 craft
 
@@ -1230,7 +1217,7 @@ row's minimum is missing, the app does not pass. Level 4 adds a concrete deeper
 job per section; level 5 is the finished craft. Skip sections the app does not
 have, and say so.
 
-The a11y floor in [`contract.md#the-floor`](https://flove.org/contract.md#the-floor) and the stats in §13.17 are part of every
+The a11y floor in [`contract.md#the-floor`](https://flove.org/contract.md#the-floor) and the analytics in [`summary.md#1317-analytics`](summary.md#1317-analytics) are part of every
 minimum. A dash means the section is not required at that level; if the app ships
 it, it must still be usable.
 
@@ -1246,7 +1233,7 @@ Section-level UX status remains in `development/index.html` (`#data-ux`); applie
 | **Menu** | One topbar; mark + `<App> · FLOVE`; ☰ opens; every item reachable by keyboard; Esc / outside closes; focus returns to the trigger. | Menu level matches the app; About · Language · Theme · Tour present; related apps listed. | Collapse/expand the bar, search row at advanced+, state remembered, no layout shift. | `optimizy1` · validaty · §13.5 |
 | **Tour** | Ten slides; loud the first time, re-openable from the menu; keyboard and close work; progress shown. | Skip and resume; remembers "seen"; every slide deep-linkable. | Contextual entry from each section; the tour updates with new features; reduced-motion safe. | `optimizy1` · validaty · §13.6 |
 | **Metadata** | `<title>App · FLOVE</title>`; one-line description; app-mark favicon; `lang`; basic Open Graph. | OG image/card; canonical URL; slogan and about match `flove-fields`. | Share preview tested; localized metadata; no stale title or description. | `optimizy2` · jsony · §13.10 |
-| **Stats** | Local only; total time; reset clears only the app's keys; honest copy; no network. | Per-section breakdown, one insight, counters and checks; works offline. | Trends and comparisons; export or clear per section; privacy statement in the app. | `optimizy3–5` · §13.17 |
+| **Stats** | Local only; total time; reset clears only the app's keys; honest copy; no network. | Per-section breakdown, one insight, counters and checks; works offline. | Trends and comparisons; export or clear per section; privacy statement in the app. | `optimizy3–5` · analyty · §13.17 · [`summary.md#1317-analytics`](summary.md#1317-analytics) |
 | **Summary** | Selections visible; empty state; no dead end. | Portrait export; re-entry; copy and share. | Live preview, undo, jump to the section that needs attention. | `optimizy2` · export · §13.9 |
 | **Export/share** | Save/download works; valid JSON. | Import round-trip; native share; stable filename and date. | QR/link, schema version, recovery from a failed import. | `optimizy2` · `jsony --app` · §13.12 |
 | **Forms** | Labels, required marks, visible error text, focus to the first error. | Validate on blur; draft/autosave; undo. | Inline help, smart defaults, progress, no data loss offline. | `optimizy1` · validaty · §13.3 |

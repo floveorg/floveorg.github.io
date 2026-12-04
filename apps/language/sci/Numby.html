@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Numby</title>
+<title>Numby · FLOVE</title>
+<meta name="description" content="Explore number relations across every x with y pair.">
 <style>
 :root{
   --paper:#f3efe3;
@@ -267,9 +268,16 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
   .ask,.block{border-radius:10px}
   .props{font-size:.8rem}
 }
+.sub-tight{margin:.75rem 0 0}
+.num{text-align:right}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
+<h1 class="sr-only">Numby</h1>
 <main class="app">
   <section class="ask" aria-label="Pick two digits">
     <button class="relate" id="relate" type="button">Relate</button>
@@ -289,7 +297,7 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
   </section>
 
   <section class="stats-panel" id="stats-panel" hidden aria-live="polite">
-    <div class="block" aria-labelledby="broad-h">
+    <div class="block" role="group" aria-labelledby="broad-h">
       <h2 id="broad-h">The whole picture</h2>
       <p class="sub" id="broad-sub"></p>
       <div class="broad-facts" id="broad-facts"></div>
@@ -301,10 +309,10 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
         </table>
       </div>
       <div class="scale"><span>fewer relations</span><i id="scale-bar"></i><span>more</span></div>
-      <p class="sub" style="margin:.75rem 0 0">Every cell is an x with y pair. Pick a relation area to recolour the map by it, then open a pair below to jump into its full breakdown.</p>
+      <p class="sub sub-tight">Every cell is an x with y pair. Pick a relation area to recolour the map by it, then open a pair below to jump into its full breakdown.</p>
     </div>
 
-    <div class="block" id="pair-block" aria-labelledby="pair-h">
+    <div class="block" id="pair-block" role="group" aria-labelledby="pair-h">
       <h2 id="pair-h">x with y</h2>
       <p class="sub" id="pair-sub"></p>
       <nav class="pair-nav" id="pair-nav" aria-label="Jump to a first digit"></nav>
@@ -314,7 +322,7 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
   </section>
 
   <section class="out" id="out" hidden aria-live="polite">
-    <section class="block" aria-labelledby="shared-h">
+    <section class="block" role="group" aria-labelledby="shared-h">
       <h2 id="shared-h">Shared properties</h2>
       <ul class="shared" id="shared"></ul>
       <p class="shared-note" id="shared-note"></p>
@@ -325,7 +333,7 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th scope="col">Expression</th><th scope="col">Result</th><th scope="col" style="text-align:right">Properties</th></tr>
+            <tr><th scope="col">Expression</th><th scope="col">Result</th><th scope="col" class="num">Properties</th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
@@ -337,13 +345,13 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
   </section>
 
   <section class="stats-panel" id="more-panel" hidden aria-live="polite">
-    <div class="block" aria-labelledby="hier-h">
+    <div class="block" role="group" aria-labelledby="hier-h">
       <h2 id="hier-h">Relatedness hierarchy</h2>
       <p class="sub" id="hier-sub"></p>
       <ol class="hier" id="hier"></ol>
     </div>
 
-    <div class="block" aria-labelledby="heat-h">
+    <div class="block" role="group" aria-labelledby="heat-h">
       <h2 id="heat-h">Relation map</h2>
       <p class="sub">Each cell counts the relations a combination has in that area. Deeper colour means more than its neighbours in the same column.</p>
       <div class="table-wrap">
@@ -928,6 +936,61 @@ tbody tr:hover td{background:rgba(120,110,88,.05)}
   moreBtn.addEventListener('click', () => togglePanel('more'));
   statsBtn.addEventListener('click', () => togglePanel('stats'));
 })();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "numby",
+  "status": "complete",
+  "fields": [
+    { "id": "a", "label": "First digit", "type": "text" },
+    { "id": "b", "label": "Second digit", "type": "text" },
+    { "id": "relations", "label": "Relations", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) { try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); } catch (_) { return null; } },
+  set: function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: 'numby', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var a = (document.getElementById('a') || {}).value || '';
+    var b = (document.getElementById('b') || {}).value || '';
+    var out = (document.getElementById('out') || {}).textContent || '';
+    out = out.replace(/\s+/g, ' ').trim();
+    return {
+      schema: 'flove-portrait/1',
+      app: 'numby',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: a && b ? a + ' with ' + b : 'Pick two digits',
+      rows: [
+        { title: 'Pair', items: [a && b ? a + ' with ' + b : ''] },
+        { title: 'Relations', items: out ? [out.slice(0, 400)] : [] }
+      ]
+    };
+  },
+  validate: function (p) { return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] }; },
+  consult: function () { var p = window.flovePortrait.get(); return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows }; },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'numby-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], 'numby-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: 'Numby' });
+    return Promise.resolve();
+  },
+  conformance: function () { var p = window.flovePortrait.get(); return { ok: window.flovePortrait.validate(p).ok, app: 'numby', schema: p.schema, rows: p.rows.length }; }
+};
 </script>
 </body>
 </html>

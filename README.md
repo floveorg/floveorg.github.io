@@ -147,6 +147,7 @@ MD heading.
 | [contract.md#the-floor](https://flove.org/contract.md#the-floor) | validaty |
 | [frontend.md §13.12](https://flove.org/development/standards/frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json) | jsony |
 | [§13.18 usability levels](https://flove.org/development/standards/frontend/frontend.md#1318-stages-3-minimum-4-function-5-craft) | optimizy |
+| [§13.17 analytics](https://flove.org/development/standards/frontend/summary.md#1317-analytics) | analyty |
 | [frontend/frontend.md](https://flove.org/development/standards/frontend/frontend.md) | translaty |
 | [vocabulary.html](https://flove.org/development/standards/vocabulary.html) | texty |
 | [skills/README.md](https://flove.org/development/standards/data/ai/skills/README.md) | skilly |
@@ -178,15 +179,15 @@ Standards with their own deep chapter link to `Frontend/…`; the rest live inli
 | 13.6 | **Onboarding** | **MANDATORY** — loud first time, discrete after |
 | 13.7 | [**Canonical vocabulary**](development/standards/vocabulary.md) | `entry-` `labeler-` `wizard-` `step-` … (was `ray-`/`bot-`) |
 | 13.8 | [**Counters**](development/standards/frontend/frontend.md#138-counters) | floating arcade chips (no tier gate) |
-| 13.9 | [**Summary panel**](development/standards/frontend/summary.md) | phrase + editable summary box + global Copy + Magic General/Custom · Share (Save/Appy/Telegram/More) |
+| 13.9 | [**Summary panel**](development/standards/frontend/summary.md) | phrase + editable summary box + views · comparisons · advice + global Copy + Magic/Share |
 | 13.10 | **Nav-tab title** | `<App> · FLOVE` (favicon · name · brand) |
 | 13.11 | **Surfaces** | the medium axis (hardware · 2D · 3D · AR · VR) |
-| 13.12 | [**Export & share**](development/standards/frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json) | **JSON + optional HTML card**: `flove-portrait/1` + Rendery; `fivy` keeps its separate card/ZIP exporter; keys/souls/worthing are standard targets |
+| 13.12 | [**Export & share**](development/standards/frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json) | **JSON + HTML card** by default: `flove-portrait/1` + Rendery; `fivy` keeps its separate card/ZIP exporter; keys/souls/worthing are standard targets |
 | 13.13 | **Locking** | method (Low · Mid · High) × trigger (pass · threshold) |
 | 13.14 | **Contrast / theme** | light↔dark ◐ toggle; shared `flove:theme` key |
 | 13.15 | [**Publish to Appy**](development/standards/frontend/frontend.md#flove-publish-to-appy-1315) | Share → **Appy** one-click (local play) + Appy auto-render; writer trio archived; manual upload fallback |
 | 13.16 | **CSS pattern catalog** | shared interaction classes (`flove-focus`, `flove-lift`, …) |
-| 13.17 | **Transparent stats** | local, clearable time stats — the keys-advanced model (no third party) |
+| 13.17 | [**Analytics**](development/standards/frontend/summary.md#1317-analytics) | transparent stats + A1–A5 depth — local, clearable, no third party (child of Summary) |
 | 13.18 | **Stages** | 3 minimum · 4 function · 5 craft, per section |
 | 13.19 | **Design tokens** | colours, radii, motion — from `flove.css` |
 | 13.20 | **Data depth levels** | MD → JSON → HTML card ladder |

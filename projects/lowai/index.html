@@ -1140,8 +1140,8 @@ code {
             <div class="copy-row">
               <button class="btn btn-primary" type="button" id="copyPromptBtn">Copy prompt</button>
             </div>
-            <div class="copy-output" id="copyOutput" hidden>
-              <p class="copy-output-label">I copied this text below. I can edit it before copying again:</p>
+            <div class="copy-output" id="copyOutput">
+              <p class="copy-output-label">This is the text that gets copied. Edit it before copying:</p>
               <textarea class="copy-output-text" id="copyOutputText" rows="10" spellcheck="false"></textarea>
             </div>
             <p class="copy-status" id="copyStatus" aria-live="polite"></p>
@@ -2014,13 +2014,14 @@ code {
       var resetBtn = document.getElementById('phrasesReset');
       var managerBtn = document.getElementById('phrasesManager');
       var copyBtn = document.getElementById('copyPromptBtn');
-      var copyOutput = document.getElementById('copyOutput');
       var copyOutputText = document.getElementById('copyOutputText');
       var status = document.getElementById('copyStatus');
       var decisionWrap = document.getElementById('decisionProfileWrap');
       var decisionCb = document.getElementById('decisionProfile');
       var decisionExplain = document.getElementById('decisionProfileExplain');
       if (!list || !copyBtn) return;
+
+      var DEFAULT_PROMPT = 'See lowai.org#Agents.md section and suggest me a set of phrases from it that will better improve my workflow';
 
       function visibleCount(d) { return d.page >= 5 ? d.items.length : 4 + d.page * 4; }
       function render() {
@@ -2057,6 +2058,7 @@ code {
         if (resetBtn) resetBtn.classList.toggle('hidden', !atEnd);
         if (managerBtn) managerBtn.classList.add('hidden');
         if (decisionWrap) decisionWrap.hidden = active !== 'flove';
+        if (buildPrompt().trim()) refreshOutput();
       }
       function buildPrompt() {
         var groups = [];
@@ -2072,15 +2074,14 @@ code {
         return 'Please review the following instructions not to conflict with my actual ones (show me before editing if so) and add them directly to my AGENTS.md file if not:\n\n' + groups.join('\n\n');
       }
       function refreshOutput() {
-        if (copyOutput && !copyOutput.hidden) {
-          copyOutput.hidden = true;
-          if (status) status.textContent = 'Selections changed — Copy prompt to refresh.';
-        }
+        if (!copyOutputText) return;
+        var text = buildPrompt();
+        copyOutputText.value = text.trim() ? text : DEFAULT_PROMPT;
+        if (status) status.textContent = '';
       }
       document.querySelectorAll('.profile-chip').forEach(function (btn) {
         btn.addEventListener('click', function () {
           active = btn.getAttribute('data-profile');
-          if (copyOutput) copyOutput.hidden = true;
           if (status) status.textContent = '';
           render();
         });
@@ -2090,7 +2091,7 @@ code {
         if (!active) return;
         var d = state[active];
         d.items.forEach(function (item, i) { item.text = d.phrases[i]; item.checked = false; });
-        d.page = 0; render(); if (status) status.textContent = 'Reset to defaults.';
+        d.page = 0; render(); refreshOutput(); if (status) status.textContent = 'Reset to defaults.';
       });
       function fallbackCopy(text, done) {
         var ta = document.createElement('textarea');
@@ -2100,14 +2101,16 @@ code {
         document.body.removeChild(ta);
       }
       if (copyBtn) copyBtn.addEventListener('click', function () {
-        var text = copyOutput && !copyOutput.hidden ? copyOutputText.value : buildPrompt();
+        var text = copyOutputText ? copyOutputText.value : buildPrompt();
+        if (!text.trim()) text = buildPrompt();
         if (!text.trim()) { if (status) status.textContent = 'Select at least one phrase.'; return; }
-        if (copyOutput) { copyOutput.hidden = false; copyOutputText.value = text; }
-        function done() { if (status) status.textContent = ''; }
+        if (copyOutputText) copyOutputText.value = text;
+        function done() { if (status) status.textContent = 'Copied.'; }
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
         else fallbackCopy(text, done);
       });
       if (decisionCb) decisionCb.addEventListener('change', function () { if (decisionExplain) decisionExplain.hidden = !decisionCb.checked; refreshOutput(); });
+      if (copyOutputText) copyOutputText.value = DEFAULT_PROMPT;
       render();
     })();
 

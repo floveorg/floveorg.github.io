@@ -57,7 +57,7 @@ page below; the Work · AI → Skills registry and `README.md` mirror the same
 value. `skilly.py` checks all three and fails on a broken category anchor. This
 chapter is the index/catalog; the detail lives in the flat pages below.
 
-- <a id="skill-skills-27"></a>[Sys — maintenance and checkers](maintenance.md#sys-maintenance-and-checkers) — `backy · jsony · optimizy · scripty · skilly · texty · translaty · validaty`
+- <a id="skill-skills-27"></a>[Sys — maintenance and checkers](maintenance.md#sys-maintenance-and-checkers) — `analyty · backy · jsony · newappy · optimizy · scripty · skilly · texty · translaty · validaty`
 - <a id="skill-skills-28"></a>[Authoring — draft, evidence, confirm](authoring.md#authoring-draft-evidence-confirm) — `blogy · brandy · diagramy · narraty`
 - <a id="skill-skills-29"></a>[Planning — decide before writing](planning.md#planning-decide-before-writing) — `flovy · questy · questy-manager · questy-html · questy-tasky-flove`
 - <a id="skill-skills-30"></a>[Utility — controlled execution and release](utility.md#utility-controlled-execution-and-release) — `tasky · updaty · updaty-apk`

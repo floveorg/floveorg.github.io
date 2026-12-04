@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Math chains</title>
+<title>Math chains · FLOVE</title>
+<meta name="description" content="Build and explore math chains one operation at a time.">
 <style>
 :root{
   --paper:#f3efe3;
@@ -76,9 +77,12 @@ body{
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 </style>
 </head>
 <body>
+<h1 class="sr-only">Math chains</h1>
 <main class="app">
   <section class="machine" aria-label="Math chain">
     <div class="cell" id="cellA"></div>
@@ -255,6 +259,62 @@ body{
 
   render();
 })();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "23",
+  "status": "complete",
+  "fields": [
+    { "id": "chain", "label": "Chain", "type": "text" },
+    { "id": "start", "label": "Start", "type": "text" },
+    { "id": "result", "label": "Result", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) { try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); } catch (_) { return null; } },
+  set: function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: '23', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var a = (document.getElementById('cellA') || {}).textContent || '';
+    var op = (document.getElementById('cellOp') || {}).textContent || '';
+    var b = (document.getElementById('cellB') || {}).textContent || '';
+    a = a.trim(); op = op.trim(); b = b.trim();
+    return {
+      schema: 'flove-portrait/1',
+      app: '23',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: a ? 'Math chain: ' + a + ' ' + op + ' ' + b : 'No chain yet',
+      rows: [
+        { title: 'Start', items: [a] },
+        { title: 'Result', items: [b] },
+        { title: 'Chain', items: [a ? a + ' ' + op + ' ' + b : ''] }
+      ]
+    };
+  },
+  validate: function (p) { return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] }; },
+  consult: function () { var p = window.flovePortrait.get(); return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows }; },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '23-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], '23-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: 'Math chains' });
+    return Promise.resolve();
+  },
+  conformance: function () { var p = window.flovePortrait.get(); return { ok: window.flovePortrait.validate(p).ok, app: '23', schema: p.schema, rows: p.rows.length }; }
+};
 </script>
 </body>
 </html>
