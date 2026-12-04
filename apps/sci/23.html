@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math chains</title>
+<style>
+:root{
+  --paper:#f3efe3;
+  --ink:#2b2924;
+  --line:rgba(78,72,58,.42);
+  --tile:#fcfaf2;
+  --lock:#dcd5c4;
+  --red:#b23a2e;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(16px,4vw,44px);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(120,110,88,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,110,88,.10) 1px,transparent 1px);
+  background-size:26px 26px;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  -webkit-font-smoothing:antialiased;
+}
+.app{width:min(980px,100%)}
+.machine{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  gap:clamp(8px,1.8vw,20px);
+  min-height:clamp(180px,30vh,260px);
+}
+.cell{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.cell.is-hidden{display:none}
+.numgrid{
+  display:grid;
+  grid-template-columns:minmax(52px,64px);
+  gap:9px;
+}
+.tile{
+  appearance:none;
+  border:2px solid var(--line);
+  background:var(--tile);
+  color:var(--ink);
+  border-radius:var(--radius);
+  min-height:clamp(48px,7.4vw,62px);
+  font-family:"Courier New",ui-monospace,monospace;
+  font-size:clamp(1.15rem,3vw,1.5rem);
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  box-shadow:0 2px 0 rgba(60,54,42,.28);
+  transition:transform .07s ease,background .15s ease,box-shadow .07s ease;
+  touch-action:manipulation;
+}
+.tile:hover{background:#fffdf6}
+.tile:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.tile:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tile.op{color:var(--red)}
+.tile.op.power{font-size:clamp(.9rem,2.2vw,1.05rem)}
+.tile.locked{background:var(--lock);cursor:default;box-shadow:none;border-color:rgba(78,72,58,.55)}
+@media (max-width:560px){
+  .numgrid{grid-template-columns:minmax(46px,54px);gap:7px}
+  .tile{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="machine" aria-label="Math chain">
+    <div class="cell" id="cellA"></div>
+    <div class="cell cell-op is-hidden" id="cellOp"></div>
+    <div class="cell is-hidden" id="cellB"></div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var DIGITS = [2, 3];
+  var OPS = [
+    { k: "+", label: "+", fn: function (a,b){ return a + b; } },
+    { k: "−", label: "−", fn: function (a,b){ return a - b; } },
+    { k: "×", label: "×", fn: function (a,b){ return a * b; } },
+    { k: "÷", label: "÷", fn: function (a,b){ return a / b; } },
+    { k: "^", label: "xʸ", fn: function (a,b){ return Math.pow(a,b); }, power: true }
+  ];
+
+  var state = {
+    phase: "a",     // a → op → b → (result, then back to op)
+    acc: null,      // value carried forward
+    left: null,     // left operand shown in the first cell
+    op: null,       // chosen operator
+    extra: false
+  };
+
+  var cellA = document.getElementById("cellA");
+  var cellOp = document.getElementById("cellOp");
+  var cellB = document.getElementById("cellB");
+
+  function fmt(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    if (!isFinite(n)) return "∞";
+    if (Number.isInteger(n)) return String(n);
+    var r = Math.round(n * 1e9) / 1e9;
+    return String(r);
+  }
+
+  function opDef(k) {
+    for (var i = 0; i < OPS.length; i++) if (OPS[i].k === k) return OPS[i];
+    return null;
+  }
+
+  function makeButton(cls, text, label) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = text;
+    if (label) b.setAttribute("aria-label", label);
+    return b;
+  }
+
+  function renderDigits(cell, onPick) {
+    cell.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "numgrid";
+    DIGITS.forEach(function (d) {
+      var b = makeButton("tile", String(d), "Number " + d);
+      b.addEventListener("click", function () { onPick(d); });
+      grid.appendChild(b);
+    });
+    cell.appendChild(grid);
+  }
+
+  function renderOps() {
+    cellOp.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "numgrid";
+    OPS.forEach(function (o) {
+      if (o.power && !state.extra) return;
+      var b = makeButton("tile op" + (o.power ? " power" : ""), o.label, "Operator " + o.label);
+      b.addEventListener("click", function () { pickOp(o.k); });
+      grid.appendChild(b);
+    });
+    cellOp.appendChild(grid);
+  }
+
+  function render() {
+    // First cell: number grid only at the start, otherwise the locked operand.
+    if (state.phase === "a") {
+      renderDigits(cellA, pickA);
+    } else {
+      cellA.innerHTML = "";
+      var lockedA = makeButton("tile locked", fmt(state.left), "Starting number " + fmt(state.left));
+      lockedA.disabled = true;
+      cellA.appendChild(lockedA);
+    }
+
+    // Operator (middle) cell.
+    if (state.phase === "op") {
+      cellOp.classList.remove("is-hidden");
+      renderOps();
+    } else if (state.phase === "b") {
+      cellOp.classList.remove("is-hidden");
+      cellOp.innerHTML = "";
+      var lockedOp = makeButton("tile op locked", state.op, "Operator " + state.op);
+      lockedOp.disabled = true;
+      cellOp.appendChild(lockedOp);
+    } else {
+      cellOp.classList.add("is-hidden");
+      cellOp.innerHTML = "";
+    }
+
+    // Third cell: number grid while choosing the right operand.
+    if (state.phase === "b") {
+      cellB.classList.remove("is-hidden");
+      renderDigits(cellB, pickB);
+    } else {
+      cellB.classList.add("is-hidden");
+      cellB.innerHTML = "";
+    }
+
+  }
+
+  function focusFirst(cell) {
+    var b = cell.querySelector("button");
+    if (b) {
+      try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
+    }
+  }
+
+  function pickA(d) {
+    state.phase = "op";
+    state.left = d;
+    state.acc = d;
+    state.op = null;
+    render();
+    focusFirst(cellOp);
+  }
+
+  function pickOp(k) {
+    state.phase = "b";
+    state.op = k;
+    render();
+    focusFirst(cellB);
+  }
+
+  function pickB(d) {
+    var def = opDef(state.op);
+    if (!def) return;
+    if (state.op === "÷" && d === 0) return;
+    var before = state.acc;
+    var out = def.fn(before, d);
+    state.acc = out;
+    state.left = out;
+    state.op = null;
+    state.phase = "op";
+    render();
+    focusFirst(cellOp);
+  }
+
+  function reset() {
+    state.phase = "a";
+    state.acc = null;
+    state.left = null;
+    state.op = null;
+    render();
+    focusFirst(cellA);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { reset(); return; }
+    var k = e.key;
+    if (state.phase === "a" && DIGITS.indexOf(Number(k)) !== -1) { pickA(Number(k)); return; }
+    if (state.phase === "b" && DIGITS.indexOf(Number(k)) !== -1) { pickB(Number(k)); return; }
+    if (state.phase === "op") {
+      if (k === "^" && state.extra) { pickOp("^"); return; }
+      var map = { "+": "+", "-": "−", "*": "×", "x": "×", "X": "×", "/": "÷" };
+      if (map[k]) { pickOp(map[k]); }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prepy</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root{
+    --bg:#0a0a0f; --panel:#11131a; --panel2:#171a24;
+    --ink:#e9eaf2; --muted:#a3a7b4; --line:#232637;
+    --accent:#8d89ff; --accent2:#70f0d3; --danger:#ff7a90;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:1rem; color:var(--ink); font-family:var(--font); line-height:1.4;
+    background:
+      radial-gradient(900px 620px at 80% 8%, rgba(141,137,255,.14), transparent 60%),
+      radial-gradient(700px 520px at 8% 92%, rgba(112,240,211,.08), transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  [hidden]{display:none!important}
+  .sr{
+    position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+    overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+  :focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+
+  .stage{
+    display:flex; flex-direction:column; align-items:center;
+    gap:clamp(.9rem,3vw,1.4rem); width:100%;
+  }
+  .strip{
+    display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center; gap:clamp(.55rem,3vw,2.5rem);
+    width:min(900px,100%);
+  }
+  .side{
+    min-width:0; display:flex; align-items:center; gap:.35rem; min-height:44px;
+    color:var(--muted); font-size:clamp(.7rem,1.8vw,1rem); letter-spacing:.02em;
+  }
+  .side-left{justify-content:flex-end; text-align:right}
+  .side-right{justify-content:flex-start; text-align:left}
+  .side-text{margin:0; min-width:0; overflow-wrap:anywhere}
+  .side-input{
+    width:100%; max-width:320px; height:44px; padding:.5rem .65rem;
+    border:1px solid var(--line); border-radius:9px;
+    background:var(--panel); color:var(--ink);
+    font:inherit; font-size:clamp(.82rem,1.5vw,.98rem);
+  }
+  .side-left .side-input{margin-left:auto}
+  .side-right .side-input{margin-right:auto}
+  .side-input:focus{border-color:var(--accent); outline:none; box-shadow:0 0 0 3px rgba(141,137,255,.18)}
+  .side-input[aria-invalid="true"]{border-color:var(--danger)}
+
+  .drop{position:relative; display:flex; align-items:center; justify-content:center}
+  .prepy{
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    min-width:44px; min-height:44px; padding:.55rem .9rem;
+    border:1px solid var(--line); border-radius:10px;
+    background:var(--panel); color:var(--ink);
+    font:inherit; font-size:clamp(.82rem,1.5vw,.98rem); font-weight:600;
+    white-space:nowrap; cursor:pointer;
+    transition:border-color .15s var(--ease), color .15s var(--ease), background .15s var(--ease), transform .12s var(--ease);
+  }
+  .prepy.is-empty{width:44px; padding:0}
+  .prepy:active{transform:scale(.96)}
+  .prepy.is-tapped{animation:prepyTap .32s var(--ease)}
+  @keyframes prepyTap{
+    0%{transform:scale(1)}
+    45%{transform:scale(.94)}
+    100%{transform:scale(1)}
+  }
+  .selection{
+    display:block; max-width:min(38vw, 280px);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .selection:empty{display:none}
+  .prepy:hover,
+  .prepy[aria-expanded="true"]{border-color:var(--accent); color:var(--accent2); background:var(--panel2)}
+  .prepy svg{display:block; transition:transform .2s var(--ease)}
+  .prepy[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+  .panel{
+    position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%);
+    z-index:10; width:min(720px, calc(100vw - 3rem));
+    max-height:min(38vh, 320px); overflow:auto; overscroll-behavior:contain;
+    padding:.35rem; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; box-shadow:0 18px 50px rgba(0,0,0,.5);
+    scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--accent) 55%, var(--line)) transparent;
+    animation:panelIn .15s var(--ease);
+  }
+  @keyframes panelIn{from{opacity:0;transform:translate(-50%,-3px)}to{opacity:1;transform:translate(-50%,0)}}
+  .panel::-webkit-scrollbar{width:10px}
+  .panel::-webkit-scrollbar-track{background:var(--panel)}
+  .panel::-webkit-scrollbar-thumb{
+    background:color-mix(in srgb, var(--accent) 55%, var(--line));
+    border:2px solid var(--panel); border-radius:999px;
+  }
+  .panel ul{
+    list-style:none; margin:0; padding:0; display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(140px, 1fr));
+    gap:.1rem .25rem;
+  }
+  .panel li{min-width:0}
+  .prep-option{
+    display:block; width:100%; padding:.4rem .6rem;
+    border:1px solid transparent; border-radius:7px;
+    background:transparent; color:var(--ink);
+    font:inherit; font-size:.88rem; text-align:left;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    cursor:pointer;
+    transition:background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+  }
+  .prep-option:hover{background:var(--panel2)}
+  .prep-option[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#0b0b14; font-weight:600}
+
+  .controls{display:flex; flex-direction:column; align-items:center; gap:.45rem}
+  .ctl{
+    min-height:40px; padding:.5rem 1.1rem;
+    border:1px solid var(--line); border-radius:9px;
+    background:var(--panel); color:var(--ink);
+    font:inherit; font-size:.86rem; font-weight:600; cursor:pointer;
+    transition:border-color .15s var(--ease), color .15s var(--ease), background .15s var(--ease);
+  }
+  .ctl:hover{border-color:var(--accent); color:var(--accent2); background:var(--panel2)}
+  .ctl-primary{border-color:var(--accent); background:var(--accent); color:#0b0b14}
+  .ctl-primary:hover{background:var(--accent-soft, #c9c6ff); color:#0b0b14}
+
+  .del{
+    flex:none; width:40px; height:40px; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid var(--line); border-radius:8px;
+    background:transparent; color:var(--muted);
+    font:inherit; font-size:1.2rem; line-height:1; cursor:pointer;
+    transition:border-color .15s var(--ease), color .15s var(--ease), background .15s var(--ease);
+  }
+  .del:hover{border-color:var(--danger); color:var(--danger); background:rgba(255,122,144,.08)}
+
+  @media (max-width:380px){
+    .side{font-size:.62rem}
+    .prepy{padding:.45rem .6rem; font-size:.78rem}
+    .side-input{font-size:.78rem; padding:.4rem .5rem}
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <div class="controls">
+      <button type="button" class="ctl" id="moreBtn">More</button>
+      <button type="button" class="ctl" id="createBtn" hidden>Create</button>
+      <button type="button" class="ctl ctl-primary" id="saveBtn" hidden>Save</button>
+    </div>
+
+    <div class="strip">
+      <div class="side side-left">
+        <button type="button" class="del" id="deleteBtn" aria-label="Delete this item" title="Delete" hidden>×</button>
+        <p class="side-text" id="sideLeft">Lesser operations</p>
+        <input class="side-input" id="leftInput" type="text" aria-label="First text" autocomplete="off" spellcheck="false" hidden>
+      </div>
+
+      <div class="drop">
+        <button type="button" class="prepy" id="prepyBtn" aria-expanded="false" aria-controls="prepPanel" title="Prepositions">
+          <span class="sr">Prepositions</span>
+          <span class="selection" id="prepySelection"></span>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <section class="panel" id="prepPanel" aria-label="Prepositions" hidden>
+          <ul id="prepList"></ul>
+        </section>
+      </div>
+
+      <div class="side side-right">
+        <p class="side-text" id="sideRight">More limity numbers</p>
+        <input class="side-input" id="rightInput" type="text" aria-label="Second text" autocomplete="off" spellcheck="false" hidden>
+      </div>
+    </div>
+
+  </main>
+
+<script>
+(function () {
+  'use strict';
+
+  var PREPOSITIONS = [
+    'about','above','across','after','against','along','alongside','amid','amidst','among',
+    'amongst','around','as','at','barring','before','behind','below','beneath','beside',
+    'besides','between','beyond','but','by','circa','concerning','considering','despite','down',
+    'during','except','excluding','following','for','from','in','including','inside','into',
+    'like','minus','near','notwithstanding','of','off','on','onto','opposite','out',
+    'outside','over','past','per','plus','regarding','round','sans','save','since',
+    'than','through','throughout','till','to','toward','towards','under','underneath','unlike',
+    'until','unto','up','upon','versus','via','with','within','without'
+  ];
+
+  var btn = document.getElementById('prepyBtn');
+  var panel = document.getElementById('prepPanel');
+  var prepList = document.getElementById('prepList');
+  var prepySelection = document.getElementById('prepySelection');
+  var selectedWords = new Set();
+  var optionButtons = new Map();
+
+  var sideLeft = document.getElementById('sideLeft');
+  var sideRight = document.getElementById('sideRight');
+  var leftInput = document.getElementById('leftInput');
+  var rightInput = document.getElementById('rightInput');
+  var moreBtn = document.getElementById('moreBtn');
+  var createBtn = document.getElementById('createBtn');
+  var saveBtn = document.getElementById('saveBtn');
+  var deleteBtn = document.getElementById('deleteBtn');
+
+  var options = [
+    { left: 'Lesser operations', right: 'More limity numbers', builtin: true },
+    { left: 'I', right: 'You', builtin: true }
+  ];
+  var current = 0;
+  var creating = false;
+  var moreRevealed = false;
+
+  var sorted = PREPOSITIONS.slice().sort(function (a, b) {
+    return a.localeCompare(b, 'en');
+  });
+  function updateSelection() {
+    var selected = sorted.filter(function (word) { return selectedWords.has(word); });
+    prepySelection.textContent = selected.join(', ');
+    btn.title = selected.length ? 'Prepositions: ' + selected.join(', ') : 'Prepositions';
+    btn.classList.toggle('is-empty', selected.length === 0);
+  }
+
+  function toggleWord(word) {
+    var on = !selectedWords.has(word);
+    if (on) selectedWords.add(word);
+    else selectedWords.delete(word);
+
+    var option = optionButtons.get(word);
+    if (option) option.setAttribute('aria-pressed', on ? 'true' : 'false');
+    updateSelection();
+  }
+
+  var frag = document.createDocumentFragment();
+  sorted.forEach(function (word) {
+    var li = document.createElement('li');
+    var option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'prep-option';
+    option.textContent = word;
+    option.setAttribute('aria-pressed', 'false');
+    option.addEventListener('click', function () { toggleWord(word); });
+    optionButtons.set(word, option);
+    li.appendChild(option);
+    frag.appendChild(li);
+  });
+  prepList.appendChild(frag);
+  updateSelection();
+
+  function openPrepy() {
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  }
+  function closePrepy(focusButton) {
+    panel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (focusButton) btn.focus();
+  }
+
+  function renderPair() {
+    var pair = options[current];
+    sideLeft.textContent = pair.left;
+    sideRight.textContent = pair.right;
+    deleteBtn.hidden = creating || pair.builtin;
+    deleteBtn.setAttribute('aria-label', 'Delete ' + pair.left + ' / ' + pair.right);
+  }
+
+  function showView() {
+    creating = false;
+    leftInput.hidden = true;
+    rightInput.hidden = true;
+    leftInput.removeAttribute('aria-invalid');
+    rightInput.removeAttribute('aria-invalid');
+    sideLeft.hidden = false;
+    sideRight.hidden = false;
+    saveBtn.hidden = true;
+    moreBtn.hidden = false;
+    createBtn.hidden = !moreRevealed;
+    renderPair();
+  }
+
+  function showCreate() {
+    creating = true;
+    sideLeft.hidden = true;
+    sideRight.hidden = true;
+    leftInput.value = '';
+    rightInput.value = '';
+    leftInput.hidden = false;
+    rightInput.hidden = false;
+    moreBtn.hidden = true;
+    createBtn.hidden = true;
+    saveBtn.hidden = false;
+    deleteBtn.hidden = true;
+    leftInput.focus();
+    leftInput.select();
+  }
+
+  function cancelCreate() {
+    showView();
+  }
+
+  function savePair() {
+    var left = leftInput.value.trim();
+    var right = rightInput.value.trim();
+
+    leftInput.setAttribute('aria-invalid', left ? 'false' : 'true');
+    rightInput.setAttribute('aria-invalid', right ? 'false' : 'true');
+
+    if (!left || !right) {
+      (left ? rightInput : leftInput).focus();
+      return;
+    }
+
+    options.push({ left: left, right: right, builtin: false });
+    current = options.length - 1;
+    showView();
+    moreBtn.focus();
+  }
+
+  function removeOption(option) {
+    var index = options.indexOf(option);
+    if (index < 0) return;
+
+    options.splice(index, 1);
+    if (current === index) current = 0;
+    else if (current > index) current -= 1;
+
+    renderPair();
+    moreBtn.focus();
+  }
+
+  btn.addEventListener('click', function () {
+    btn.classList.remove('is-tapped');
+    void btn.offsetWidth;
+    btn.classList.add('is-tapped');
+
+    if (panel.hidden) openPrepy();
+    else closePrepy(false);
+  });
+
+  btn.addEventListener('animationend', function (event) {
+    if (event.animationName === 'prepyTap') btn.classList.remove('is-tapped');
+  });
+
+  document.addEventListener('pointerdown', function (event) {
+    if (panel.hidden) return;
+    if (panel.contains(event.target) || btn.contains(event.target)) return;
+    closePrepy(false);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    if (creating) {
+      cancelCreate();
+      moreBtn.focus();
+    } else if (!panel.hidden) {
+      closePrepy(true);
+    }
+  });
+
+  moreBtn.addEventListener('click', function () {
+    if (creating) return;
+    current = (current + 1) % options.length;
+    moreRevealed = true;
+    renderPair();
+    createBtn.hidden = false;
+  });
+
+  deleteBtn.addEventListener('click', function () {
+    var option = options[current];
+    if (!option || option.builtin) return;
+    removeOption(option);
+  });
+
+  createBtn.addEventListener('click', function () {
+    if (creating) return;
+    showCreate();
+  });
+
+  saveBtn.addEventListener('click', savePair);
+
+  [leftInput, rightInput].forEach(function (input) {
+    input.addEventListener('input', function () {
+      input.removeAttribute('aria-invalid');
+    });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') savePair();
+    });
+  });
+
+  renderPair();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Own the three-slide development tour embedded at the bottom of development/index.html.
+
+Slide 01 leads with the picture and ends in the centred Abrir menú button that
+opens the real site menu. Slide 02 is the actual picture: the three-stage
+register projection, with stages 2 and 3 *demonstrative only* — static,
+bilingual, self-contained, with no form, fetch, iframe or data kept. Slide 03
+is the menu illustration alone: no instruction text, blue arrow or bottom
+slider. Facts are linked back to the owning standards pages.
+
+Usage:
+  python3 tools/dev/tasks/build-community-stages.py --build
+  python3 tools/dev/tasks/build-community-stages.py --check
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HTML = ROOT / "development" / "index.html"
+BEGIN = "<!-- COMMUNITY:BEGIN -->"
+END = "<!-- COMMUNITY:END -->"
+
+
+def bi(es: str, en: str) -> str:
+    return ('<span class="es" lang="es">%s</span>'
+            '<span class="en" lang="en">%s</span>'
+            % (html.escape(es, quote=False), html.escape(en, quote=False)))
+
+
+def render() -> str:
+    """Three slides ported into the Docs · Plan main chapter.
+
+    Slide 01 is the picture alone. Slide 02 reuses the unfolded Plan map from
+    the section intro — no stage cards, no captions. Slide 03 carries the real
+    flove icon and site title, the recovered intro info, the menu illustration
+    and the single Abrir menú button. No slide numbers, notes or footers: the
+    controller lives in index.html.
+    """
+    intro_map = """        <figure class="comm-shot">
+          <svg class="comm-intro-map" viewBox="0 0 480 150" aria-hidden="true" focusable="false">
+            <defs><marker id="commArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#a78bfa"/></marker></defs>
+            <g fill="none" stroke="#a78bfa" stroke-width="2" marker-end="url(#commArrow)"><path d="M84 75 H148"/><path d="M330 75 H396"/></g>
+            <rect x="10" y="49" width="74" height="52" rx="10" fill="#11131a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="47" y="80" text-anchor="middle" fill="#e9eaf2" font-family="ui-monospace,monospace" font-size="13">flove</text>
+            <rect x="148" y="37" width="182" height="76" rx="12" fill="#11131a" stroke="#a78bfa" stroke-width="2.4"/>
+            <text x="239" y="70" text-anchor="middle" fill="#a78bfa" font-family="ui-monospace,monospace" font-size="14">development</text>
+            <text x="239" y="91" text-anchor="middle" fill="#e9eaf2" font-family="ui-monospace,monospace" font-size="11">index.html</text>
+            <rect x="396" y="49" width="74" height="52" rx="10" fill="#11131a" stroke="#f472b6" stroke-width="2"/>
+            <text x="433" y="74" text-anchor="middle" fill="#e9eaf2" font-family="ui-monospace,monospace" font-size="9">Plan</text>
+            <text x="433" y="87" text-anchor="middle" fill="#e9eaf2" font-family="ui-monospace,monospace" font-size="9">Work</text>
+          </svg>
+        </figure>"""
+    brand_intro = """        <div class="comm-brand">
+          <svg class="comm-brand-logo" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><linearGradient id="devMarkTour" x1="12" y1="0" x2="88" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>
+            <path d="M50 60 C 22 60, 12 38, 16 18 C 38 22, 54 38, 50 60 Z" fill="url(#devMarkTour)"/>
+            <path d="M50 60 C 78 60, 88 38, 84 18 C 62 22, 46 38, 50 60 Z" fill="url(#devMarkTour)"/>
+            <path d="M50 58 C 50 72, 50 84, 50 92" stroke="url(#devMarkTour)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span class="comm-brand-title">FLOVE<small>development</small></span>
+        </div>"""
+    plan_map = """        <figure class="comm-shot comm-plan-shot" data-comm-plan-map>
+          <svg viewBox="0 0 480 150" aria-hidden="true" focusable="false"></svg>
+        </figure>"""
+    menu_art = """        <svg class="comm-human" viewBox="0 0 480 230" aria-hidden="true" focusable="false">
+          <rect x="156" y="20" width="300" height="190" rx="12" class="comm-browser"/>
+          <rect x="156" y="20" width="300" height="40" rx="12" class="comm-browser-bar"/>
+          <circle cx="182" cy="40" r="10" class="comm-logo"/>
+          <rect x="202" y="33" width="150" height="9" rx="4" class="comm-titlebar"/>
+          <rect x="202" y="47" width="92" height="5" rx="2.5" class="comm-subbar"/>
+          <g class="comm-person"><circle cx="70" cy="66" r="22"/>
+          <path d="M49 208 C 49 146, 84 118, 104 118 C 124 118, 138 102, 166 74"/>
+          <path d="M166 74 L184 66 L176 82 Z"/></g>
+        </svg>"""
+    return "\n".join([
+        BEGIN,
+        "<!-- Generated by tools/dev/tasks/build-community-stages.py --build. Do not edit by hand. -->",
+        '<section class="comm-stages" id="community-stages" aria-labelledby="comm-title">',
+        '  <h2 class="sr-only" id="comm-title">%s</h2>'
+        % bi("El desarrollo dentro de flove", "Development within flove"),
+        '  <div class="slide-deck comm-deck" id="community-deck" role="region" '
+        'aria-label="Development within flove tour" '
+        'data-aria-en="Development within flove tour" '
+        'data-aria-es="Recorrido por development within flove">',
+        '    <div class="deck-track">',
+        '      <figure class="deck-slide comm-slide comm-intro" data-deck-slide>',
+        intro_map,
+        '      </figure>',
+        '      <figure class="deck-slide comm-slide comm-actual" data-deck-slide>',
+        plan_map,
+        '      </figure>',
+        '      <figure class="deck-slide comm-slide comm-menu" data-deck-slide>',
+        brand_intro,
+        '        <h3 class="comm-intro-title">%s</h3>'
+        % bi("development, el registro de flove", "development, the flove register"),
+        '        <p class="comm-intro-lede">%s</p>'
+        % bi(
+            "Un solo índice reúne el plan, los estándares y el trabajo. "
+            "Vive en tu dispositivo: se abre desde un archivo, sin servidor ni cuenta.",
+            "One index holds the plan, the standards and the work. It lives on "
+            "your device: open it from a file, with no server or account."),
+        '        <ul class="comm-intro-facts">'
+        '<li>%s</li><li>%s</li><li>%s</li></ul>'
+        % (
+            bi("Plan · hitos con un dueño", "Plan · hitos with one owner"),
+            bi("Work · el registro filtrable", "Work · the filterable register"),
+            bi("Estándares · una línea de autoridad", "Standards · one authority line"),
+        ),
+        menu_art,
+        '        <button type="button" class="comm-more" data-comm-more '
+        'aria-label="Abrir menú" data-aria-en="Open menu" data-aria-es="Abrir menú">%s</button>'
+        % bi("Abrir menú", "Open menu"),
+        '      </figure>',
+        '    </div>',
+        '  </div>',
+        '</section>',
+        END,
+    ])
+
+
+def span(text: str):
+    a = text.find(BEGIN)
+    b = text.find(END)
+    if a < 0 or b < 0 or b < a:
+        return None
+    return (a, b + len(END))
+
+
+def check() -> int:
+    text = HTML.read_text(encoding="utf-8")
+    sp = span(text)
+    if not sp:
+        print("FAIL: community block markers not found in " + str(HTML))
+        return 1
+    errors = []
+    block = text[sp[0]:sp[1]]
+    if block != render():
+        errors.append("community block is stale — run build-community-stages.py --build")
+    for bad in ("<iframe", "<script", "fetch(", "XMLHttpRequest", "localStorage",
+                'class="comm-slide-no"', 'class="comm-foot"', 'class="comm-note"',
+                'class="comm-slide-lede"'):
+        if bad in block:
+            errors.append("forbidden in the clean chapter block: %s" % bad)
+    if block.count('data-deck-slide') != 3:
+        errors.append("expected exactly 3 slides")
+    if block.count('data-comm-more') != 1:
+        errors.append("expected the single Abrir menú button")
+    menu_slide = block.split('comm-menu', 1)[-1] if 'comm-menu' in block else ''
+    if 'data-comm-more' not in menu_slide:
+        errors.append("the Abrir menú button must live on slide 03")
+    if 'data-comm-more' in block.split('comm-menu', 1)[0]:
+        errors.append("slide 01 and 02 must not carry the Abrir menú button")
+    if 'data-comm-plan-map' not in block:
+        errors.append("slide 02 must host the unfolded Plan map")
+    for needle in ('devMarkTour', 'comm-brand-title', '>FLOVE<small>development</small>'):
+        if needle not in menu_slide:
+            errors.append("slide 03 must show the real flove icon and site title: %s" % needle)
+    if 'development, el registro de flove' not in menu_slide:
+        errors.append("slide 03 must recover the intro title")
+    if errors:
+        for e in errors:
+            print("FAIL:", e)
+        return 1
+    print("OK: 3 clean slides in Docs · Plan, button + flove brand on slide 03, Plan map on slide 02")
+    return 0
+
+
+def build() -> int:
+    text = HTML.read_text(encoding="utf-8")
+    sp = span(text)
+    if not sp:
+        sys.exit("community block markers not found in " + str(HTML))
+    HTML.write_text(text[:sp[0]] + render() + text[sp[1]:], encoding="utf-8")
+    print("built 3 clean community slides into %s" % HTML.relative_to(ROOT.parent))
+    return 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--build", action="store_true", help="regenerate the community block")
+    g.add_argument("--check", action="store_true", help="validate the embedded block")
+    args = ap.parse_args()
+    sys.exit(build() if args.build else check())
