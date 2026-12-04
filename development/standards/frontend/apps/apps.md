@@ -272,6 +272,17 @@ A `check-types-sync.py` gate is **pending**: see `GATE01` in
 [`development/tasks/pendings.md`](https://flove.org/development/tasks/pendings.md).
 Until it lands, this paragraph is the only contract and no checker enforces it.
 
+<a id="app-id-and-file-name"></a>
+### App id and file name
+
+The app URL and file name are **lowercase**: `apps/language/sci/numby.html`,
+never `Numby.html`. New apps use the id as the file stem (or `<id>/index.html`);
+legacy paths are reported, never silently renamed. Display case belongs in the
+`name` field ("Numby"), never in the path. The same id is used in routing,
+`#app-<id>`, Appy and Types. `check-routing.py` rejects any uppercase character
+in an app URL; a rename updates routing, catalogue, tree, Types and launcher
+together.
+
 <a id="frontend-synonyms"></a>
 ### Frontend synonyms → canonical fields
 

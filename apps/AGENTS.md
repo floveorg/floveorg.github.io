@@ -29,7 +29,9 @@ owner, not a copy.
    category or field. Missing value → `N/A` / `missing`. If a catalogue ficha
    has no router row, report the drift instead of inventing a row.
 2. Keep one id: `app-<id>` in the catalogue, the same `id` in routing, one row
-   per app. Fichas and tiles are separate surfaces; keep their ids in sync.
+   per app. Fichas and tiles are separate surfaces; keep their ids in sync. The
+   file name and URL are lowercase; new apps use `<id>.html` (or
+   `<id>/index.html`). Display case lives in `name`, never in the path.
 3. Metadata floor: non-empty `description` (about), a bilingual `.cube-tag`
    slogan, and the ten-slide tour in the app (§13.10.1, §13.6).
 4. Self-contained: inline CSS/JS; no `apps/shared/`; media from

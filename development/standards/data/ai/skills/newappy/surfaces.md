@@ -58,6 +58,10 @@ Never copy an id or name into a page just because the grep found it nearby.
 Match exact tokens: a short id such as `2` also matches `vizy2`, a JSON key and
 unrelated prose — confirm the hit is the app, not a substring.
 
+**Naming.** The URL and file name are lowercase; display case lives in `name`.
+`check-routing.py` rejects uppercase in an app URL, so a rename updates routing,
+catalogue, tree, Types and launcher together.
+
 ## Batch, when named
 
 A batch is a user-named list, never a standing sweep. Keep one matrix.

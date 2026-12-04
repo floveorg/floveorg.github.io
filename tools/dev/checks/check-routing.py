@@ -4,6 +4,7 @@
 Checks:
   - schema/version and required top-level keys
   - unique app ids and urls
+  - app urls and file names are lowercase (display case lives in `name`)
   - categories referenced by apps
   - field tree shape, unique ids, allowed types, options, fieldCount
   - cross links point at known apps/fields
@@ -163,6 +164,9 @@ def main() -> int:
             errors.append(f"duplicate app url: {url} ({app_id}, {urls[url]})")
         else:
             urls[url] = app_id
+            if any(ch.isupper() for ch in url):
+                errors.append(
+                    f"{app_id}: url must be lowercase, display case belongs in `name`: {url}")
         cat = app.get("category")
         if cat and cat not in categories:
             errors.append(f"{app_id}: unknown category {cat!r}")
