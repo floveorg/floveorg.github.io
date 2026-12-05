@@ -262,11 +262,11 @@ This section is the owner for the app-type catalogue and its consumer list.
 
 **Mirror contract.** `development/index.html → Apps → Types` is a read-only
 projection of this catalogue plus `tools/apps/routing.json`; it invents no
-type. [vocabulary.html](https://flove.org/development/standards/vocabulary.html)
-mirrors that table verbatim and computes its chip counts from those rows.
+type. The manual review addon `development/addons/vocabulary/index.html` mirrors that table verbatim and
+computes its chip counts from those rows; it is not published or gated.
 Skills remain a type in both tables; the Dev layer does not re-list them.
 The orthogonal **View: Apps | Dev** switch and Dev layer chips live only in
-`vocabulary.html`, never in the development index.
+that addon, never in the development index.
 
 A `check-types-sync.py` gate is **pending**: see `GATE01` in
 [`development/tasks/pendings.md`](https://flove.org/development/tasks/pendings.md).

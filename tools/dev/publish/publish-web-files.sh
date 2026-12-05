@@ -10,7 +10,7 @@
 #
 #   publish-web-files.sh development/index.html
 #   publish-web-files.sh --diff 90ea5944
-#   publish-web-files.sh sw.js development/standards/vocabulary.html tools/apps/v1/flove-localhost.zip
+#   publish-web-files.sh sw.js tools/apps/v1/flove-localhost.zip
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"

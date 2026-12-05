@@ -52,17 +52,19 @@ class/id/`lang`/`data-*` suffix. `en` English · `es` Español · `fr` Français
 
 ## Depth
 
-`/translatyN` runs levels 1 → N and stops. Default `/translaty` = 2. The **shared
-ladder** is the canonical [Data Depth ladder in `frontend.md#1320-data-depth-levels`](https://flove.org/development/standards/frontend/frontend.md#1320-data-depth-levels);
-translaty uses it as reference, but its own active levels are the three below.
+`/translatyN` runs 1 → N and stops; default 2. The shared ladder is the canonical
+[Data Depth ladder](https://flove.org/development/standards/frontend/frontend.md#1320-data-depth-levels);
+translaty's active levels are:
 
-- **Level 1 · Surface copy** (table level 1: [Surface](https://flove.org/development/standards/frontend/frontend.md#1320-data-depth-levels)) — Visible user-facing text: headings, prose, buttons, hints, empty/error states, option text, UI strings in HTML and JS templates. Metadata/code descriptions/labels beyond visible copy stay as-is.
-- **Level 2 · Metadata, code descriptions, labels** (table level 2: [Labels and names](https://flove.org/development/standards/frontend/frontend.md#1320-data-depth-levels), label side) — `<title>`, `meta` descriptions, `aria-label`, `title`, `placeholder`, field labels, `data-aria-*`, `data-ph-*`, `data-title-*`, option/data labels, and code-facing descriptions that are displayed or exported as text. Machine keys/ids/names stay.
-- **Level 3 · All translatable** (table levels 2+3: [Labels and names](https://flove.org/development/standards/frontend/frontend.md#1320-data-depth-levels) + [Data and contracts](https://flove.org/development/standards/frontend/frontend.md#1320-data-depth-levels), display-value side) — Translate every translatable value: i18n tables, manifest/display values, routing descriptions/tags, `flove-portrait` display values, and remaining user-facing strings. Canonical contracts/keys/enum names/schema structure stay unchanged; report contract drift, do not translate contracts.
+1. **Surface** — visible text: headings, prose, buttons, hints, errors, options,
+   UI strings. Metadata and code labels stay.
+2. **Metadata/labels** — title/meta, aria-label/title/placeholder, field and
+   `data-*` labels; machine keys stay.
+3. **All translatable** — i18n tables, manifests, routing/portrait display values;
+   contracts, keys and enum names stay.
 
-**Stop rule.** `translatyN` translates only levels 1–N. At 1, metadata/labels/data
-values stay. At 2, data values and contracts stay. At 3, contracts/keys/enum names
-remain unchanged.
+**Stop rule.** Level N only: 1 leaves metadata, 2 leaves data/contracts, 3 leaves
+contracts/keys/enums.
 
 ## Audit
 
@@ -106,55 +108,21 @@ no translaty spans are invisible to this audit and need a language pass.
 
 ## Procedure
 
-1. **Settle the language set.** Parse the invocation: `en` is the base, the list
-   is the targets, `es` the default. Normalise each to code + autonym.
-
-2. **Install the engine** (once per app).
-   - Inline `assets/engine.css` into the app's `<style>`; for each language beyond
-     `es` append its 3-line toggle block (`.fr{display:none}` + the two
-     `body:has(#lang-fr:checked) …` rules).
-   - Add `assets/worldball.html` near the top — inside the header if there is one,
-     else right after `<body>` — with one `<input>+<label>` per language (ids
-     `lang-<code>`, first `checked`, input immediately followed by its label).
-   - Inline `assets/engine.js` (new `<script>` before `</body>`, or merge into the
-     existing IIFE). Prefer it as the *only* `curLang`/`applyLang` in the app.
-   - **Already has a switcher or `.en/.es` engine?** Don't stack a second: keep the
-     worldball and upgrade the engine to the generic multi-language form (see the
-     standards note below).
-
-3. **Translate the page** — wrap every user-facing string:
-   - Visible text → `<span class="en" lang="en">…</span><span class="es" lang="es">…</span>`
-     plus a span per extra language. Short, natural UI wording; you produce the
-     translation, there is no external translator.
-   - Attributes can't hold spans. For `placeholder`, `aria-label`, `title` and
-     `<option>` text keep the element and add what the engine reads:
-     `<option data-en="Friends" data-es="Amigos">Friends</option>`,
-     `placeholder="search" data-ph-en="search" data-ph-es="buscar"`,
-     `aria-label="Close" data-aria-en="Close" data-aria-es="Cerrar"`. Prefer
-     `aria-label` over `title` — the engine toggles aria, not title.
-   - `lang` on every span, so screen readers pronounce each language correctly.
-   - **Escape to keep the markup valid**: in span text escape `&` `<` `>`; in
-     attribute values also `"`. Accented UTF-8 needs no entity; `&`, quotes and
-     `«» —` do.
-
-4. **What to skip** — `<script>`/`<style>` contents, code/`<pre>`/`<kbd>` samples,
-   URLs, numbers, brand/proper names, the language option labels themselves,
-   `<title>` and `<meta>` (they can't hold spans; for a localized tab title add
-   `data-title-en/es` to a sentinel and let `applyLang` set `document.title`).
-   **Nav/menu labels that double as product names** are proper names: leave them
-   unless the owner says otherwise, and flag the call so it's explicit.
-   Already-wrapped strings stay alone — only **fill missing languages**. That
-   idempotency is what makes re-running safe.
-
-5. **Verify — valid HTML, CSS and JS is non-negotiable.** A translation that breaks
-   the page is worse than none.
-   - `node tools/dev/checks/check.js <file>`: span balance and legal
-     placement, `lang` attrs, unique ids, escaped `data-*`, CSS brace/comment
-     balance, every inline `<script>` compiles. Fix and re-run until it prints OK.
-   - If `html-validate`/`stylelint` are installed, run them too — they catch more.
-   - Sanity-check behaviour: toggling the worldball flips every visible string (no
-     language showing through), and options/placeholders/aria-labels change.
-   - Let the owner view it in their browser; don't screenshot it yourself.
+1. **Settle the set.** `en` base, `es` default, the rest targets; normalise to
+   code + autonym.
+2. **Install once.** Inline `assets/engine.css`; add `assets/worldball.html` with
+   one `lang-<code>` input+label per language; inline `assets/engine.js`; upgrade
+   an existing switcher, never stack a second.
+3. **Wrap the page.** Visible text → `.en`/`.es` spans plus one per extra language
+   (`<span class="en" lang="en">…</span>`); attributes use `data-*`:
+   `<option data-en="Friends" data-es="Amigos">Friends</option>`,
+   `data-ph-*`, `data-aria-*` (prefer `aria-label` over `title`); `lang` on every
+   span; escape `& < >` and quotes.
+4. **Skip** script/style, code, URLs, numbers, proper names, language labels,
+   `<title>`/`<meta>`; only fill missing languages.
+5. **Verify.** `node tools/dev/checks/check.js <file>` (spans, ids, escapes,
+   script compile); `html-validate`/`stylelint` when present; toggle every
+   language; the owner views it.
 
 ## Orchestration mode
 

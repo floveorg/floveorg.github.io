@@ -45,7 +45,7 @@ green.
   ten PROC blocks, the queue policy and the gate list. Level 5 follows that
   chain; it never adds a fifth branch or a `procedures` key to the register.
 - Canonical names come from
-  [`vocabulary.html#agents`](https://flove.org/development/standards/vocabulary.html#agents),
+  [`AGENTS.md#canonical-values`](https://flove.org/development/AGENTS.md#canonical-values),
   never from a synonym invented in this plan.
 
 <a id="level5-mds"></a>
@@ -81,7 +81,7 @@ green.
 
 - Every pointer is a full `https://flove.org/...` URL; resolve it locally
   first by deriving the repo path and jumping to the explicit id or heading
-  slug ([local-first URL resolution](https://flove.org/development/AGENTS.md#local-first-url-resolution)).
+  slug ([local-first URL resolution](https://flove.org/AGENTS.md#local-first-url-resolution)).
 - [`routing.json`](https://flove.org/tools/apps/routing.json) maps app routes;
   [`contract.md#the-floor`](https://flove.org/contract.md#the-floor) is the
   binding floor; [`README.md`](https://flove.org/README.md) says what exists.

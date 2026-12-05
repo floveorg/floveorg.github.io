@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Drift survey for the flovy field pipeline.
 
-Survey: compare the matrix (vocabulary.html slotKinds) with
+Survey: compare the matrix (the optional vocabulary addon) with
 tools/apps/routing.json field labels per app:
 
     matrix input slots (kind=="input")  ~=  routing app field labels
@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "apps", "v1"))
 from routing_paths import routing_path
 
 VOCAB = os.path.join(ROOT, "development", "standards")
-MATRIX = os.path.join(VOCAB, "vocabulary.html")
+MATRIX = os.path.join(ROOT, "development", "addons", "vocabulary", "index.html")
 CATALOG = str(routing_path(Path(__file__).resolve()))
 QF = os.path.join(VOCAB, "data", "ai", "skills", "flovy", "index.html")
 
@@ -150,9 +150,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--with-consumers", action="store_true",
                     help="also survey flovy's hand-copied consts (advisory)")
+    ap.add_argument("--matrix", metavar="PATH",
+                    help="optional vocabulary addon to survey; by default it is not read")
     args = ap.parse_args()
 
-    matrix_text = read(MATRIX)
+    if not args.matrix:
+        print("advisory: vocabulary addon not loaded — pass --matrix PATH for the "
+              "slot-set survey")
+        return 0
+    matrix_text = read(args.matrix)
     catalog = json.loads(read(CATALOG))
     matrix_apps = parse_app_id_list(matrix_text, "APPS")
     slot_kinds = parse_slot_kinds(matrix_text)
@@ -162,8 +168,8 @@ def main():
     problems = []
     advisory = []
     if not slot_kinds:
-        advisory.append("slotKinds archived from vocabulary.html — per-app slot-set "
-                        "survey skipped (advisory)")
+        advisory.append("vocabulary addon not loaded — pass --matrix PATH for the "
+                        "per-app slot-set survey (advisory)")
 
     matrix_inputs = {a: {s for s, k in slot_kinds.get(a, {}).items() if k == "input"}
                      for a in matrix_apps if a in slot_kinds}

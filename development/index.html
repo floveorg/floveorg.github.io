@@ -375,7 +375,8 @@ h3.sec .ic{color:var(--cyan); filter:drop-shadow(0 0 7px rgba(34,211,238,.7))}
 .tnode:hover{background:rgba(34,211,238,.06); transform:translateX(3px)}
 .tnode .ic{width:17px; height:17px}
 .tnode .caret{width:12px; height:12px; color:var(--dim); margin-left:2px}
-.apptree li>.tnode>.appic[role="button"],.apptree li>.tnode>.caret[role="button"]{cursor:pointer}
+.apptree li>.tnode:not(.file){cursor:pointer}
+.apptree li>.tnode:not(.file):focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .apptree li.is-collapsed>.subtree{display:none}
 .apptree li>.tnode>.caret.is-closed{transform:rotate(-90deg)}
 .tnode .tpath{font-family:var(--mono); color:var(--dim); font-style:normal}
@@ -1111,10 +1112,20 @@ body:has(#lang-en:checked) .en{display:inline}
 .mb-12{margin-bottom:12px}
 .tnode.launcher .tname::after{content:" ⟶";opacity:.45;font-weight:400}
 .tnode.launcher .tname{font-weight:600}
-      .atype-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 1rem}
+      .atype-filters{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.4rem;margin:.8rem 0 1rem}
       .atype--backend{background:rgba(96,165,250,.16);color:#93c5fd}
       .atype-chip{font:inherit;font-size:.82rem;padding:.4rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer}
       .atype-chip.is-on{background:#fff;color:#111}
+      /* All sits at the far right of the filter row. */
+      .atype-chip--all{margin-left:auto}
+      /* Skills are a parent chip with folded subchips; their border is distinct. */
+      .atype-skill-group{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+      .atype-chip--skill{display:inline-flex;align-items:center;gap:.35rem;list-style:none;border:2px dashed rgba(167,139,250,.85);background:rgba(167,139,250,.08)}
+      .atype-chip--skill::-webkit-details-marker{display:none}
+      .atype-chip--skill.is-on{border-style:solid;background:#a78bfa;color:#0b0714}
+      .atype-skill-caret{font-size:.75em;opacity:.8}
+      .atype-skill-subchips{display:flex;flex-wrap:wrap;gap:.4rem;margin-left:.15rem;padding:.35rem .55rem;border-left:2px solid rgba(167,139,250,.55)}
+      .atype-skill-subchips .atype-chip{font-size:.76rem;padding:.3rem .65rem}
       .atype-table-wrap{overflow-x:auto;border:1px solid rgba(255,255,255,.14);border-radius:12px}
       .atype-table{width:100%;border-collapse:collapse;font-size:.85rem}
       .atype-table th,.atype-table td{padding:.45rem .6rem;border-bottom:1px solid rgba(255,255,255,.09);text-align:left;white-space:nowrap}
@@ -10773,7 +10784,7 @@ body:has(#lang-en:checked) .en{display:inline}
     },
     {
       "id": "GATE01",
-      "title": "`check-types-sync.py` (pending gate) — compare the app-type catalogue in [`apps.md#app-types`](../standards/frontend/apps/apps.md#app-types) + `tools/apps/routing.json` against `development/index.html → Apps → Types` and `development/standards/vocabulary.html`, and fail on drift. Marked pending in [`AGENTS.md §7.2`](../AGENTS.md); not yet a blocking gate. Skills stay a type in both tables; the Dev layer must not re-list them.",
+      "title": "`check-types-sync.py` (pending gate) — compare the app-type catalogue in [`apps.md#app-types`](../standards/frontend/apps/apps.md#app-types) + `tools/apps/routing.json` against `development/index.html → Apps → Types` and `development/addons/vocabulary/index.html`, and fail on drift. Marked pending in [`AGENTS.md §7.2`](../AGENTS.md); not yet a blocking gate. Skills stay a type in both tables; the Dev layer must not re-list them.",
       "state": "S1",
       "labels": [
         "data-model"
@@ -28045,7 +28056,7 @@ body:has(#lang-en:checked) .en{display:inline}
       "name": "texty",
       "category": "sys",
       "checker_of": [
-        "https://flove.org/development/standards/vocabulary.html",
+        "https://flove.org/development/addons/vocabulary/index.html",
         "https://flove.org/development/standards/frontend/experience/experience.md#onboarding-copy"
       ]
     },
@@ -41229,7 +41240,7 @@ body:has(#lang-en:checked) .en{display:inline}
     },
     {
       "id": "GATE01",
-      "title": "`check-types-sync.py` (pending gate) — compare the app-type catalogue in [`apps.md#app-types`](../standards/frontend/apps/apps.md#app-types) + `tools/apps/routing.json` against `development/index.html → Apps → Types` and `development/standards/vocabulary.html`, and fail on drift. Marked pending in [`AGENTS.md §7.2`](../AGENTS.md); not yet a blocking gate. Skills stay a type in both tables; the Dev layer must not re-list them.",
+      "title": "`check-types-sync.py` (pending gate) — compare the app-type catalogue in [`apps.md#app-types`](../standards/frontend/apps/apps.md#app-types) + `tools/apps/routing.json` against `development/index.html → Apps → Types` and `development/addons/vocabulary/index.html`, and fail on drift. Marked pending in [`AGENTS.md §7.2`](../AGENTS.md); not yet a blocking gate. Skills stay a type in both tables; the Dev layer must not re-list them.",
       "state": "S1",
       "labels": [
         "data-model"
@@ -83872,7 +83883,7 @@ body:has(#lang-en:checked) .en{display:inline}
       <p><span class="es" lang="es">El dato local no cruza solo: compartir es siempre por registro y con consentimiento. En <code>full</code> viaja el perfil firmado y su manifiesto, no el archivo local; la federación Nety + Chatland se apoya en esa identidad portátil, sin convertir la vista previa en una publicación.</span><span class="en" lang="en">Local data never crosses on its own: sharing is always per record and with consent. At <code>full</code> the signed profile and its manifest travel, not the local store; Nety + Chatland federation builds on that portable identity without turning preview into publication.</span></p>
     </aside>
     <div class="mynet-links">
-      <a href="../../apps/appy/index.html#mynet"><span class="es" lang="es">Ver MyNet en Appy</span><span class="en" lang="en">View MyNet in Appy</span> ↗</a>
+      <a href="https://flove.org/apps/appy/index.html#mynet"><span class="es" lang="es">Ver MyNet en Appy</span><span class="en" lang="en">View MyNet in Appy</span> ↗</a>
       <a href="standards/backend/mynet/mynet.md">Backend plan §13 ↗</a>
       <a href="standards/backend/storage/storage.md#database-stages">App database plan §4.7 / §4.8 ↗</a>
     </div>
@@ -84365,43 +84376,43 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
     <div class="deck-track">
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M12 23h17M37 23h17M12 41h17M37 41h17"/><circle cx="32" cy="23" r="5"/><circle cx="32" cy="41" r="5"/></svg>
-        <a href="../apps/sys/index.html"><b><span class="es" lang="es">Sys</span><span class="en" lang="en">Sys</span></b></a>
+        <a href="https://flove.org/apps/sys/index.html"><b><span class="es" lang="es">Sys</span><span class="en" lang="en">Sys</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">la capa bajo cada pantalla</span><span class="en" lang="en">the layer under every screen</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">Identidad, confianza, sugerencias, red y ajustes en un solo sitio.</span><span class="en" lang="en">Identity, trust, suggestions, network and settings in one place.</span></p>
       </figure>
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M22 10H12V20M42 10H52V20M12 44V54H22M52 44V54H42"/><path d="M25 32l5 5 9-11"/></svg>
-        <a href="../apps/sys/authy/index.html"><b><span class="es" lang="es">Authy</span><span class="en" lang="en">Authy</span></b></a>
+        <a href="https://flove.org/apps/sys/authy/index.html"><b><span class="es" lang="es">Authy</span><span class="en" lang="en">Authy</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">identidad · de Self a verificada</span><span class="en" lang="en">identity · self to verified</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">Una raíz de identidad: los canales se vuelven pruebas y las pruebas niveles.</span><span class="en" lang="en">One identity root: channels become proofs and proofs become levels.</span></p>
       </figure>
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="20"/><path d="M12 32h40"/><path d="M32 12c8 10 8 30 0 40M32 12c-8 10-8 30 0 40"/></svg>
-        <a href="../apps/sys/browsy/index.html"><b><span class="es" lang="es">Browsy</span><span class="en" lang="en">Browsy</span></b></a>
+        <a href="https://flove.org/apps/sys/browsy/index.html"><b><span class="es" lang="es">Browsy</span><span class="en" lang="en">Browsy</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">entrada + host</span><span class="en" lang="en">entry + host</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">La extensión que aloja Authy y Wizy: dato Local y pares traídos directamente.</span><span class="en" lang="en">The extension hosting Authy and Wizy: Local data and peers pulled directly.</span></p>
       </figure>
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse cx="32" cy="16" rx="18" ry="6"/><path d="M14 16v14c0 3.3 8 6 18 6s18-2.7 18-6V16"/><path d="M14 30v14c0 3.3 8 6 18 6s18-2.7 18-6V30"/></svg>
-        <a href="../apps/sys/central/index.html"><b><span class="es" lang="es">Central</span><span class="en" lang="en">Central</span></b></a>
+        <a href="https://flove.org/apps/sys/central/index.html"><b><span class="es" lang="es">Central</span><span class="en" lang="en">Central</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">la base de datos web, en casa</span><span class="en" lang="en">the web database, at home</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">El dato de la web vuelve a casa: una base local que la app controla.</span><span class="en" lang="en">The web's data comes home: a local database the app controls.</span></p>
       </figure>
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="16" cy="22" r="6"/><circle cx="48" cy="22" r="6"/><circle cx="32" cy="46" r="6"/><path d="M22 22h20M19 27l9 13M45 27l-9 13"/></svg>
-        <a href="../apps/sys/nety/index.html"><b><span class="es" lang="es">Nety</span><span class="en" lang="en">Nety</span></b></a>
+        <a href="https://flove.org/apps/sys/nety/index.html"><b><span class="es" lang="es">Nety</span><span class="en" lang="en">Nety</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">capa Social</span><span class="en" lang="en">Social layer</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">La red lleva solo la capa Social; Personal y Local nunca cruzan el gateway.</span><span class="en" lang="en">The network carries only the Social layer; Personal and Local never cross the gateway.</span></p>
       </figure>
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="25" cy="32" r="12"/><path d="M25 26v12M19 32h12"/><path d="M37 32h14M47 26l6 6-6 6"/></svg>
-        <a href="../apps/sys/sety/index.html"><b><span class="es" lang="es">Sety</span><span class="en" lang="en">Sety</span></b></a>
+        <a href="https://flove.org/apps/sys/sety/index.html"><b><span class="es" lang="es">Sety</span><span class="en" lang="en">Sety</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">claves locales · ed25519</span><span class="en" lang="en">local keys · ed25519</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">La clave se crea en el dispositivo; la identidad no depende de un servidor.</span><span class="en" lang="en">The key is created on the device; identity does not depend on a server.</span></p>
       </figure>
       <figure class="deck-slide sys-logo-slide" data-deck-slide>
         <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/></svg>
-        <a href="../apps/sys/wizy/index.html"><b><span class="es" lang="es">Wizy</span><span class="en" lang="en">Wizy</span></b></a>
+        <a href="https://flove.org/apps/sys/wizy/index.html"><b><span class="es" lang="es">Wizy</span><span class="en" lang="en">Wizy</span></b></a>
         <p class="sys-logo-tag"><span class="es" lang="es">la sugerencia justa, en el momento justo</span><span class="en" lang="en">the right suggestion, at the right moment</span></p>
         <p class="sys-logo-slogan"><span class="es" lang="es">¿Y ahora qué? Una chispa que aparece sin mandar y explica de dónde sale.</span><span class="en" lang="en">What now? A spark that appears unasked and explains where it came from.</span></p>
       </figure>
@@ -84712,12 +84723,12 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
         <div class="ai-note ai-note--wizy" id="ai-note-wizy" hidden>
           <h4>Wizy</h4>
           <p>The offline suggestion engine that reads your local data.</p>
-          <p class="ai-links"><a class="btn ghost" href="../../apps/sys/wizy/index.html">Open Wizy</a></p>
+          <p class="ai-links"><a class="btn ghost" href="https://flove.org/apps/sys/wizy/index.html">Open Wizy</a></p>
         </div>
         <div class="ai-note ai-note--wizy" id="ai-note-floveai" hidden>
           <h4>Wizy (Flove AI)</h4>
           <p>The same engine as your fine-tuned flove agent, run from the prompt you share.</p>
-          <p class="ai-links"><a class="btn ghost" href="../../apps/sys/wizy/index.html">Open Wizy</a></p>
+          <p class="ai-links"><a class="btn ghost" href="https://flove.org/apps/sys/wizy/index.html">Open Wizy</a></p>
         </div>
       </div>
       <p class="lede ai-after">AI codes semi-freely — bugs there don't matter, because everything is simplified to a JSON file that anyone hosts anywhere they like. And an AI (Wizy, a flove fine-tuner) working offline in your device later networks the more private flove data — kept in your device — with the more social one, shared by you and others, to provide suggestions that can be fully processed and seen offline by just you.</p>
@@ -84742,92 +84753,92 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
           <li class="reveal is-collapsed cat-inside" style="--d:.02s">
             <span class="tnode"><svg class="ic appic"><use href="#i-folder"/></svg><code class="tname">Inside</code><em class="tpath">· orange · My inner self / Mi yo interior</em><span class="tcount">12 apps</span><svg class="ic caret is-closed"><use href="#i-down"/></svg></span>
             <ul class="subtree sun" hidden>
-              <li><a class="tnode file" href="../../apps/metas/goddy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Goddy</code><em class="tpath">metas/</em></a></li>
-              <li><a class="tnode file" href="../../apps/psychosocial/astry.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Astry</code><em class="tpath">psychosocial/</em></a></li>
-              <li><a class="tnode file" href="../../apps/psychosocial/hacky.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Hacky</code><em class="tpath">psychosocial/</em></a></li>
-              <li><a class="tnode file" href="../../apps/bio/diesafe.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">DieSafe</code><em class="tpath">bio/</em></a></li>
-              <li><a class="tnode file" href="../../apps/metas/souls.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Souls</code><em class="tpath">metas/</em></a></li>
-              <li><a class="tnode file" href="../development/addons/profily.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Profily</code><em class="tpath">appy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/bio/sensy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Sensy</code><em class="tpath">bio/</em></a></li>
-              <li><a class="tnode file" href="../../apps/bio/pracsys.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Pracsys</code><em class="tpath">bio/</em></a></li>
-              <li><a class="tnode file" href="../../apps/metas/cathy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Cathy</code><em class="tpath">metas/</em></a></li>
-              <li><a class="tnode file" href="../../apps/metas/willy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Willy</code><em class="tpath">metas/</em></a></li>
-              <li><a class="tnode file" href="../../apps/bio/fity.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Fity</code><em class="tpath">bio/</em></a></li>
-              <li><a class="tnode file" href="standards/data/ai/skills/questy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Questy</code><em class="tpath">skills/</em></a></li></ul>
+              <li><a class="tnode file" href="https://flove.org/apps/metas/goddy.html"><code class="tname">Goddy</code><em class="tpath">metas/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/psychosocial/astry.html"><code class="tname">Astry</code><em class="tpath">psychosocial/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/psychosocial/hacky.html"><code class="tname">Hacky</code><em class="tpath">psychosocial/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/bio/diesafe.html"><code class="tname">DieSafe</code><em class="tpath">bio/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/metas/souls.html"><code class="tname">Souls</code><em class="tpath">metas/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/development/addons/profily.html"><code class="tname">Profily</code><em class="tpath">appy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/bio/sensy.html"><code class="tname">Sensy</code><em class="tpath">bio/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/bio/pracsys.html"><code class="tname">Pracsys</code><em class="tpath">bio/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/metas/cathy.html"><code class="tname">Cathy</code><em class="tpath">metas/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/metas/willy.html"><code class="tname">Willy</code><em class="tpath">metas/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/bio/fity.html"><code class="tname">Fity</code><em class="tpath">bio/</em></a></li>
+              <li><a class="tnode file" href="standards/data/ai/skills/questy/index.html"><code class="tname">Questy</code><em class="tpath">skills/</em></a></li></ul>
           </li>
 
           <li class="reveal is-collapsed cat-mating" style="--d:.04s">
             <span class="tnode"><svg class="ic appic"><use href="#i-folder"/></svg><code class="tname">Mating</code><em class="tpath">· yellow · Close networks / Redes cercanas</em><span class="tcount">9 apps</span><svg class="ic caret is-closed"><use href="#i-down"/></svg></span>
             <ul class="subtree sun" hidden>
-              <li><a class="tnode file" href="../../apps/trusty/daty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Daty</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/trusty/myfamily.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">MyFamily</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/trusty/maty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Maty</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/bio/varyy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Varyy</code><em class="tpath">bio/</em></a></li>
-              <li><a class="tnode file" href="../../apps/trusty/evily.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Evily</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/trusty/trusty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Trusty</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/trusty/crumbly.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Crumbly</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/trusty/parenty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Parenty</code><em class="tpath">trusty/</em></a></li>
-              <li><a class="tnode file" href="../../apps/psychosocial/lovy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Lovy</code><em class="tpath">psychosocial/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/daty.html"><code class="tname">Daty</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/myfamily.html"><code class="tname">MyFamily</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/maty.html"><code class="tname">Maty</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/bio/varyy.html"><code class="tname">Varyy</code><em class="tpath">bio/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/evily.html"><code class="tname">Evily</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/trusty.html"><code class="tname">Trusty</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/crumbly.html"><code class="tname">Crumbly</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/trusty/parenty.html"><code class="tname">Parenty</code><em class="tpath">trusty/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/psychosocial/lovy.html"><code class="tname">Lovy</code><em class="tpath">psychosocial/</em></a></li>
             </ul>
           </li>
 
           <li class="reveal is-collapsed cat-ling" style="--d:.06s">
             <span class="tnode"><svg class="ic appic"><use href="#i-folder"/></svg><code class="tname">Linguistics</code><em class="tpath">· green · Expressions matter / Las expresiones importan</em><span class="tcount">20 apps</span><svg class="ic caret is-closed"><use href="#i-down"/></svg></span>
             <ul class="subtree sun" hidden>
-              <li><a class="tnode file launcher" href="../../apps/language/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Language</code><em class="tpath">launcher/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/keys/keys-basic.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Keys</code><em class="tpath">puzzy/keys/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/fivy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Fivy</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/vowy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Vowy</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/prepy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Prepy</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/sci/2.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">×2 / ÷2</code><em class="tpath">sci/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/sci/23.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Math chains</code><em class="tpath">sci/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/sci/numby.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Numby</code><em class="tpath">sci/</em></a></li>
-              <li><a class="tnode file launcher" href="../../apps/language/puzzy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Puzzy</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../projects/liberada/risa/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Loly</code><em class="tpath">projects/liberada/risa/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/wisy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Wisy</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/raty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Raty</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/poly.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Poly</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/comby.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Comby</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/confluenty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Confluenty</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/language/puzzy/linky.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Linky</code><em class="tpath">puzzy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/demos/vizy2.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Vizy2</code><em class="tpath">puzzy/dev/</em></a></li>
-              <li><a class="tnode file" href="../../apps/demos/vizy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Vizy</code><em class="tpath">puzzy/dev/</em></a></li>
-              <li><a class="tnode file" href="../../apps/sys/sety/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Sety</code><em class="tpath">sys/</em></a></li>
-              <li><a class="tnode file" href="../apps/language/music/frotis/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Frotis</code><em class="tpath">frotis/</em></a></li>
-              <li><a class="tnode file" href="../apps/language/music/chacrikun/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Chacrikun</code><em class="tpath">chacrikun/</em></a></li>
-              <li><a class="tnode file" href="../apps/language/music/electrorchestra/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">ElectrOrchestra</code><em class="tpath">electrorchestra/</em></a></li>
+              <li><a class="tnode file launcher" href="https://flove.org/apps/language/index.html"><code class="tname">Language</code><em class="tpath">launcher/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/keys/keys-basic.html"><code class="tname">Keys</code><em class="tpath">puzzy/keys/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/fivy.html"><code class="tname">Fivy</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/vowy.html"><code class="tname">Vowy</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/prepy.html"><code class="tname">Prepy</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/sci/2.html"><code class="tname">2</code><em class="tpath">sci/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/sci/23.html"><code class="tname">Math chains</code><em class="tpath">sci/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/sci/numby.html"><code class="tname">Numby</code><em class="tpath">sci/</em></a></li>
+              <li><a class="tnode file launcher" href="https://flove.org/apps/language/puzzy/index.html"><code class="tname">Puzzy</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/projects/liberada/risa/index.html"><code class="tname">Loly</code><em class="tpath">projects/liberada/risa/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/wisy.html"><code class="tname">Wisy</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/raty.html"><code class="tname">Raty</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/poly.html"><code class="tname">Poly</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/comby.html"><code class="tname">Comby</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/confluenty.html"><code class="tname">Confluenty</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/puzzy/linky.html"><code class="tname">Linky</code><em class="tpath">puzzy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/demos/vizy2.html"><code class="tname">Vizy2</code><em class="tpath">puzzy/dev/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/demos/vizy.html"><code class="tname">Vizy</code><em class="tpath">puzzy/dev/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/sys/sety/index.html"><code class="tname">Sety</code><em class="tpath">sys/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/music/frotis/index.html"><code class="tname">Frotis</code><em class="tpath">frotis/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/music/chacrikun/index.html"><code class="tname">Chacrikun</code><em class="tpath">chacrikun/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/language/music/electrorchestra/index.html"><code class="tname">ElectrOrchestra</code><em class="tpath">electrorchestra/</em></a></li>
             </ul>
           </li>
 
           <li class="reveal is-collapsed cat-social" style="--d:.08s">
             <span class="tnode"><svg class="ic appic"><use href="#i-folder"/></svg><code class="tname">Social</code><em class="tpath">· blue · Sharing with all / Compartir con todos</em><span class="tcount">7 apps</span><svg class="ic caret is-closed"><use href="#i-down"/></svg></span>
             <ul class="subtree sun" hidden>
-              <li><a class="tnode file launcher" href="../../apps/psychosocial/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Psychosocial</code><em class="tpath">launcher/</em></a></li>
-              <li><a class="tnode file" href="#community-stages"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Community</code><em class="tpath">community/</em></a></li>
-              <li><a class="tnode file" href="../../apps/psychosocial/realy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Realy</code><em class="tpath">psychosocial/</em></a></li>
-              <li><a class="tnode file" href="../../apps/sys/nety/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Nety</code><em class="tpath">sys/</em></a></li>
-              <li><a class="tnode file" href="../../apps/psychosocial/socy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Socy</code><em class="tpath">psychosocial/</em></a></li>
-              <li><a class="tnode file" href="../../apps/psychosocial/blogy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Blogy</code><em class="tpath">blogy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/sys/browsy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Browsy</code><em class="tpath">sys/</em></a></li>
-              <li><a class="tnode file" href="../../apps/sys/wizy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Wizy</code><em class="tpath">sys/</em></a></li>
-              <li><a class="tnode file launcher" href="../../apps/sys/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Sys</code><em class="tpath">sys/</em></a></li>
-              <li><a class="tnode file launcher" href="../../apps/sys/central/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Central</code><em class="tpath">sys/</em></a></li>
+              <li><a class="tnode file launcher" href="https://flove.org/apps/psychosocial/index.html"><code class="tname">Psychosocial</code><em class="tpath">launcher/</em></a></li>
+              <li><a class="tnode file" href="#community-stages"><code class="tname">Community</code><em class="tpath">community/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/psychosocial/realy.html"><code class="tname">Realy</code><em class="tpath">psychosocial/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/sys/nety/index.html"><code class="tname">Nety</code><em class="tpath">sys/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/psychosocial/socy.html"><code class="tname">Socy</code><em class="tpath">psychosocial/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/psychosocial/blogy/index.html"><code class="tname">Blogy</code><em class="tpath">blogy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/sys/browsy/index.html"><code class="tname">Browsy</code><em class="tpath">sys/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/sys/wizy/index.html"><code class="tname">Wizy</code><em class="tpath">sys/</em></a></li>
+              <li><a class="tnode file launcher" href="https://flove.org/apps/sys/index.html"><code class="tname">Sys</code><em class="tpath">sys/</em></a></li>
+              <li><a class="tnode file launcher" href="https://flove.org/apps/sys/central/index.html"><code class="tname">Central</code><em class="tpath">sys/</em></a></li>
             </ul>
           </li>
 
           <li class="reveal is-collapsed cat-economy" style="--d:.10s">
             <span class="tnode"><svg class="ic appic"><use href="#i-folder"/></svg><code class="tname">Economy</code><em class="tpath">· indigo · Thriving resources / Recursos que florecen</em><span class="tcount">9 apps</span><svg class="ic caret is-closed"><use href="#i-down"/></svg></span>
             <ul class="subtree sun" hidden>
-              <li><a class="tnode file launcher" href="../../apps/economy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Economy</code><em class="tpath">launcher/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/crafty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Crafty</code><em class="tpath">economy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/worthing.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Worthing</code><em class="tpath">economy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/lowy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Lowy</code><em class="tpath">economy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/dealy/index.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Dealy</code><em class="tpath">economy/dealy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/dealy/wanty.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Wanty</code><em class="tpath">economy/dealy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/dealy/inventary.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Inventary</code><em class="tpath">economy/dealy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/dealy/freed.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Freed</code><em class="tpath">economy/dealy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/economy/dealy/shary.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Shary</code><em class="tpath">economy/dealy/</em></a></li>
-              <li><a class="tnode file" href="../../apps/demos/rewardy.html"><svg class="ic appic"><use href="#i-file"/></svg><code class="tname">Rewardy</code><em class="tpath">economy/dealy/</em></a></li>
+              <li><a class="tnode file launcher" href="https://flove.org/apps/economy/index.html"><code class="tname">Economy</code><em class="tpath">launcher/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/crafty.html"><code class="tname">Crafty</code><em class="tpath">economy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/worthing.html"><code class="tname">Worthing</code><em class="tpath">economy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/lowy.html"><code class="tname">Lowy</code><em class="tpath">economy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/dealy/index.html"><code class="tname">Dealy</code><em class="tpath">economy/dealy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/dealy/wanty.html"><code class="tname">Wanty</code><em class="tpath">economy/dealy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/dealy/inventary.html"><code class="tname">Inventary</code><em class="tpath">economy/dealy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/dealy/freed.html"><code class="tname">Freed</code><em class="tpath">economy/dealy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/economy/dealy/shary.html"><code class="tname">Shary</code><em class="tpath">economy/dealy/</em></a></li>
+              <li><a class="tnode file" href="https://flove.org/apps/demos/rewardy.html"><code class="tname">Rewardy</code><em class="tpath">economy/dealy/</em></a></li>
             </ul>
           </li>
 
@@ -84838,385 +84849,389 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
         </div>
         <div data-panel-content="types" id="apps-types" role="tabpanel" aria-labelledby="appstab-types" hidden>
         <div class="atype-filters" role="group" aria-label="Filter by type"><button type="button" class="atype-chip is-on" data-filter="standard">Standard · 45</button>
-          <button type="button" class="atype-chip" data-filter="all">All · 100</button>
           <button type="button" class="atype-chip" data-filter="demo">Demo · 4</button>
           <button type="button" class="atype-chip" data-filter="launcher">Launcher · 10</button>
           <button type="button" class="atype-chip" data-filter="page">Page · 5</button>
-          <button type="button" class="atype-chip" data-filter="skill">Skill · 22</button>
-          <button type="button" class="atype-chip" data-filter="skill:sys">sys · 10</button>
-          <button type="button" class="atype-chip" data-filter="skill:authoring">authoring · 4</button>
-          <button type="button" class="atype-chip" data-filter="skill:planning">planning · 5</button>
-          <button type="button" class="atype-chip" data-filter="skill:utility">utility · 3</button>
+          <details class="atype-skill-group">
+            <summary class="atype-chip atype-chip--skill" data-filter="skill" aria-expanded="false">Skill · 22<span class="atype-skill-caret" aria-hidden="true">▸</span></summary>
+            <div class="atype-skill-subchips">
+              <button type="button" class="atype-chip" data-filter="skill:sys">sys · 10</button>
+              <button type="button" class="atype-chip" data-filter="skill:authoring">authoring · 4</button>
+              <button type="button" class="atype-chip" data-filter="skill:planning">planning · 5</button>
+              <button type="button" class="atype-chip" data-filter="skill:utility">utility · 3</button>
+            </div>
+          </details>
           <button type="button" class="atype-chip" data-filter="project">Project · 6</button>
-          <button type="button" class="atype-chip" data-filter="backend">Backend · 6</button></div>
+          <button type="button" class="atype-chip" data-filter="backend">Backend · 6</button>
+          <button type="button" class="atype-chip atype-chip--all" data-filter="all">All · 100</button></div>
       <p class="lede"><span class="en" lang="en">Runtime smoke: <a href="addons/conformance.html">conformance.html</a> loads each app in an iframe and checks its <code>flovePortrait</code> API. Serve it over HTTP.</span><span class="es" lang="es">Humo en ejecución: <a href="addons/conformance.html">conformance.html</a> carga cada app en un iframe y comprueba su API <code>flovePortrait</code>. Sírvelo por HTTP.</span></p>
       <div class="atype-table-wrap reveal">
         <table class="atype-table">
           <thead><tr><th>App</th><th>Field</th><th>Type</th><th>Path</th></tr></thead>
           <tbody>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/psychosocial/realy.html"><code>Realy</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/realy.html"><code>Realy</code></a></td>
           <td><a href="https://flove.org/whole/biology/#app-realy" target="_blank" rel="noopener">Biology</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/psychosocial/realy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/crafty.html"><code>Crafty</code></a></td>
+          <td><a href="https://flove.org/apps/economy/crafty.html"><code>Crafty</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/crafty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/dealy/freed.html"><code>Freed</code></a></td>
+          <td><a href="https://flove.org/apps/economy/dealy/freed.html"><code>Freed</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/dealy/freed.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/dealy/inventary.html"><code>Inventary</code></a></td>
+          <td><a href="https://flove.org/apps/economy/dealy/inventary.html"><code>Inventary</code></a></td>
           <td><a href="https://flove.org/whole/economy/#app-inventary" target="_blank" rel="noopener">Economy</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/dealy/inventary.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/lowy.html"><code>Lowy</code></a></td>
+          <td><a href="https://flove.org/apps/economy/lowy.html"><code>Lowy</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/lowy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/demos/dealy-mini.html"><code>Minioffer</code></a></td>
+          <td><a href="https://flove.org/apps/demos/dealy-mini.html"><code>Minioffer</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/demos/dealy-mini.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/dealy/wanty.html"><code>Wanty</code></a></td>
+          <td><a href="https://flove.org/apps/economy/dealy/wanty.html"><code>Wanty</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/dealy/wanty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/metas/cathy.html"><code>Cathy</code></a></td>
+          <td><a href="https://flove.org/apps/metas/cathy.html"><code>Cathy</code></a></td>
           <td>Inside</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/metas/cathy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/psychosocial/lovy.html"><code>Lovy</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/lovy.html"><code>Lovy</code></a></td>
           <td>Inside</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/psychosocial/lovy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/bio/sensy.html"><code>Sensy</code></a></td>
+          <td><a href="https://flove.org/apps/bio/sensy.html"><code>Sensy</code></a></td>
           <td>Inside</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/bio/sensy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/comby.html"><code>Comby</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/comby.html"><code>Comby</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/comby.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/confluenty.html"><code>Confluenty</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/confluenty.html"><code>Confluenty</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/confluenty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/fivy.html"><code>Fivy</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/fivy.html"><code>Fivy</code></a></td>
           <td><a href="https://flove.org/whole/metaphysics/#app-fivy" target="_blank" rel="noopener">Ling</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/fivy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/vowy.html"><code>Vowy</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/vowy.html"><code>Vowy</code></a></td>
           <td>N/A</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/vowy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/prepy.html"><code>Prepy</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/prepy.html"><code>Prepy</code></a></td>
           <td>N/A</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/prepy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/sci/2.html"><code>×2 / ÷2</code></a></td>
+          <td><a href="https://flove.org/apps/language/sci/2.html"><code>2</code></a></td>
           <td><a href="https://flove.org/whole/science/" target="_blank" rel="noopener">Science</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/sci/2.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/sci/23.html"><code>Math chains</code></a></td>
+          <td><a href="https://flove.org/apps/language/sci/23.html"><code>Math chains</code></a></td>
           <td><a href="https://flove.org/whole/science/" target="_blank" rel="noopener">Science</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/sci/23.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/sci/numby.html"><code>Numby</code></a></td>
+          <td><a href="https://flove.org/apps/language/sci/numby.html"><code>Numby</code></a></td>
           <td><a href="https://flove.org/whole/science/" target="_blank" rel="noopener">Science</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/sci/numby.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/linky.html"><code>Linky</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/linky.html"><code>Linky</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/linky.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/poly.html"><code>Poly</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/poly.html"><code>Poly</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/poly.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/raty.html"><code>Raty</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/raty.html"><code>Raty</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/raty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/wisy.html"><code>Wisy</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/wisy.html"><code>Wisy</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/wisy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/crumbly.html"><code>Crumbly</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/crumbly.html"><code>Crumbly</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/crumbly.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/daty.html"><code>Daty</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/daty.html"><code>Daty</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/daty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/evily.html"><code>Evily</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/evily.html"><code>Evily</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/evily.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/maty.html"><code>Maty</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/maty.html"><code>Maty</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/maty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/myfamily.html"><code>MyFamily</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/myfamily.html"><code>MyFamily</code></a></td>
           <td><a href="https://flove.org/whole/psychosocial/#app-myfamily" target="_blank" rel="noopener">Mating</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/myfamily.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/parenty.html"><code>Parenty</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/parenty.html"><code>Parenty</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/parenty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="mating">
-          <td><a href="../../apps/trusty/trusty.html"><code>Trusty</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/trusty.html"><code>Trusty</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/trusty/trusty.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/bio/varyy.html"><code>Varyy</code></a></td>
+          <td><a href="https://flove.org/apps/bio/varyy.html"><code>Varyy</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/bio/varyy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/psychosocial/astry.html"><code>Astry</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/astry.html"><code>Astry</code></a></td>
           <td><a href="https://flove.org/whole/science/#app-astry" target="_blank" rel="noopener">Metaphysics</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/psychosocial/astry.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/metas/goddy.html"><code>Goddy</code></a></td>
+          <td><a href="https://flove.org/apps/metas/goddy.html"><code>Goddy</code></a></td>
           <td><a href="https://flove.org/whole/metaphysics/#app-goddy" target="_blank" rel="noopener">Metaphysics</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/metas/goddy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/metas/willy.html"><code>Willy</code></a></td>
+          <td><a href="https://flove.org/apps/metas/willy.html"><code>Willy</code></a></td>
           <td><a href="https://flove.org/whole/metaphysics/#app-willy" target="_blank" rel="noopener">Metaphysics</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/metas/willy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/bio/diesafe.html"><code>DieSafe</code></a></td>
+          <td><a href="https://flove.org/apps/bio/diesafe.html"><code>DieSafe</code></a></td>
           <td><a href="https://flove.org/whole/biology/#app-diesafe" target="_blank" rel="noopener">Psychology</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/bio/diesafe.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/psychosocial/hacky.html"><code>Hacky</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/hacky.html"><code>Hacky</code></a></td>
           <td><a href="https://flove.org/whole/science/#app-hacky" target="_blank" rel="noopener">Psychology</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/psychosocial/hacky.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/bio/pracsys.html"><code>PracSys</code></a></td>
+          <td><a href="https://flove.org/apps/bio/pracsys.html"><code>PracSys</code></a></td>
           <td><a href="https://flove.org/whole/biology/#app-pracsys" target="_blank" rel="noopener">Psychology</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/bio/pracsys.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="inside">
-          <td><a href="../../apps/metas/souls.html"><code>Souls</code></a></td>
+          <td><a href="https://flove.org/apps/metas/souls.html"><code>Souls</code></a></td>
           <td><a href="https://flove.org/whole/psychosocial/" target="_blank" rel="noopener">Psychology</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/metas/souls.html</code></td>
         </tr>
 
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/dealy/shary.html"><code>Shareful</code></a></td>
+          <td><a href="https://flove.org/apps/economy/dealy/shary.html"><code>Shareful</code></a></td>
           <td>Social</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/dealy/shary.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/psychosocial/socy.html"><code>Socy</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/socy.html"><code>Socy</code></a></td>
           <td>Social</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/psychosocial/socy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/dealy/index.html"><code>Dealy</code></a></td>
+          <td><a href="https://flove.org/apps/economy/dealy/index.html"><code>Dealy</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/dealy/index.html</code></td>
         </tr>
         <tr data-type="demo" data-cat="economy">
-          <td><a href="../../apps/demos/rewardy.html"><code>Rewardy</code></a></td>
+          <td><a href="https://flove.org/apps/demos/rewardy.html"><code>Rewardy</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--demo">demo</span></td>
           <td class="apath"><code>apps/demos/rewardy.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="economy">
-          <td><a href="../../apps/economy/worthing.html"><code>Worthing</code></a></td>
+          <td><a href="https://flove.org/apps/economy/worthing.html"><code>Worthing</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/economy/worthing.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="ling">
-          <td><a href="../../apps/language/puzzy/keys/keys-advanced.html"><code>Keys</code></a></td>
+          <td><a href="https://flove.org/apps/language/puzzy/keys/keys-advanced.html"><code>Keys</code></a></td>
           <td><a href="https://flove.org/whole/metaphysics/#app-keys" target="_blank" rel="noopener">Ling</a></td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/language/puzzy/keys/keys-advanced.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../projects/liberada/risa/index.html"><code>Loly</code></a></td>
+          <td><a href="https://flove.org/projects/liberada/risa/index.html"><code>Loly</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>projects/liberada/risa/index.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/appy/index.html"><code>Appy</code></a></td>
+          <td><a href="https://flove.org/apps/appy/index.html"><code>Appy</code></a></td>
           <td>Profile</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/appy/index.html</code></td>
         </tr>
         <tr data-type="standard" data-cat="social">
-          <td><a href="../../apps/psychosocial/blogy/index.html"><code>Blogy</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/blogy/index.html"><code>Blogy</code></a></td>
           <td>Social</td>
           <td><span class="atype atype--standard">standard</span></td>
           <td class="apath"><code>apps/psychosocial/blogy/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="social">
-          <td><a href="../../apps/index.html"><code>Apps</code></a></td>
+          <td><a href="https://flove.org/apps/index.html"><code>Apps</code></a></td>
           <td>Apps</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/index.html</code></td>
         </tr>
         <tr data-type="backend" data-cat="social">
-          <td><a href="../../apps/sys/index.html"><code>Sys</code></a></td>
+          <td><a href="https://flove.org/apps/sys/index.html"><code>Sys</code></a></td>
           <td>Sys</td>
           <td><span class="atype atype--backend">backend</span></td>
           <td class="apath"><code>apps/sys/index.html</code></td>
         </tr>
         <tr data-type="backend" data-cat="social">
-          <td><a href="../../apps/sys/central/index.html"><code>Central</code></a></td>
+          <td><a href="https://flove.org/apps/sys/central/index.html"><code>Central</code></a></td>
           <td>Central</td>
           <td><span class="atype atype--backend">backend</span></td>
           <td class="apath"><code>apps/sys/central/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="inside">
-          <td><a href="../../apps/bio/index.html"><code>Bio</code></a></td>
+          <td><a href="https://flove.org/apps/bio/index.html"><code>Bio</code></a></td>
           <td>Bio</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/bio/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="social">
-          <td><a href="../../apps/psychosocial/blogy/index.html"><code>Blogy</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/blogy/index.html"><code>Blogy</code></a></td>
           <td>Blogy</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/psychosocial/blogy/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="economy">
-          <td><a href="../../apps/economy/index.html"><code>Economy</code></a></td>
+          <td><a href="https://flove.org/apps/economy/index.html"><code>Economy</code></a></td>
           <td>Economy</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/economy/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="ling">
-          <td><a href="../../apps/language/index.html"><code>Language</code></a></td>
+          <td><a href="https://flove.org/apps/language/index.html"><code>Language</code></a></td>
           <td>Language</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/language/index.html</code></td>
         </tr>
         <tr data-type="launcher" class="atype-parent" data-group="music" data-cat="ling">
-          <td><button type="button" class="atype-expand" aria-expanded="false" aria-controls="music-rows">▸</button> <a href="../../apps/language/puzzy/index.html"><code>Puzzy</code></a></td>
+          <td><button type="button" class="atype-expand" aria-expanded="false" aria-controls="music-rows">▸</button> <a href="https://flove.org/apps/language/puzzy/index.html"><code>Puzzy</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/language/puzzy/index.html</code></td>
         </tr>
         <tr data-type="music" class="atype-child" data-group="music" hidden data-cat="social">
-          <td class="atype-indent"><a href="../apps/language/music/chacrikun/index.html"><code>Chacrikun</code></a></td>
+          <td class="atype-indent"><a href="https://flove.org/apps/language/music/chacrikun/index.html"><code>Chacrikun</code></a></td>
           <td>Linguistics</td>
           <td><span class="atype atype--music">music</span></td>
           <td class="apath"><code>chacrikun/index.html</code></td>
         </tr>
         <tr data-type="music" class="atype-child" data-group="music" hidden data-cat="social">
-          <td class="atype-indent"><a href="../apps/language/music/electrorchestra/index.html"><code>ElectrOrchestra</code></a></td>
+          <td class="atype-indent"><a href="https://flove.org/apps/language/music/electrorchestra/index.html"><code>ElectrOrchestra</code></a></td>
           <td>Linguistics</td>
           <td><span class="atype atype--music">music</span></td>
           <td class="apath"><code>electrorchestra/index.html</code></td>
         </tr>
         <tr data-type="music" class="atype-child" data-group="music" hidden data-cat="social">
-          <td class="atype-indent"><a href="../apps/language/music/frotis/index.html"><code>Frotis</code></a></td>
+          <td class="atype-indent"><a href="https://flove.org/apps/language/music/frotis/index.html"><code>Frotis</code></a></td>
           <td>Linguistics</td>
           <td><span class="atype atype--music">music</span></td>
           <td class="apath"><code>frotis/index.html</code></td>
         </tr>
         <tr data-type="music" class="atype-child" data-group="music" hidden data-cat="social">
-          <td class="atype-indent"><a href="../../projects/futbolia/index.html"><code>Futbolia</code></a></td>
+          <td class="atype-indent"><a href="https://flove.org/projects/futbolia/index.html"><code>Futbolia</code></a></td>
           <td>Music</td>
           <td><span class="atype atype--music">music</span></td>
           <td class="apath"><code>projects/futbolia/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="mating">
-          <td><a href="../../apps/mating/index.html"><code>Mating</code></a></td>
+          <td><a href="https://flove.org/apps/mating/index.html"><code>Mating</code></a></td>
           <td>Mating</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/mating/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="inside">
-          <td><a href="../../apps/metas/index.html"><code>Metas</code></a></td>
+          <td><a href="https://flove.org/apps/metas/index.html"><code>Metas</code></a></td>
           <td>Metas</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/metas/index.html</code></td>
         </tr>
         <tr data-type="launcher" data-cat="social">
-          <td><a href="../../apps/psychosocial/index.html"><code>Psychosocial</code></a></td>
+          <td><a href="https://flove.org/apps/psychosocial/index.html"><code>Psychosocial</code></a></td>
           <td>Psychosocial</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/psychosocial/index.html</code></td>
@@ -85228,229 +85243,229 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
           <td class="apath"><code>#community-stages</code></td>
         </tr>
         <tr data-type="launcher" data-cat="mating">
-          <td><a href="../../apps/trusty/index.html"><code>Trusty</code></a></td>
+          <td><a href="https://flove.org/apps/trusty/index.html"><code>Trusty</code></a></td>
           <td>Trusty</td>
           <td><span class="atype atype--launcher">launcher</span></td>
           <td class="apath"><code>apps/trusty/index.html</code></td>
         </tr>
         <tr data-type="demo" data-cat="social">
-          <td><a href="../development/addons/profily.html"><code>Profily</code></a></td>
+          <td><a href="https://flove.org/development/addons/profily.html"><code>Profily</code></a></td>
           <td>Inside</td>
           <td><span class="atype atype--demo">demo</span></td>
           <td class="apath"><code>development/addons/profily.html</code></td>
         </tr>
         <tr data-type="backend" data-cat="ling">
-          <td><a href="../../apps/sys/sety/index.html"><code>Sety</code></a></td>
+          <td><a href="https://flove.org/apps/sys/sety/index.html"><code>Sety</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--backend">backend</span></td>
           <td class="apath"><code>apps/sys/sety/index.html</code></td>
         </tr>
         <tr data-type="demo" data-cat="ling">
-          <td><a href="../../apps/demos/vizy.html"><code>Vizy</code></a></td>
+          <td><a href="https://flove.org/apps/demos/vizy.html"><code>Vizy</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--demo">demo</span></td>
           <td class="apath"><code>apps/demos/vizy.html</code></td>
         </tr>
         <tr data-type="demo" data-cat="ling">
-          <td><a href="../../apps/demos/vizy2.html"><code>Vizy2</code></a></td>
+          <td><a href="https://flove.org/apps/demos/vizy2.html"><code>Vizy2</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--demo">demo</span></td>
           <td class="apath"><code>apps/demos/vizy2.html</code></td>
         </tr>
         <tr data-type="page" data-cat="inside">
-          <td><a href="../../apps/bio/fity.html"><code>Fity</code></a></td>
+          <td><a href="https://flove.org/apps/bio/fity.html"><code>Fity</code></a></td>
           <td>Ling</td>
           <td><span class="atype atype--page">page</span></td>
           <td class="apath"><code>apps/bio/fity.html</code></td>
         </tr>
         <tr data-type="page" data-cat="inside">
-          <td><a href="index.html"><code>Development</code></a></td>
+          <td><a href="https://flove.org/development/index.html"><code>Development</code></a></td>
           <td>Dev</td>
           <td><span class="atype atype--page">page</span></td>
           <td class="apath"><code>development/index.html</code></td>
         </tr>
         <tr data-type="backend" data-cat="social">
-          <td><a href="../../apps/sys/browsy/index.html"><code>Browsy</code></a></td>
+          <td><a href="https://flove.org/apps/sys/browsy/index.html"><code>Browsy</code></a></td>
           <td>Social</td>
           <td><span class="atype atype--backend">backend</span></td>
           <td class="apath"><code>apps/sys/browsy/index.html</code></td>
         </tr>
         <tr data-type="backend" data-cat="social">
-          <td><a href="../../apps/sys/nety/index.html"><code>Nety</code></a></td>
+          <td><a href="https://flove.org/apps/sys/nety/index.html"><code>Nety</code></a></td>
           <td>Social</td>
           <td><span class="atype atype--backend">backend</span></td>
           <td class="apath"><code>apps/sys/nety/index.html</code></td>
         </tr>
         <tr data-type="backend" data-cat="social">
-          <td><a href="../../apps/sys/wizy/index.html"><code>Wizy</code></a></td>
+          <td><a href="https://flove.org/apps/sys/wizy/index.html"><code>Wizy</code></a></td>
           <td>Social</td>
           <td><span class="atype atype--backend">backend</span></td>
           <td class="apath"><code>apps/sys/wizy/index.html</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/analyty/SKILL.md"><code>analyty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/analyty/SKILL.md"><code>analyty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/analyty/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/backy/SKILL.md"><code>backy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/backy/SKILL.md"><code>backy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/backy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="authoring" data-skillcat="authoring">
-          <td><a href="../../development/standards/data/ai/skills/blogy/SKILL.md"><code>blogy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/blogy/SKILL.md"><code>blogy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · authoring</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/blogy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="authoring" data-skillcat="authoring">
-          <td><a href="../../development/standards/data/ai/skills/brandy/SKILL.md"><code>brandy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/brandy/SKILL.md"><code>brandy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · authoring</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/brandy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="authoring" data-skillcat="authoring">
-          <td><a href="../../development/standards/data/ai/skills/diagramy/SKILL.md"><code>diagramy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/diagramy/SKILL.md"><code>diagramy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · authoring</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/diagramy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/scripty/SKILL.md"><code>scripty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/scripty/SKILL.md"><code>scripty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/scripty/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/jsony/index.html"><code>jsony</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/jsony/index.html"><code>jsony</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/jsony/index.html</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/newappy/SKILL.md"><code>newappy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/newappy/SKILL.md"><code>newappy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/newappy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="authoring" data-skillcat="authoring">
-          <td><a href="../../development/standards/data/ai/skills/narraty/SKILL.md"><code>narraty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/narraty/SKILL.md"><code>narraty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · authoring</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/narraty/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/optimizy/SKILL.md"><code>optimizy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/optimizy/SKILL.md"><code>optimizy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/optimizy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="planning" data-skillcat="planning">
-          <td><a href="../../development/standards/data/ai/skills/questy/index.html"><code>questy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/questy/index.html"><code>questy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · planning</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/questy/index.html</code></td>
         </tr>
         <tr data-type="skill" data-cat="planning" data-skillcat="planning">
-          <td><a href="../../development/standards/data/ai/skills/questy-manager/SKILL.md"><code>questy-manager</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/questy-manager/SKILL.md"><code>questy-manager</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · planning</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/questy-manager/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="planning" data-skillcat="planning">
-          <td><a href="../../development/standards/data/ai/skills/flovy/SKILL.md"><code>flovy</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/flovy/SKILL.md"><code>flovy</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · planning</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/flovy/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="planning" data-skillcat="planning">
-          <td><a href="../../development/standards/data/ai/skills/questy-html/index.html"><code>questy-html</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/questy-html/index.html"><code>questy-html</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · planning</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/questy-html/index.html</code></td>
         </tr>
         <tr data-type="skill" data-cat="planning" data-skillcat="planning">
-          <td><a href="../../development/standards/data/ai/skills/questy-tasky-flove/SKILL.md"><code>questy-tasky-flove</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/questy-tasky-flove/SKILL.md"><code>questy-tasky-flove</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · planning</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/questy-tasky-flove/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/skilly/SKILL.md"><code>skilly</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/skilly/SKILL.md"><code>skilly</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/skilly/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/texty/SKILL.md"><code>texty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/texty/SKILL.md"><code>texty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/texty/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/translaty/SKILL.md"><code>translaty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/translaty/SKILL.md"><code>translaty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/translaty/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="utility" data-skillcat="utility">
-          <td><a href="../../development/standards/data/ai/skills/tasky/SKILL.md"><code>tasky</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/tasky/SKILL.md"><code>tasky</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · utility</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/tasky/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="utility" data-skillcat="utility">
-          <td><a href="../../development/standards/data/ai/skills/updaty-apk/SKILL.md"><code>updaty-apk</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/updaty-apk/SKILL.md"><code>updaty-apk</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · utility</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/updaty-apk/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="utility" data-skillcat="utility">
-          <td><a href="../../development/standards/data/ai/skills/updaty/SKILL.md"><code>updaty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/updaty/SKILL.md"><code>updaty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · utility</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/updaty/SKILL.md</code></td>
         </tr>
         <tr data-type="skill" data-cat="sys" data-skillcat="sys">
-          <td><a href="../../development/standards/data/ai/skills/validaty/SKILL.md"><code>validaty</code></a></td>
+          <td><a href="https://flove.org/development/standards/data/ai/skills/validaty/SKILL.md"><code>validaty</code></a></td>
           <td>Skills</td>
           <td><span class="atype atype--skill">skill · sys</span></td>
           <td class="apath"><code>development/standards/data/ai/skills/validaty/SKILL.md</code></td>
         </tr>
         <tr data-type="project" data-cat="social">
-          <td><a href="../../projects/liberada/ama/index.html"><code>Ama</code></a></td>
+          <td><a href="https://flove.org/projects/liberada/ama/index.html"><code>Ama</code></a></td>
           <td>Liberada</td>
           <td><span class="atype atype--project">project</span></td>
           <td class="apath"><code>projects/liberada/ama/index.html</code></td>
         </tr>
         <tr data-type="project,page" data-cat="social">
-          <td><a href="../../projects/liberada/fuga/index.html"><code>Fuga</code></a></td>
+          <td><a href="https://flove.org/projects/liberada/fuga/index.html"><code>Fuga</code></a></td>
           <td>Liberada</td>
           <td><span class="atype atype--project">project</span> <span class="atype atype--page">page</span></td>
           <td class="apath"><code>projects/liberada/fuga/index.html</code></td>
         </tr>
         <tr data-type="project" data-cat="social">
-          <td><a href="../../projects/liberada/liberada.net/index.html"><code>Liberada.net</code></a></td>
+          <td><a href="https://flove.org/projects/liberada/liberada.net/index.html"><code>Liberada.net</code></a></td>
           <td>Liberada</td>
           <td><span class="atype atype--project">project</span></td>
           <td class="apath"><code>projects/liberada/liberada.net/index.html</code></td>
         </tr>
         <tr data-type="project" data-cat="social">
-          <td><a href="../../projects/liberada/risa/index.html"><code>Risa</code></a></td>
+          <td><a href="https://flove.org/projects/liberada/risa/index.html"><code>Risa</code></a></td>
           <td>Liberada</td>
           <td><span class="atype atype--project">project</span></td>
           <td class="apath"><code>projects/liberada/risa/index.html</code></td>
         </tr>
         <tr data-type="project,page" data-cat="social">
-          <td><a href="../../projects/lowai/index.html"><code>LowAI</code></a></td>
+          <td><a href="https://flove.org/projects/lowai/index.html"><code>LowAI</code></a></td>
           <td>LowAI</td>
           <td><span class="atype atype--project">project</span> <span class="atype atype--page">page</span></td>
           <td class="apath"><code>projects/lowai/index.html</code></td>
         </tr>
         <tr data-type="project" data-cat="social">
-          <td><a href="../../projects/chatland/index.html"><code>Chatland</code></a></td>
+          <td><a href="https://flove.org/projects/chatland/index.html"><code>Chatland</code></a></td>
           <td>Projects</td>
           <td><span class="atype atype--project">project</span></td>
           <td class="apath"><code>projects/chatland/index.html</code></td>
@@ -85462,9 +85477,17 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
     <script>
     (function(){
       var chips=document.querySelectorAll('.atype-chip');
-      var rows=document.querySelectorAll('.atype-table tbody tr');
+      var rows=document.querySelectorAll('#apps-types .atype-table tbody tr');
       var parent=document.querySelector('.atype-parent[data-group="music"]');
-      function collapse(){ if(!parent) return; parent.setAttribute('aria-expanded','false'); var b=parent.querySelector('.atype-expand'); if(b) b.textContent='▸'; rows.forEach(function(r){ if(r.classList.contains('atype-child')) r.hidden=true; }); }
+      var skillGroup=document.querySelector('.atype-skill-group');
+      var skillSummary=skillGroup ? skillGroup.querySelector('summary') : null;
+      function syncSkill(){
+        if(!skillGroup || !skillSummary) return;
+        var open=skillGroup.hasAttribute('open');
+        skillSummary.setAttribute('aria-expanded', open?'true':'false');
+        var caret=skillSummary.querySelector('.atype-skill-caret');
+        if(caret) caret.textContent=open?'▾':'▸';
+      }
       chips.forEach(function(c){ c.addEventListener('click', function(){
         chips.forEach(function(x){ x.classList.remove('is-on'); });
         c.classList.add('is-on');
@@ -85481,6 +85504,10 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
           r.hidden = f!=='all' && types.indexOf(f)===-1 && !skillCat;
         });
       }); });
+      if(skillGroup){
+        skillGroup.addEventListener('toggle', syncSkill);
+        syncSkill();
+      }
       var def = document.querySelector('.atype-chip.is-on');
       if (def) def.click();
       if (parent){
@@ -86178,9 +86205,9 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
       <div class="section-head reveal">
         <h2>V3 Navegador &amp; V4 P2P</h2>
       </div>
-      <p class="lede"><span class="es" lang="es"><a href="../../apps/sys/browsy/index.html"><b>Browsy v3</b></a>, la extensión que da identidad y confianza, y <a href="../../apps/sys/nety/index.html"><b>Nety v4</b></a>, Red P2P y computación distribuida.</span><span class="en" lang="en"><a href="../../apps/sys/browsy/index.html"><b>Browsy v3</b></a>, the extension that gives identity and trust, and <a href="../../apps/sys/nety/index.html"><b>Nety v4</b></a>, a P2P network and distributed computing.</span></p>
+      <p class="lede"><span class="es" lang="es"><a href="https://flove.org/apps/sys/browsy/index.html"><b>Browsy v3</b></a>, la extensión que da identidad y confianza, y <a href="https://flove.org/apps/sys/nety/index.html"><b>Nety v4</b></a>, Red P2P y computación distribuida.</span><span class="en" lang="en"><a href="https://flove.org/apps/sys/browsy/index.html"><b>Browsy v3</b></a>, the extension that gives identity and trust, and <a href="https://flove.org/apps/sys/nety/index.html"><b>Nety v4</b></a>, a P2P network and distributed computing.</span></p>
       <figure class="circuit-fig piezas-fig">
-        <h4 class="diag-title"><span class="es" lang="es"><a href="../../apps/sys/browsy/index.html">Browsy v3</a> · la extensión</span><span class="en" lang="en"><a href="../../apps/sys/browsy/index.html">Browsy v3</a> · the extension</span></h4>
+        <h4 class="diag-title"><span class="es" lang="es"><a href="https://flove.org/apps/sys/browsy/index.html">Browsy v3</a> · la extensión</span><span class="en" lang="en"><a href="https://flove.org/apps/sys/browsy/index.html">Browsy v3</a> · the extension</span></h4>
         <svg viewBox="0 0 760 396" role="img" aria-label="Flujo de Browsy v3: la página pide confianza a content.js, que la responde desde background.js con las claves locales, y central muestra todo sobre el trust graph" data-aria-en="Browsy v3 flow: the page asks content.js for trust, which answers from background.js with the local keys, and central shows everything over the trust graph" data-aria-es="Flujo de Browsy v3: la página pide confianza a content.js, que la responde desde background.js con las claves locales, y central muestra todo sobre el trust graph">
           <defs>
             <marker id="barrow" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
@@ -86221,7 +86248,7 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
         </svg>
         <figcaption><span class="es" lang="es">Flujo de Browsy v3: <b>on-demand</b> — el usuario hace clic, background calcula con las claves locales, central solo muestra. Sin auto-sync y sin cálculo en background (MV3).</span><span class="en" lang="en">Browsy v3 flow: <b>on-demand</b> — the user clicks, background computes with the local keys, central only displays. No auto-sync and no background computation (MV3).</span></figcaption>
       </figure>
-      <h4 class="rtab-else"><span class="es" lang="es"><a href="../../apps/sys/browsy/index.html">Browsy v3</a> · características técnicas</span><span class="en" lang="en"><a href="../../apps/sys/browsy/index.html">Browsy v3</a> · technical features</span></h4>
+      <h4 class="rtab-else"><span class="es" lang="es"><a href="https://flove.org/apps/sys/browsy/index.html">Browsy v3</a> · características técnicas</span><span class="en" lang="en"><a href="https://flove.org/apps/sys/browsy/index.html">Browsy v3</a> · technical features</span></h4>
       <ul>
         <li><span class="es" lang="es"><b>MV3 con polyfill V2 para Firefox</b> — service worker en background y content scripts como puente; el frontend vive en central, Browsy es solo el cerebro de confianza.</span><span class="en" lang="en"><b>MV3 with a V2 polyfill for Firefox</b> — background service worker and content scripts as the bridge; the frontend lives in central, Browsy is only the trust brain.</span></li>
         <li><span class="es" lang="es"><b>content.js = bridge API</b> — expone identidad + confianza a la página solo cuando el dominio es flove.org; el puente responde en &lt;100&nbsp;ms.</span><span class="en" lang="en"><b>content.js = bridge API</b> — exposes identity + trust to the page only when the domain is flove.org; the bridge answers in &lt;100&nbsp;ms.</span></li>
@@ -86231,7 +86258,7 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
         <li><span class="es" lang="es"><b>Enchufable</b> — <code>lib/crypto.js</code> y <code>lib/store.js</code> son los puntos que nety reutilizará.</span><span class="en" lang="en"><b>Plug-in ready</b> — <code>lib/crypto.js</code> and <code>lib/store.js</code> are the points nety will reuse.</span></li>
       </ul>
       <figure class="circuit-fig piezas-fig">
-        <h4 class="diag-title"><span class="es" lang="es"><a href="../../apps/sys/nety/index.html">Nety v4</a> · la red</span><span class="en" lang="en"><a href="../../apps/sys/nety/index.html">Nety v4</a> · the network</span></h4>
+        <h4 class="diag-title"><span class="es" lang="es"><a href="https://flove.org/apps/sys/nety/index.html">Nety v4</a> · la red</span><span class="en" lang="en"><a href="https://flove.org/apps/sys/nety/index.html">Nety v4</a> · the network</span></h4>
         <svg viewBox="0 0 760 414" role="img" aria-label="Flujo de Nety v4: la app entra por GraphQL al gateway, que habla con la red libp2p y reparte roles y ejecución entre nodos" data-aria-en="Nety v4 flow: the app enters through GraphQL to the gateway, which talks to the libp2p network and hands out roles and execution between nodes" data-aria-es="Flujo de Nety v4: la app entra por GraphQL al gateway, que habla con la red libp2p y reparte roles y ejecución entre nodos">
           <defs>
             <marker id="narrow" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
@@ -86273,7 +86300,7 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
         </svg>
         <figcaption><span class="es" lang="es">Flujo de Nety v4: el gateway media entre la app y la red libp2p; los nodos anuncian roles, el <code>scheduler</code> hace matching + placement y la reputación CRDT + WoT de 2º orden decide la confianza.</span><span class="en" lang="en">Nety v4 flow: the gateway mediates between the app and the libp2p network; nodes announce roles, the <code>scheduler</code> does matching + placement and the CRDT + 2nd-order WoT reputation decides trust.</span></figcaption>
       </figure>
-      <h4 class="rtab-else"><span class="es" lang="es"><a href="../../apps/sys/nety/index.html">Nety v4</a> · características técnicas</span><span class="en" lang="en"><a href="../../apps/sys/nety/index.html">Nety v4</a> · technical features</span></h4>
+      <h4 class="rtab-else"><span class="es" lang="es"><a href="https://flove.org/apps/sys/nety/index.html">Nety v4</a> · características técnicas</span><span class="en" lang="en"><a href="https://flove.org/apps/sys/nety/index.html">Nety v4</a> · technical features</span></h4>
       <ul>
         <li><span class="es" lang="es"><b>Rust (edition 2021)</b> — workspace de 16 crates de red + 2 de test; daemon libp2p y CLI por separado.</span><span class="en" lang="en"><b>Rust (edition 2021)</b> — workspace of 16 network crates + 2 test ones; libp2p daemon and CLI separately.</span></li>
         <li><span class="es" lang="es"><b>libp2p 0.54</b> — TCP + Noise + Yamux, DHT Kademlia, Gossipsub, Identify y Ping.</span><span class="en" lang="en"><b>libp2p 0.54</b> — TCP + Noise + Yamux, Kademlia DHT, Gossipsub, Identify and Ping.</span></li>
@@ -86284,7 +86311,7 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
         <li><span class="es" lang="es"><b>Estado actual</b> — daemon y gateway aún no se comunican (sin bootstrap/mDNS); el gateway usa <code>InMemoryStore</code> y <code>SocialStore</code> está creado pero sin enlazar.</span><span class="en" lang="en"><b>Current state</b> — daemon and gateway do not talk yet (no bootstrap/mDNS); the gateway uses <code>InMemoryStore</code> and <code>SocialStore</code> exists but is not wired.</span></li>
       </ul>
       <figure class="circuit-fig piezas-fig">
-        <h4 class="diag-title"><span class="es" lang="es">El puente · <a href="../../apps/sys/browsy/index.html">Browsy v3</a> ⊕ <a href="../../apps/sys/nety/index.html">Nety v4</a></span><span class="en" lang="en">The bridge · <a href="../../apps/sys/browsy/index.html">Browsy v3</a> ⊕ <a href="../../apps/sys/nety/index.html">Nety v4</a></span></h4>
+        <h4 class="diag-title"><span class="es" lang="es">El puente · <a href="https://flove.org/apps/sys/browsy/index.html">Browsy v3</a> ⊕ <a href="https://flove.org/apps/sys/nety/index.html">Nety v4</a></span><span class="en" lang="en">The bridge · <a href="https://flove.org/apps/sys/browsy/index.html">Browsy v3</a> ⊕ <a href="https://flove.org/apps/sys/nety/index.html">Nety v4</a></span></h4>
         <svg viewBox="0 0 760 262" role="img" aria-label="Puente entre Browsy v3 y Nety v4: identidad, trust, storage, crypto y ajustes pasan de local (extensión) a P2P (red)" data-aria-en="Bridge between Browsy v3 and Nety v4: identity, trust, storage, crypto and settings move from local (extension) to P2P (network)" data-aria-es="Puente entre Browsy v3 y Nety v4: identidad, trust, storage, crypto y ajustes pasan de local (extensión) a P2P (red)">
           <defs>
             <marker id="earrow" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
@@ -86331,13 +86358,13 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
       <div data-subpanel="wizy" hidden>
         <div class="section-head reveal">
           <h2>Wizy — your agent.</h2>
-          <p class="lede">The local/central agent that reads your portraits and helps you act on them. <a href="../../apps/sys/wizy/index.html">Open Wizy →</a></p>
+          <p class="lede">The local/central agent that reads your portraits and helps you act on them. <a href="https://flove.org/apps/sys/wizy/index.html">Open Wizy →</a></p>
         </div>
       </div>
       <div data-subpanel="nety" hidden>
         <div class="section-head reveal">
           <h2>Nety — the P2P network.</h2>
-          <p class="lede">Friend-to-friend groupware and distributed space, v4 of the P2P path. <a href="../../apps/sys/nety/index.html">Open Nety →</a></p>
+          <p class="lede">Friend-to-friend groupware and distributed space, v4 of the P2P path. <a href="https://flove.org/apps/sys/nety/index.html">Open Nety →</a></p>
         </div>
       </div>
     </div>
@@ -88403,16 +88430,16 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
       });
     }
   }
-  /* Apps tree: the folder icon on the left and the caret both fold a folder. */
+  /* Apps tree: the whole folder row folds it, not just the folder icon. */
   function initTree(){
     var tree=document.getElementById('apps-tree'); if(!tree) return;
     function setCollapsed(li,collapsed){
       var sub=li.querySelector(':scope > .subtree'); if(!sub) return;
       li.classList.toggle('is-collapsed',collapsed);
       sub.hidden=collapsed;
-      var icon=li.querySelector(':scope > .tnode > .appic');
+      var row=li.querySelector(':scope > .tnode');
       var caret=li.querySelector(':scope > .tnode > .caret');
-      if(icon) icon.setAttribute('aria-expanded',String(!collapsed));
+      if(row) row.setAttribute('aria-expanded',String(!collapsed));
       if(caret) caret.classList.toggle('is-closed',collapsed);
     }
     function toggle(li){
@@ -88428,16 +88455,13 @@ Restricciones: sin servidor ni base de datos propios; piezas gratuitas (R2, Page
     }
     Array.prototype.slice.call(tree.querySelectorAll('.tnode:not(.file)')).forEach(function(node){
       if(!node.parentElement.querySelector(':scope > .subtree')) return;
-      ['.appic','.caret'].forEach(function(sel){
-        var el=node.querySelector(sel); if(!el) return;
-        el.setAttribute('role','button');
-        el.setAttribute('tabindex','0');
-        el.setAttribute('aria-label','Collapse or expand folder');
-        if(sel==='.appic') el.setAttribute('aria-expanded',
-          String(!node.parentElement.classList.contains('is-collapsed')));
-      });
+      node.setAttribute('role','button');
+      node.setAttribute('tabindex','0');
+      node.setAttribute('aria-label','Collapse or expand folder');
+      node.setAttribute('aria-expanded',
+        String(!node.parentElement.classList.contains('is-collapsed')));
     });
-    function hit(el){ return el&&el.closest?el.closest('.tnode:not(.file) > .appic, .tnode:not(.file) > .caret'):null; }
+    function hit(el){ return el&&el.closest?el.closest('.tnode:not(.file)'):null; }
     tree.addEventListener('click',function(e){
       var h=hit(e.target); if(!h) return;
       var li=h.closest('li'); if(!li||!li.querySelector(':scope > .subtree')) return;

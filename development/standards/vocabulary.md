@@ -10,14 +10,15 @@ See also: ↑ ../AGENTS.md · ↓ frontend/frontend.md · → frontend/frontend.
 
 Part of the flove standards catalogue. Index: [`README.md`](../../README.md) · contract:
 [`contract.md`](../../contract.md) · catalogue: [`Frontend/frontend.md`](frontend/frontend.md) ·
-interactive matrix: [`vocabulary.html`](vocabulary.html). Its Dev view is a
-read-only snapshot of the development envelopes catalogued in
+manual review addon: [`vocabulary.html`](../addons/vocabulary/index.html) (not published, not gated).
+Its Dev view is a read-only snapshot of the development envelopes catalogued in
 [schemas.md#development-workflow-schemas](https://flove.org/development/standards/data/schemas/schemas.md#development-workflow-schemas);
 the app-type mirror contract lives in
 [apps.md#app-types](https://flove.org/development/standards/frontend/apps/apps.md#app-types).
 
 ---
 
+<a id="137-canonical-vocabulary"></a>
 ## 13.7 · Canonical vocabulary (CSS classes & semantic concepts)
 
 blogy is the **reference implementation** for the project's CSS class
@@ -476,7 +477,7 @@ The canonical destination vocabulary is the rest of this section (§13.7).
 
 ## Vocabulary data model
 
-The interactive matrix is [`vocabulary.html`](vocabulary.html); this chapter is
+The manual review addon is [`vocabulary.html`](../addons/vocabulary/index.html); this chapter is
 the data model behind it. Consolidated from the former
 `vocabulary/flove-fields.md` (removed 2026-11-19).
 

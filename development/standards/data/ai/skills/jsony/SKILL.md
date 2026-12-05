@@ -99,8 +99,7 @@ API/schema/filename are critical; the rest is advisory. A page in
 Summaries follow [`Frontend/summary.md`](https://flove.org/development/standards/frontend/summary.md) — the Goddy model: **Magic · Share**, with
 Save as Share's first option (JSON), never a separate Save button.
 
-`--summary` also enforces the two-button shape: an app whose markup still has a
-standalone Save, or no Magic/Share pair, is reported until it is converted.
+`--summary` also flags a standalone Save or a missing Magic/Share pair.
 
 `--app` is static: it greps the file and cannot prove the export runs. The
 runtime twin is `development/addons/conformance.html` — one dev page that loads
@@ -112,7 +111,7 @@ block is generated: `python3 tools/dev/build/inject-conformance.py --check` repo
 
 ### Exceptions — one set, variants in the docs
 
-One set, no variants in code. The documented variants and the page types are
+The documented variants and the page types are
 owned by [`Frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json`](https://flove.org/development/standards/frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json)
 and [`Frontend/summary.md#139-summary-panel-phrase-insights-views-cycles-download`](https://flove.org/development/standards/frontend/summary.md#139-summary-panel-phrase-insights-views-cycles-download).
 Edit those docs first, then the single `EXPORT_EXCEPTIONS` set.
@@ -129,10 +128,9 @@ Edit those docs first, then the single `EXPORT_EXCEPTIONS` set.
 | apps with fields have a `flovePortrait` / `flovePort` envelope | advisory |
 | the inlined Publish bridge copies across apps agree | advisory |
 
-CSS-pure apps are not flagged for a missing export — [export-surface.md](export-surface.md) records that call.
-The bridge comparison never fails a build: it groups the embedded copies by
-variant and lists them in the pending report; copying one variant into the others
-is a routine cleanup, not a gate.
+CSS-pure apps are not flagged for a missing export ([export-surface.md](export-surface.md));
+the bridge comparison only groups variants in the pending report — copying one
+into the others is cleanup, not a gate.
 
 ### Archived — the puzzy registry snapshot
 

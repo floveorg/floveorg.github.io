@@ -17,6 +17,8 @@ Checks:
 Usage:
   python3 tools/dev/checks/check-routing.py
   python3 tools/dev/checks/check-routing.py --strict   # warnings become errors
+  python3 tools/dev/checks/check-routing.py --app wizy
+  python3 tools/dev/checks/check-routing.py --app wizy --json
 """
 from __future__ import annotations
 
@@ -130,6 +132,28 @@ def check_catalogue_metadata(apps, ids, errors, warnings):
           f"{about_gaps} about gap(s), {drift} catalogue/router drift(s)")
 
 
+def app_brief(data, query: str, as_json: bool) -> int:
+    """Print one app row instead of loading the whole routing file."""
+    q = query.strip().lower()
+    app = next((a for a in data.get("apps", [])
+                if str(a.get("id", "")).lower() == q
+                or str(a.get("name", "")).lower() == q), None)
+    if not app:
+        print(f"app not found: {query}", file=sys.stderr)
+        return 2
+    row = {k: app.get(k) for k in
+           ("id", "name", "url", "category", "field", "fieldPage",
+            "fieldCount", "status", "folder", "tags")}
+    row = {k: v for k, v in row.items() if v not in (None, "", [])}
+    if as_json:
+        print(json.dumps(row, ensure_ascii=False, indent=2))
+        return 0
+    width = max(len(k) for k in row)
+    for k, v in row.items():
+        print(f"{k:>{width}}: {v}")
+    return 0
+
+
 def main() -> int:
     errors = []
     warnings = []
@@ -138,6 +162,13 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"routing.json does not parse: {exc}", file=sys.stderr)
         return 1
+
+    if "--app" in sys.argv:
+        i = sys.argv.index("--app")
+        if i + 1 >= len(sys.argv):
+            print("--app needs an id or name", file=sys.stderr)
+            return 2
+        return app_brief(data, sys.argv[i + 1], "--json" in sys.argv)
 
     for key in ("schema", "version", "apps", "categories", "cross", "consumers", "pending"):
         if key not in data:

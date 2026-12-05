@@ -44,7 +44,6 @@
   - <a href="#/data/ai/skills/skills?id=skill-skills-01">Standing rules</a>
   - <a href="#/backend/database/risaliberada/risaliberada">Risa / Liberada</a>
   - <a href="#/vocabulary">Vocabulary</a>
-  - <a href="vocabulary.html">Vocabulary matrix · interactive tool</a>
 
 - **Plans**
   - <a href="#/../INDEX?id=4-plans-19">Plans map</a>

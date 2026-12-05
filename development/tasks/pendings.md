@@ -14,7 +14,7 @@ Punteros desde los docs: `↗ pendings:#N` (donde N es el ID).
 
 ### Hot
 
-- **GATE01** `check-types-sync.py` (pending gate) — compare the app-type catalogue in [`apps.md#app-types`](../standards/frontend/apps/apps.md#app-types) + `tools/apps/routing.json` against `development/index.html → Apps → Types` and `development/standards/vocabulary.html`, and fail on drift. Marked pending in [`AGENTS.md §7.2`](../AGENTS.md); not yet a blocking gate. Skills stay a type in both tables; the Dev layer must not re-list them.
+- **GATE01** `check-types-sync.py` (pending gate) — compare the app-type catalogue in [`apps.md#app-types`](../standards/frontend/apps/apps.md#app-types) + `tools/apps/routing.json` against `development/index.html → Apps → Types` and `development/addons/vocabulary/index.html`, and fail on drift. Marked pending in [`AGENTS.md §7.2`](../AGENTS.md); not yet a blocking gate. Skills stay a type in both tables; the Dev layer must not re-list them.
 
 - **AGENTS01** Broaden the root decision-preferences profile with specific operating choices outside development; record one row per preference with choice, reason and con, and leave Q004–Q030 in `development/AGENTS.md#decision-rules` as the single owner. Not started.
 

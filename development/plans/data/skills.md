@@ -19,7 +19,7 @@ vocabulary.
   cannot be overridden by a personal override. `skilly.py` validates them and
   `flove-common/1` publishes them to Work · AI → Skills.
 - `checker_of` points at one canonical standard URL. Local-first URL resolution
-  has a single source: [`development/AGENTS.md#local-first-url-resolution`](https://flove.org/development/AGENTS.md#local-first-url-resolution);
+  has a single source: [`development/AGENTS.md#local-first-url-resolution`](https://flove.org/AGENTS.md#local-first-url-resolution);
   `tasky` and the other skills only refer to it.
 - Names in code and docs are English (`stage`, `section`, `path`,
   `milestone_id`); Spanish is UI copy in `<span class="es">` only. A skill
@@ -73,7 +73,7 @@ and the gate in [`skilly`](https://flove.org/development/standards/data/ai/skill
   links — and are read locally first by deriving the repo path and jumping to
   the explicit id or heading slug; follow the URL only when the local target is
   missing. The rule is owned by
-  [`development/AGENTS.md#local-first-url-resolution`](https://flove.org/development/AGENTS.md#local-first-url-resolution)
+  [`development/AGENTS.md#local-first-url-resolution`](https://flove.org/AGENTS.md#local-first-url-resolution)
   and is not repeated in the skills. `skilly` validates anchors.
 - The body budget in [`skills.md#skill-skills-08`](https://flove.org/development/standards/data/ai/skills/skills.md#skill-skills-08)
   aims for 700–900 words, caps the body at 1,000 words / 150 non-blank lines,

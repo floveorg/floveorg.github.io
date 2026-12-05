@@ -27,7 +27,7 @@ One skill, one file. A **profile** maps an advanced context bundle to paths;
 delivers. Policy: ten `### PROC-nn` blocks across the standards and development
 `AGENTS.md` owners (see §2), parsed by `procedures_source.py`;
 `milestones.json` owns hitos/tasks. Read source, never copy its rules. URL pointers follow
-[`development/AGENTS.md#local-first-url-resolution`](https://flove.org/development/AGENTS.md#local-first-url-resolution).
+[`development/AGENTS.md#local-first-url-resolution`](https://flove.org/AGENTS.md#local-first-url-resolution).
 One task at a time.
 
 ## Category

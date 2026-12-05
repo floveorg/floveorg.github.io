@@ -6,7 +6,7 @@ description: >-
   "smooth the prose", "make the names match the labels".
 category: sys
 checker_of:
-  - https://flove.org/development/standards/vocabulary.html
+  - https://flove.org/development/standards/vocabulary.md#137-canonical-vocabulary
   - https://flove.org/development/standards/frontend/experience/experience.md#onboarding-copy
 
 ---
@@ -95,7 +95,8 @@ Align internal names with on-screen words, then sync data display values.
    payload returns.
 4. **Rename atomically and sync.** Apply the approved set everywhere, keep
    load-bearing selectors working, and mirror the result into
-   `development/standards/vocabulary.html`.
+   `development/standards/vocabulary.md`; refresh the manual review addon
+   `vocabulary.html` only when asked.
 5. **Rewrite display values.** Inside `flove-fields`, routing descriptions and tags,
    `flove-portrait` and i18n tables, rewrite display values only. Keys, enum values
    and schema names are not copy. No manifest change without approval.

@@ -8,6 +8,54 @@ The root [`AGENTS.md`](https://flove.org/AGENTS.md) routes and
 owns the operating rules and decision profile; this file owns the work-style
 detail and the whole ten-step process. Read the owner, not a copy.
 
+```text
+AGENTS.md                         root — routing, operating rules, anchors
+├─ development/AGENTS.md          ★ YOU — work-style + PROC-01–10
+├─ apps/AGENTS.md                 app facts: routing, catalogue, marks, gates
+└─ contract.md · README.md        binding floor · what exists
+```
+See also: ↑ [AGENTS.md](https://flove.org/AGENTS.md) · ↓ [apps/AGENTS.md](https://flove.org/apps/AGENTS.md)
+
+<a id="context-budget"></a>
+## Context budget
+
+Read the smallest unit that answers the need; link the owner, don't load a copy.
+
+| Need | Read | Not |
+|---|---|---|
+| Route a task | the skill `description` + root `#routing` | the whole skill library |
+| Run a skill | the one `SKILL.md` section | every skill file |
+| Change an app | its routing row + one page section | the whole catalogue or `whole/` |
+| Check a gate | the summary: `skilly --json`, `jsony --summary`, `tasky show`, `check-* --check` | the full log or a generated projection |
+| Plan a release | `git diff --stat` / `--name-only` / `-U0` | opening every changed file |
+| Recent change | `git log -1 --stat` | full history |
+| Gitea status | `python3 tools/dev/gitea/context.py` | the full API JSON |
+| Find code | `rg -l` then `rg -n -C 2` | reading whole files |
+| Find an owner | root `#reference-anchors` | a restated copy |
+
+Generated projections (`development/addons/vocabulary/index.html`, `common.json`, `routing-index.json`)
+are for tools: query with `--check`/`grep`/`jq`, don't load them whole. Report
+compactly — a table or a one-line verdict, not a pasted log. **Summary first:** a
+3-line verdict, then the detail; never lead with a wall of prose.
+
+<a id="multi-task-delivery"></a>
+## Multi-task delivery
+
+When one prompt carries several tasks, work simple → complex and surface each
+finished simple task immediately, so the owner can start the next prompt while
+the rest continues.
+
+| Order | Output | Flag |
+|---|---|---|
+| 1 | **Explanations** (“Explain me …”) — answer first | `explanation · read while the rest runs` |
+| 2 | **Simplest tasks done** — detail + next suggestions in a short block | `done · next prompt: …` |
+| 3 | **Tasks still needing a pass** | `needs a final review pass this session` |
+| 4 | **Full delivery** — normal process, gates, result | `delivery complete` |
+
+Never bury an explanation at the end; never hold a finished easy task until the
+whole batch closes. Every unfinished item carries its flag, then the normal
+delivery continues to the final result.
+
 
 ## 1. How to work with me
 
@@ -22,7 +70,7 @@ executable detail lives in the PROC blocks it points to.
 2. Ownership — one owner per fact; other docs link, never restate (PROC-01).
    2.1 Find the owner before creating a doc or section; no parallel copy.
 3. Standards & skills an plans — the standard owns detail, the skills and plans points to it (PROC-08).
-   3.1 Canonical names → [`vocabulary.html#agents`](https://flove.org/development/standards/vocabulary.html#agents); not synonyms unless specifically specified.
+   3.1 Canonical names → [`AGENTS.md#canonical-values`](https://flove.org/development/AGENTS.md#canonical-values); not synonyms unless specifically specified.
 4. Levels — `<skill>1-3` = 1 → 3 ; no number = 1 (PROC-06).
    4.1 Keep minimum / function / craft separate.
 5. Tables — one source; abstract-generalize in an upper category and export instead of rewriting in two different places (PROC-05).
@@ -92,7 +140,7 @@ fact; a bucket may have several owners, but one fact has one owner.
 - PROC-04: `rank`, `effort`, `dependencies` → https://flove.org/tools/dev/tasks/tasky.py; `exceptions` → https://flove.org/development/tasks/measures.md#conflict-register
 - PROC-06: `implement`, `closure` → https://flove.org/development/INDEX.md; `levels` → https://flove.org/development/standards/frontend/frontend.md#1318-stages-3-minimum-4-function-5-craft; `quality` → https://flove.org/development/standards/data/ai/skills/optimizy/SKILL.md
 - PROC-07: `roundtrip` → https://flove.org/development/standards/frontend/frontend.md#1312-export-share-contract-summary-model-portrait-json; `snapshot` → https://flove.org/tools/dev/tasks/build-work-tracker.py; `projections` → https://flove.org/development/tasks/common.json; `gates` → https://flove.org/development/AGENTS.md#sync
-- PROC-08: `skills` → https://flove.org/development/standards/data/ai/skills/skills.md#skill-skills-01; `docs` → https://flove.org/README.md#procedures; `names` → https://flove.org/development/standards/vocabulary.html#agents; `vocabulary` → https://flove.org/development/standards/vocabulary.md#137-canonical-vocabulary
+- PROC-08: `skills` → https://flove.org/development/standards/data/ai/skills/skills.md#skill-skills-01; `docs` → https://flove.org/README.md#procedures; `names` → https://flove.org/development/AGENTS.md#canonical-values; `vocabulary` → https://flove.org/development/standards/vocabulary.md#137-canonical-vocabulary
 - PROC-09: `state`, `archive` → https://flove.org/development/index.html · https://flove.org/development/tasks/milestones.json · https://flove.org/tools/dev/tasks/build-work-tracker.py (moves); `reopen` → https://flove.org/tools/dev/tasks/check-restore.py; `review` → https://flove.org/development/tasks/milestones.json
 - PROC-10: `script` → https://flove.org/tools/dev/publish/publish-web.sh; `artifacts` → https://flove.org/tools/dev/publish/publish-web.sh · https://flove.org/tools/apps/v1/check-distro.sh · https://flove.org/development/standards/data/ai/skills/updaty-apk/SKILL.md; `backup` → https://flove.org/development/standards/data/ai/skills/backy/SKILL.md; `restore` → https://flove.org/tools/dev/tasks/check-restore.py
 
@@ -195,7 +243,7 @@ fact; a bucket may have several owners, but one fact has one owner.
 - Mode: gate
 - Standard: https://flove.org/development/standards/data/ai/skills/skills.md#skill-skills-01
 - Definition of done: skilly.py exits 0, warnings are resolved or explained, and the skills map is synced in README.md.
-- Advice: After editing a skill, run skilly once and sync the map in README.md. Canonical names go to `vocabulary.html#agents`, never synonyms; `docs` names what exists. Names recorded during PROC-06 or PROC-07 are synced there at that point, not deferred to the end of the run.
+- Advice: After editing a skill, run skilly once and sync the map in README.md. Canonical names go to `AGENTS.md#canonical-values`, never synonyms; `docs` names what exists. Names recorded during PROC-06 or PROC-07 are synced there at that point, not deferred to the end of the run.
 - Inputs: an edited skill, a canonical name and its SKILL.md
 - Outputs: skilly result, the synced skills map and canonical names
 - Branches: skills · docs · names · vocabulary
@@ -256,7 +304,6 @@ python3 tools/dev/checks/check-content.py --check
 python3 tools/dev/checks/check-archived-paths.py --check
 python3 tools/dev/checks/check-links.py --check
 python3 tools/dev/checks/check-page-status.py --check
-python3 tools/dev/checks/check-vocab-snapshot.py --check
 ```
 
 **Skill gates** are run by their owning step, not by the script list above:

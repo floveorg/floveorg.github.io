@@ -21,13 +21,10 @@ data/ai/skills/
 See also: ↑ data/content/json.md · → frontend.md#1318 · → ../../../../../../contract.md#the-floor
 ```
 
-One skill, five stages. **Ask first: new mark or existing one?** A new mark runs
-1 → 5. An existing mark skips stage 1 and runs 2 → 5 in reverse — that is a
-rebrand, not a different skill. Invoked as **`/brandyN`** (e.g. `brandy4`), run
-stages 1 → N and stop; otherwise ask, **multiselect, which stages to run**
-(default 1–3), and stop after the last one chosen. Either way, state what remains:
-at the end of each stage, name the next one and ask to continue; never jump to the
-study before the pick.
+One skill, five stages. **Ask first: new mark or existing one?** New runs
+1 → 5; an existing mark skips stage 1 and rebrands 2 → 5. `/brandyN` runs 1 → N
+and stops; otherwise ask which stages (default 1–3). After each stage, name the
+next and ask to continue; never jump to the study before the pick.
 
 | Stage | Output |
 |---|---|
@@ -37,9 +34,8 @@ study before the pick.
 | **4 · Presentation** | long copy, values, slides, downloads (planned) |
 | **5 · Sections & tour** | SVG icon set, click-to-open minidiagrams, the 10-slide tour |
 
-**One file per app:** `development/addons/media/apps/logos/<app>/<app>-logos.html`. Stage 1
-fills its sketch section; stage 2 replaces that section in place. Never create a
-second logo or sketch file.
+**One file per app:** `development/addons/media/apps/logos/<app>/<app>-logos.html`;
+stage 2 replaces the sketch section in place. No second logo file.
 
 ## Category
 
@@ -49,8 +45,7 @@ second logo or sketch file.
 
 Gather the brief: name and wordmark (which glyph carries the accent), slogan in
 EN + ES, what the app is, its accent/signal pair (taken from its page, never
-invented), and any fixed geometry or 16 px constraint. A mark that already exists
-is not redrawn: go to stage 2 and extend its study.
+invented), and any fixed geometry or 16 px constraint. An existing mark goes to stage 2.
 
 The sketch section:
 

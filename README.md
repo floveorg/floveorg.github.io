@@ -15,12 +15,11 @@ The stable index of the flove frontend standards. This file changes rarely: it
 only **names** each standard and points to where it's specified. The full text
 lives once — in `Frontend/frontend.md`, or, for the biggest standards, in its own
 `Frontend/<topic>.md` or root chapter such as `vocabulary.md`; keep descriptions
-*there*, not here. An
-interactive, navigable **vocabulary matrix** (labelers × slots, filled by
-`/texty` level 3) is [`vocabulary.html`](development/standards/vocabulary.html) (renamed 2026-08-03 from
-`flove-tiers-matrix.html`, flat at the standards root since 2026-11-19). Its
-orthogonal **Dev** view lists development envelopes and provenance; the
-app-type mirror contract is owned by
+*there*, not here. The vocabulary standard is
+[`vocabulary.md`](development/standards/vocabulary.md). The interactive matrix is
+a manual review addon (`development/addons/vocabulary/index.html`), not published and not gated; its
+orthogonal **Dev** view lists development envelopes and provenance. The app-type
+mirror contract is owned by
 [apps.md#app-types](https://flove.org/development/standards/frontend/apps/apps.md#app-types).
 
 **The files of this sub-book:**
@@ -149,7 +148,7 @@ MD heading.
 | [§13.18 usability levels](https://flove.org/development/standards/frontend/frontend.md#1318-stages-3-minimum-4-function-5-craft) | optimizy |
 | [§13.17 analytics](https://flove.org/development/standards/frontend/summary.md#1317-analytics) | analyty |
 | [frontend/frontend.md](https://flove.org/development/standards/frontend/frontend.md) | translaty |
-| [vocabulary.html](https://flove.org/development/standards/vocabulary.html) | texty |
+| [vocabulary.md](https://flove.org/development/standards/vocabulary.md) | texty |
 | [skills/README.md](https://flove.org/development/standards/data/ai/skills/README.md) | skilly |
 | [skills.md §1 standing rules](https://flove.org/development/standards/data/ai/skills/skills.md#skill-skills-01) | skilly |
 | [skills/maintenance.md](https://flove.org/development/standards/data/ai/skills/maintenance.md) | skilly |

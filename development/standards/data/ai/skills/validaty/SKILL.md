@@ -125,8 +125,6 @@ own the portrait and routing contracts.
 
 ## Quick CSS/JS sanity (when no linter is installed)
 
-A floor, never a ceiling:
-
 - CSS: braces balanced, no stray `/* */`, every rule has a selector and a body.
 - JS: each inline `<script>` passes `node --check` (temp file if needed).
 - HTML: tags balanced, ids unique, every `for=`, `:has(#x)`, `aria-controls`
@@ -141,8 +139,7 @@ Running as the **validaty stage of `/optimizy`** ([SKILL.md](https://flove.org/d
   no `.es` spans, no worldball, no translation.
 - `texty3` ran before you: naming is settled. Report a bad name, don't rename.
 - `/code-review` runs after you: stay on validity/a11y/mobile/JSON; flag logic smells.
-- The UX suggestions go in the ledger for the orchestrator's report — they do not
-  become edits mid-pass.
+- UX suggestions go in the ledger, not into edits.
 - Return findings as text; the orchestrator surveys, reports and commits.
 
 Standing rules: [standing rules](https://flove.org/development/standards/data/ai/skills/skills.md#skill-skills-01).

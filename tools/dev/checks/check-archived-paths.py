@@ -62,7 +62,7 @@ SKIP = {
     "tools/dev/checks/check-doc-paths.py",
     "tools/dev/checks/check-paths.py",
     "tools/dev/checks/check-urls.py",
-    "development/standards/vocabulary.html",
+    "development/addons/vocabulary/index.html",
     "migration",
     "development/archive",
     "development/standards/debates",

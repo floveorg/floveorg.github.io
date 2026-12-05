@@ -5,6 +5,10 @@ Scope: the `apps/` trunk. The root [`AGENTS.md`](https://flove.org/AGENTS.md) an
 rules and the process; this file only indexes where app facts live. Read the
 owner, not a copy.
 
+**Context card.** What: app facts and gates. When: before changing an app.
+Read next: the routing row + one page section; see
+[context budget](https://flove.org/development/AGENTS.md#context-budget).
+
 ## Canonical sources
 
 | Need | Owner |
@@ -27,7 +31,9 @@ owner, not a copy.
 
 1. Read its `routing.json` row and `flove-fields/1` manifest; never guess an id,
    category or field. Missing value → `N/A` / `missing`. If a catalogue ficha
-   has no router row, report the drift instead of inventing a row.
+   has no router row, report the drift instead of inventing a row. Read the one
+   page section you are changing; don't load `apps-full.html` or `whole/` whole
+   ([context budget](https://flove.org/development/AGENTS.md#context-budget)).
 2. Keep one id: `app-<id>` in the catalogue, the same `id` in routing, one row
    per app. Fichas and tiles are separate surfaces; keep their ids in sync. The
    file name and URL are lowercase; new apps use `<id>.html` (or

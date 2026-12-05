@@ -145,7 +145,7 @@ KEEP_FILES = {
     "contract.md",
     "development/standards/puzzy.md",
     "development/standards/vocabulary.md",
-    "development/standards/vocabulary.html",
+    "development/addons/vocabulary/index.html",
     "README.md",
     "development/standards/wiki.md",
     "development/standards/index.html",

@@ -1,10 +1,8 @@
 ---
 name: skilly
 description: >-
-  Sanity-check the flove skill library — frontmatter, secrets, dead repo paths,
-  SKILL.md size caps, dead links and paragraphs copied across skills. Use for
-  /skilly or after editing skilly itself; never for an app page or another
-  skill's edit.
+  Validate the flove skill library: frontmatter, category, registry rows,
+  links, paths, secrets and SKILL.md size. Use for /skilly.
 category: sys
 checker_of:
   - https://flove.org/development/standards/data/ai/skills/README.md
@@ -37,6 +35,7 @@ and the shared [Read-only audit pattern](https://flove.org/development/standards
 
 - after you edit **skilly itself** (`SKILL.md` or `tools/dev/skilly.py`);
 - in updaty heavy (level 4), the only scheduled run;
+- monthly: one health pass; archive or merge stale skills after it;
 - when asked "are the skills healthy?".
 
 It does **not** run after an edit to another skill, nor for an app or page
@@ -87,7 +86,7 @@ A `#anchor` on a pointer URL is read as a local jump first: `published_to_repo_c
 derives the repo file(s), then `local_anchor_exists()` looks for an explicit id
 or a heading slug; if neither file nor anchor is there, the URL is the fallback.
 The order is owned by
-[`development/AGENTS.md#local-first-url-resolution`](https://flove.org/development/AGENTS.md#local-first-url-resolution);
+[`development/AGENTS.md#local-first-url-resolution`](https://flove.org/AGENTS.md#local-first-url-resolution);
 it applies to skills and task execution alike.
 
 Never "fix" a warning by deleting content the skill still needs.

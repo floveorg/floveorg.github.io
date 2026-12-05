@@ -21,8 +21,7 @@ See also: ↑ data/content/json.md · → frontend.md#1318 · → ../../../../..
 ```
 
 Only advanced updating: heavy source publication, all repositories and distro
-packages. The former gate / commit-only / publish-main steps are archived here;
-polishing and quick publishing move to separate categories later.
+packages.
 
 ## Category
 
@@ -71,12 +70,9 @@ result**; show cons even when they outnumber pros.
   or package artifacts in this commit) and commit. Then `git fetch origin`;
   if `origin/main` has commits local `main` lacks, `merge --ff-only`; a
   non-fast-forward → STOP; `git push origin main`.
-- **Vocabulary.** Refresh `development/standards/vocabulary.html` from the
-  latest slot texts (titles, taglines, entry labels, about bodies); commit
-  `Sync vocabulary index (updaty1)`. No Whole/Data-depth sync: those generators
-  and their `worldview.md` / `backend.md` chapters were archived (N16,
-  2026-11-21). `python3 tools/dev/skilly.py` runs on demand; sync the skills map
-  in `README.md` when it does.
+- **Vocabulary review addon.** `development/addons/vocabulary/index.html` is a
+  manual review addon: refresh it only when asked, never publish or gate it.
+  The standard lives in `vocabulary.md`.
 - **Service worker.** `node tools/apps/v1/build-sw.mjs` — the only place `sw.js`
   is refreshed; commit it if changed.
 - **GC.** `git gc --prune=now` locally before the push; report

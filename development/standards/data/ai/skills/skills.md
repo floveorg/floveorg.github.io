@@ -25,6 +25,7 @@ See also: ↑ data/content/json.md · → frontend.md#1318 · → ../../../../..
 ```
 
 <a id="skill-skills-01"></a>
+<a id="01concept"></a>
 ## Standing rules — every flove skill
 
 > Owner: [`skilly`](https://flove.org/development/standards/data/ai/skills/skilly/SKILL.md)
@@ -48,6 +49,12 @@ See also: ↑ data/content/json.md · → frontend.md#1318 · → ../../../../..
    (`~/agents/token-*.md`) and never print it. See [Secrets rule](#secrets-rule).
 7. **Coverage honesty.** A partial pass stated plainly beats a green claim that
    isn't true.
+8. **Tables first.** A table or checklist is the default: one fact per row, no
+   repeated prose; one table per fact, a second copy is a defect; link the owner
+   instead of restating.
+9. **Descriptions are the card.** ≤320 characters: read when / skip / outputs,
+   technical trigger + scope; no marketing. Decide from the description, not the
+   body.
 
 <a id="skill-skills-26"></a>
 ## Category guidance
