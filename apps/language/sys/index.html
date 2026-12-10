@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: launcher
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: N/A
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Marc (marcflove)">
+<meta name="copyright" content="© 2026 Marc · CC BY-SA 4.0">
+<link rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+<meta name="description" content="Sys launcher — identity, browser, local keys, suggestions and the Social network: the layer under every flove app.">
+<meta name="theme-color" content="#0b0b0f">
+<title>Sys · FLOVE</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%238d89ff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 23h17M37 23h17M10 41h17M37 41h17'/%3E%3Ccircle cx='32' cy='23' r='5'/%3E%3Ccircle cx='32' cy='41' r='5'/%3E%3C/g%3E%3Ccircle cx='32' cy='41' r='5' fill='%2300f7a7'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0b0b0f; --ink:#e9eaf2; --muted:#a3a7b4; --line:#1e2133;
+    --card:#11131a; --accent:#8d89ff; --signal:#00f7a7;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;color:var(--ink);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.6;
+    background:
+      radial-gradient(900px 520px at 100% -10%,rgba(0,247,167,.09),transparent 55%),
+      radial-gradient(800px 520px at -10% 20%,rgba(141,137,255,.13),transparent 55%),
+      var(--bg);
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+    clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+  #net{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;filter:blur(.5px)}
+  #aura{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
+    filter:blur(42px);transition:opacity .5s ease;background:transparent}
+  .stage{position:fixed;inset:0;z-index:1;overflow:hidden}
+  #fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+  .chip{
+    position:absolute;left:0;top:0;width:66px;height:66px;z-index:3;
+    overflow:hidden;border:1px solid var(--line);border-radius:18px;
+    background:rgba(17,19,26,.92);color:var(--signal);
+    transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease,
+      opacity .35s ease,filter .35s ease;
+    will-change:transform,width,height;
+  }
+  .chip.is-modal{
+    z-index:5;overflow:auto;background:
+      linear-gradient(180deg,rgba(255,255,255,.04),transparent),var(--card);
+    border-color:rgba(0,247,167,.55);
+    box-shadow:0 0 0 1px rgba(0,247,167,.18),0 0 70px rgba(0,247,167,.18),0 34px 80px -40px rgba(0,0,0,.9);
+    scrollbar-width:thin;scrollbar-color:rgba(0,247,167,.35) transparent;
+    transition:transform .8s cubic-bezier(.2,.8,.2,1),width .8s cubic-bezier(.2,.8,.2,1),
+      height .8s cubic-bezier(.2,.8,.2,1),border-radius .8s cubic-bezier(.2,.8,.2,1),
+      background-color .3s ease,border-color .3s ease,box-shadow .3s ease;
+  }
+  .chip.is-modal::-webkit-scrollbar{width:6px}
+  .chip.is-modal::-webkit-scrollbar-thumb{background:rgba(0,247,167,.35);border-radius:3px}
+  .chip.is-modal::-webkit-scrollbar-track{background:transparent}
+  .chip.is-closing{transition:transform .45s ease,width .45s ease,height .45s ease,border-radius .45s ease}
+  .chip.is-hit{border-color:rgba(255,255,255,.85);box-shadow:0 0 34px rgba(255,255,255,.28)}
+  .chip-btn{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    width:64px;height:64px;padding:6px 3px 5px;gap:2px;
+    margin:0;border:0;background:none;color:var(--signal);cursor:pointer;
+    transition:transform .2s ease
+  }
+  .chip-btn:hover .chip-icon,.chip-btn:focus-visible .chip-icon{transform:scale(1.08)}
+  .chip-btn:focus-visible{outline:2px solid var(--signal);outline-offset:-3px;border-radius:16px}
+  .chip.is-modal .chip-btn{cursor:default}
+  .chip-icon{display:grid;place-items:center;flex:1;width:100%;min-height:0;transition:transform .2s ease}
+  .chip-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;
+    stroke-linecap:round;stroke-linejoin:round}
+  .chip-label{display:block;max-width:100%;font-size:.56rem;line-height:1.2;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);text-align:center;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;opacity:1;pointer-events:none;
+    transition:color .2s ease,opacity .2s ease}
+  .chip-label-dev{font-size:.44rem;letter-spacing:.01em}
+  .chip-btn:hover .chip-label,.chip-btn:focus-visible .chip-label{color:var(--signal)}
+  .chip.is-modal .chip-label{opacity:0}
+  .chip-modal{
+    opacity:0;visibility:hidden;pointer-events:none;
+    padding:0 20px 20px;transition:opacity .28s ease .05s,visibility .28s
+  }
+  .chip.is-modal .chip-modal{opacity:1;visibility:visible;pointer-events:auto}
+  .chip-name{margin:0;font-size:1.35rem;line-height:1.15;letter-spacing:-.01em}
+  .chip-tag{margin:4px 0 0;color:var(--signal);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase}
+  .chip-desc{margin:14px 0 16px;color:var(--muted);font-size:.86rem;line-height:1.6;min-height:3em}
+  .chip-desc.is-typing::after{content:"▍";color:var(--signal);margin-left:2px;animation:blink .8s steps(2,end) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .chip-open{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--signal);
+    border:1px solid rgba(0,247,167,.45);border-radius:999px;padding:.4rem .75rem;
+    background:rgba(0,247,167,.07);margin-top:6px}
+  .chip-open:hover{background:var(--signal);color:#04121a;text-decoration:none}
+  .chip-open:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  .chip-close{position:absolute;top:9px;right:9px;width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+    font:inherit;font-size:1rem;line-height:1;cursor:pointer;display:grid;place-items:center;
+    opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .chip.is-modal .chip-close{opacity:1;pointer-events:auto}
+  .chip-close:hover,.chip-close:focus-visible{color:var(--ink);border-color:var(--signal);outline:none}
+  .stage.has-modal .chip:not(.is-modal){opacity:.16;filter:blur(2px)}
+  @media(max-width:640px){
+    .chip{width:56px;height:56px}
+    .chip-btn{width:54px;height:54px;padding:4px 2px 4px}
+    .chip-icon svg{width:26px;height:26px}
+    .chip-label{font-size:.5rem;letter-spacing:.06em}
+    .chip-label-dev{font-size:.4rem;letter-spacing:0}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .chip{transition:none}
+    .chip.is-modal{transition:none}
+    .chip-btn,.chip-icon,.chip-modal{transition:none}
+    .chip-desc.is-typing::after{animation:none}
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">Sys</h1>
+<canvas id="net" aria-hidden="true"></canvas>
+<div id="aura" aria-hidden="true"></div>
+<div class="stage" id="stage" aria-label="Sys app chips">
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="chip" data-app="authy">
+    <button type="button" class="chip-btn" aria-expanded="false" aria-controls="modal-authy" aria-label="Authy">
+      <span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M22 10H12V20M42 10H52V20M12 44V54H22M52 44V54H42"/><path d="M25 32l5 5 9-11"/></svg></span>
+      <span class="chip-label" aria-hidden="true">Authy</span>
+    </button>
+    <div class="chip-modal" id="modal-authy" aria-hidden="true" inert>
+      <button class="chip-close" type="button" aria-label="Close">×</button>
+      <h2 class="chip-name">Authy</h2>
+      <p class="chip-tag">identity · self to verified</p>
+      <p class="chip-desc">One identity root: channels become proofs and proofs become levels.</p>
+      <a class="chip-open" href="authy/index.html">Open Authy <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <div class="chip" data-app="browsy">
+    <button type="button" class="chip-btn" aria-expanded="false" aria-controls="modal-browsy" aria-label="Browsy">
+      <span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20"/><path d="M12 32h40"/><path d="M32 12c8 10 8 30 0 40M32 12c-8 10-8 30 0 40"/></svg></span>
+      <span class="chip-label" aria-hidden="true">Browsy</span>
+    </button>
+    <div class="chip-modal" id="modal-browsy" aria-hidden="true" inert>
+      <button class="chip-close" type="button" aria-label="Close">×</button>
+      <h2 class="chip-name">Browsy</h2>
+      <p class="chip-tag">entry + host</p>
+      <p class="chip-desc">The extension that hosts Authy and Wizy: Local data and peers pulled directly.</p>
+      <a class="chip-open" href="browsy/index.html">Open Browsy <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <div class="chip" data-app="sety">
+    <button type="button" class="chip-btn" aria-expanded="false" aria-controls="modal-sety" aria-label="Sety">
+      <span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="25" cy="32" r="12"/><path d="M25 26v12M19 32h12"/><path d="M37 32h14M47 26l6 6-6 6"/></svg></span>
+      <span class="chip-label" aria-hidden="true">Sety</span>
+    </button>
+    <div class="chip-modal" id="modal-sety" aria-hidden="true" inert>
+      <button class="chip-close" type="button" aria-label="Close">×</button>
+      <h2 class="chip-name">Sety</h2>
+      <p class="chip-tag">local keys · ed25519</p>
+      <p class="chip-desc">The key is created on the device; identity does not depend on a server.</p>
+      <a class="chip-open" href="sety/index.html">Open Sety <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <div class="chip" data-app="wizy">
+    <button type="button" class="chip-btn" aria-expanded="false" aria-controls="modal-wizy" aria-label="Wizy">
+      <span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/></svg></span>
+      <span class="chip-label" aria-hidden="true">Wizy</span>
+    </button>
+    <div class="chip-modal" id="modal-wizy" aria-hidden="true" inert>
+      <button class="chip-close" type="button" aria-label="Close">×</button>
+      <h2 class="chip-name">Wizy</h2>
+      <p class="chip-tag">the right suggestion, at the right moment</p>
+      <p class="chip-desc">What now? A spark that appears unasked and explains where it came from.</p>
+      <a class="chip-open" href="wizy/index.html">Open Wizy <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <div class="chip" data-app="nety">
+    <button type="button" class="chip-btn" aria-expanded="false" aria-controls="modal-nety" aria-label="Nety">
+      <span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="16" cy="22" r="6"/><circle cx="48" cy="22" r="6"/><circle cx="32" cy="46" r="6"/><path d="M22 22h20M19 27l9 13M45 27l-9 13"/></svg></span>
+      <span class="chip-label" aria-hidden="true">Nety</span>
+    </button>
+    <div class="chip-modal" id="modal-nety" aria-hidden="true" inert>
+      <button class="chip-close" type="button" aria-label="Close">×</button>
+      <h2 class="chip-name">Nety</h2>
+      <p class="chip-tag">Social layer</p>
+      <p class="chip-desc">The network carries only the Social layer; Personal and Local never cross the gateway.</p>
+      <a class="chip-open" href="nety/index.html">Open Nety <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <div class="chip" data-app="development">
+    <button type="button" class="chip-btn" aria-expanded="false" aria-controls="modal-development" aria-label="Development">
+      <span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M24 18 8 32l16 14"/><path d="M40 18l16 14-16 14"/><path d="M36 15 28 49"/></svg></span>
+      <span class="chip-label chip-label-dev" aria-hidden="true">Development</span>
+    </button>
+    <div class="chip-modal" id="modal-development" aria-hidden="true" inert>
+      <button class="chip-close" type="button" aria-label="Close">×</button>
+      <h2 class="chip-name">Development</h2>
+      <p class="chip-tag">standards · process · the working layer</p>
+      <p class="chip-desc">The place behind every app: standards, plans, skills and the tasks that keep flove coherent.</p>
+      <a class="chip-open" href="../../../development/index.html">Open Development <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var net=document.getElementById('net'), nctx=net.getContext('2d');
+  var fx=document.getElementById('fx'), fctx=fx.getContext('2d');
+  var aura=document.getElementById('aura');
+  var reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var COLORS=[[0,247,167],[141,137,255],[244,114,182],[96,165,250],[251,191,36]];
+  var W=0,H=0,last=0,frame=0,EDGE=0;
+  var nodes=[],beams=[],washes=[],sparks=[],links=[];
+  var chips=[],modalChip=null,activeWires=[],typingToken=0;
+  var collisionAt={};
+
+  function sizeOf(el){ return Math.max(el.offsetWidth||66,el.offsetHeight||66); }
+  function seedNet(){
+    var count=Math.max(26,Math.min(72,Math.round(W*H/30000)));
+    nodes=[];
+    for(var i=0;i<count;i++){
+      nodes.push({x:Math.random()*W,y:Math.random()*H,
+        vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,
+        r:Math.random()*1.6+.7});
+    }
+  }
+  function resize(){
+    W=window.innerWidth; H=window.innerHeight;
+    net.width=Math.round(W*dpr); net.height=Math.round(H*dpr);
+    net.style.width=W+'px'; net.style.height=H+'px';
+    nctx.setTransform(dpr,0,0,dpr,0,0);
+    fx.width=Math.round(W*dpr); fx.height=Math.round(H*dpr);
+    fx.style.width=W+'px'; fx.style.height=H+'px';
+    fctx.setTransform(dpr,0,0,dpr,0,0);
+    seedNet();
+    chips.forEach(function(c){
+      c.w=c.el.offsetWidth||66; c.h=c.el.offsetHeight||66; c.size=Math.max(c.w,c.h);
+      c.x=Math.min(Math.max(0,c.x),Math.max(0,W-c.w));
+      c.y=Math.min(Math.max(0,c.y),Math.max(0,H-c.h-EDGE));
+      if(c!==modalChip) c.el.style.transform='translate3d('+c.x+'px,'+c.y+'px,0)';
+    });
+    if(reduce){ drawNet(performance.now(),false); drawFx(performance.now()); }
+  }
+  function drawNet(now,step){
+    nctx.clearRect(0,0,W,H);
+    var maxD=Math.max(110,Math.min(190,W*.12));
+    for(var i=0;i<nodes.length;i++){
+      var a=nodes[i];
+      for(var j=i+1;j<nodes.length;j++){
+        var b=nodes[j];
+        var dx=a.x-b.x, dy=a.y-b.y, d=Math.sqrt(dx*dx+dy*dy);
+        if(d<maxD){
+          nctx.beginPath(); nctx.moveTo(a.x,a.y); nctx.lineTo(b.x,b.y);
+          nctx.strokeStyle='rgba(141,137,255,'+((1-d/maxD)*.17)+')';
+          nctx.lineWidth=1.15; nctx.stroke();
+        }
+      }
+    }
+    drawBeams(now);
+    nctx.fillStyle='rgba(0,247,167,.55)';
+    for(var k=0;k<nodes.length;k++){
+      var n=nodes[k];
+      nctx.beginPath(); nctx.arc(n.x,n.y,n.r,0,Math.PI*2); nctx.fill();
+      if(step){
+        n.x+=n.vx; n.y+=n.vy;
+        if(n.x<0||n.x>W) n.vx*=-1;
+        if(n.y<0||n.y>H) n.vy*=-1;
+      }
+    }
+  }
+  function drawBeams(now){
+    beams=beams.filter(function(b){ return now-b.start<1100; });
+    beams.forEach(function(b){
+      var t=(now-b.start)/1100, e=1-Math.pow(1-t,2);
+      var x2=b.x+Math.cos(b.a)*b.len*e;
+      var y2=b.y+Math.sin(b.a)*b.len*e;
+      nctx.strokeStyle='rgba('+b.c.join(',')+','+((1-t)*.55)+')';
+      nctx.lineWidth=b.width*(1-t*.4);
+      nctx.beginPath(); nctx.moveTo(b.x,b.y); nctx.lineTo(x2,y2); nctx.stroke();
+      nctx.beginPath(); nctx.arc(x2,y2,2.6*(1-t),0,Math.PI*2);
+      nctx.fillStyle='rgba('+b.c.join(',')+','+((1-t)*.8)+')'; nctx.fill();
+    });
+    washes=washes.filter(function(v){ return now-v.start<1300; });
+    washes.forEach(function(v){
+      var t=(now-v.start)/1300, rad=50+Math.max(W,H)*.5*t;
+      var g=nctx.createRadialGradient(v.x,v.y,0,v.x,v.y,rad);
+      g.addColorStop(0,'rgba('+v.c.join(',')+','+((1-t)*.22)+')');
+      g.addColorStop(1,'rgba('+v.c.join(',')+',0)');
+      nctx.fillStyle=g; nctx.fillRect(0,0,W,H);
+    });
+  }
+  function centerOf(el){
+    var r=el.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};
+  }
+  function drawFx(now){
+    fctx.clearRect(0,0,W,H);
+    if(modalChip){
+      var o=centerOf(modalChip.el);
+      activeWires.forEach(function(w){
+        var t=centerOf(w.chip);
+        var dx=t.x-o.x, dy=t.y-o.y, len=Math.sqrt(dx*dx+dy*dy)||1;
+        var ex=t.x+(dx/len)*w.extend, ey=t.y+(dy/len)*w.extend;
+        fctx.lineCap='round';
+        for(var s=0;s<6;s++){
+          var bend=w.bend+s*.12;
+          var mx=(o.x+t.x)/2+(dy/len)*len*bend;
+          var my=(o.y+t.y)/2-(dx/len)*len*bend;
+          if(s<2){
+            /* two wide fuzzy halos under the strands */
+            fctx.beginPath();
+            fctx.moveTo(o.x,o.y);
+            fctx.quadraticCurveTo(mx,my,ex,ey);
+            fctx.strokeStyle='rgba('+w.c.join(',')+','+(s===0?'.16':'.22')+')';
+            fctx.lineWidth=s===0?12:6;
+            fctx.shadowBlur=s===0?52:40; fctx.shadowColor='rgba('+w.c.join(',')+',.95)';
+            fctx.stroke();
+            continue;
+          }
+          fctx.beginPath();
+          fctx.moveTo(o.x,o.y);
+          fctx.quadraticCurveTo(mx,my,ex,ey);
+          fctx.strokeStyle='rgba('+w.c.join(',')+','+(.45+(s-2)*.09)+')';
+          fctx.lineWidth=1.8+(s-2)*.6;
+          fctx.shadowBlur=32; fctx.shadowColor='rgba('+w.c.join(',')+',.95)';
+          fctx.stroke();
+        }
+        fctx.shadowBlur=0;
+        fctx.beginPath(); fctx.arc(ex,ey,3.2,0,Math.PI*2);
+        fctx.fillStyle='rgba('+w.c.join(',')+',.9)'; fctx.fill();
+      });
+    }
+    sparks=sparks.filter(function(s){ return now-s.start<s.life; });
+    sparks.forEach(function(s){
+      var t=(now-s.start)/s.life;
+      var x=s.x+s.vx*t, y=s.y+s.vy*t;
+      fctx.beginPath(); fctx.arc(x,y,2.2*(1-t)+.5,0,Math.PI*2);
+      fctx.fillStyle='rgba('+s.c.join(',')+','+((1-t)*.85)+')';
+      fctx.shadowBlur=12; fctx.shadowColor='rgba('+s.c.join(',')+',.8)';
+      fctx.fill();
+    });
+    fctx.shadowBlur=0;
+    links=links.filter(function(l){ return now-l.start<430; });
+    links.forEach(function(l){
+      var t=(now-l.start)/430;
+      fctx.beginPath(); fctx.moveTo(l.x1,l.y1); fctx.lineTo(l.x2,l.y2);
+      fctx.strokeStyle='rgba('+l.c.join(',')+','+((1-t)*.55)+')';
+      fctx.lineWidth=1.8; fctx.shadowBlur=18; fctx.shadowColor='rgba('+l.c.join(',')+',.8)';
+      fctx.stroke();
+    });
+    fctx.shadowBlur=0;
+  }
+  function colorBurst(x,y){
+    var n=5+Math.floor(Math.random()*5);
+    for(var i=0;i<n;i++){
+      beams.push({x:x,y:y,a:Math.random()*Math.PI*2,
+        len:120+Math.random()*Math.min(W,H)*.75,
+        width:1.2+Math.random()*2.2,
+        c:COLORS[Math.floor(Math.random()*COLORS.length)],
+        start:performance.now()});
+    }
+    washes.push({x:x,y:y,c:COLORS[Math.floor(Math.random()*COLORS.length)],start:performance.now()});
+    var layers=[];
+    var lc=2+Math.floor(Math.random()*2);
+    for(var j=0;j<lc;j++){
+      var cx=x+(Math.random()-.5)*W*.42;
+      var cy=y+(Math.random()-.5)*H*.42;
+      var cc=COLORS[Math.floor(Math.random()*COLORS.length)];
+      layers.push('radial-gradient(circle at '+cx.toFixed(0)+'px '+cy.toFixed(0)+'px, rgba('+
+        cc.join(',')+','+(.2+Math.random()*.22).toFixed(2)+'), transparent '+
+        (38+Math.random()*30).toFixed(0)+'%)');
+    }
+    aura.style.background=layers.join(',');
+    aura.style.opacity='1';
+    if(reduce){ drawNet(performance.now(),false); drawFx(performance.now()); }
+  }
+  function updatePhysics(dt,now){
+    chips.forEach(function(c){
+      if(c===modalChip) return;
+      c.vx+=(Math.random()-.5)*20*dt;
+      c.vy+=(Math.random()-.5)*20*dt;
+      var sp=Math.sqrt(c.vx*c.vx+c.vy*c.vy);
+      var min=20,max=62;
+      if(sp<min){
+        if(sp<.01){ c.vx=min; c.vy=0; }
+        else { c.vx*=min/sp; c.vy*=min/sp; }
+      }
+      if(sp>max){ c.vx*=max/sp; c.vy*=max/sp; }
+      c.x+=c.vx*dt; c.y+=c.vy*dt;
+      if(c.x<0){ c.x=0; c.vx=Math.abs(c.vx); }
+      if(c.x>W-c.w){ c.x=W-c.w; c.vx=-Math.abs(c.vx); }
+      if(c.y<0){ c.y=0; c.vy=Math.abs(c.vy); }
+      if(c.y>H-c.h-EDGE){ c.y=H-c.h-EDGE; c.vy=-Math.abs(c.vy); }
+      c.el.style.transform='translate3d('+c.x+'px,'+c.y+'px,0)';
+    });
+    for(var i=0;i<chips.length;i++){
+      for(var j=i+1;j<chips.length;j++){
+        var a=chips[i], b=chips[j];
+        if(a===modalChip||b===modalChip) continue;
+        var ax=a.x+a.w/2, ay=a.y+a.h/2, bx=b.x+b.w/2, by=b.y+b.h/2;
+        var dx=bx-ax, dy=by-ay, d=Math.sqrt(dx*dx+dy*dy);
+        var minD=(a.w+b.w)/4+(a.h+b.h)/4;
+        if(d>0 && d<minD){
+          var nx=dx/d, ny=dy/d, over=minD-d;
+          a.x-=nx*over/2; a.y-=ny*over/2;
+          b.x+=nx*over/2; b.y+=ny*over/2;
+          var rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
+          if(rel>0){
+            a.vx-=rel*nx; a.vy-=rel*ny;
+            b.vx+=rel*nx; b.vy+=rel*ny;
+          }
+          a.vx+=(Math.random()-.5)*14; a.vy+=(Math.random()-.5)*14;
+          b.vx+=(Math.random()-.5)*14; b.vy+=(Math.random()-.5)*14;
+          a.x=Math.min(Math.max(0,a.x),Math.max(0,W-a.w));
+          a.y=Math.min(Math.max(0,a.y),Math.max(0,H-a.h-EDGE));
+          b.x=Math.min(Math.max(0,b.x),Math.max(0,W-b.w));
+          b.y=Math.min(Math.max(0,b.y),Math.max(0,H-b.h-EDGE));
+          a.el.style.transform='translate3d('+a.x+'px,'+a.y+'px,0)';
+          b.el.style.transform='translate3d('+b.x+'px,'+b.y+'px,0)';
+          var key=Math.min(i,j)+'-'+Math.max(i,j);
+          if(!collisionAt[key] || now-collisionAt[key]>650){
+            collisionAt[key]=now;
+            collide((ax+bx)/2,(ay+by)/2,a,b);
+          }
+        }
+      }
+    }
+  }
+  function collide(x,y,a,b){
+    var c=COLORS[Math.floor(Math.random()*COLORS.length)];
+    var n=8+Math.floor(Math.random()*8);
+    var now=performance.now();
+    for(var i=0;i<n;i++){
+      sparks.push({x:x,y:y,vx:(Math.random()-.5)*280,vy:(Math.random()-.5)*280,
+        c:c,start:now,life:500+Math.random()*500});
+    }
+    links.push({x1:a.x+a.w/2,y1:a.y+a.h/2,x2:b.x+b.w/2,y2:b.y+b.h/2,c:c,start:now});
+    washes.push({x:x,y:y,c:c,start:now});
+    [a,b].forEach(function(ch){
+      ch.el.classList.add('is-hit');
+      setTimeout(function(){ ch.el.classList.remove('is-hit'); },260);
+    });
+  }
+
+  function loop(now){
+    var dt=last?Math.min((now-last)/1000,.05):0;
+    last=now;
+    updatePhysics(dt,now);
+    drawNet(now,!reduce);
+    drawFx(now);
+    frame=requestAnimationFrame(loop);
+  }
+
+  function shuffle(arr){
+    for(var i=arr.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=arr[i]; arr[i]=arr[j]; arr[j]=t;
+    }
+    return arr;
+  }
+  function buildWires(chip){
+    var others=shuffle(chips.filter(function(c){ return c!==chip; }));
+    var count=2+Math.floor(Math.random()*Math.max(1,others.length-1));
+    return others.slice(0,count).map(function(c){
+      return {chip:c.el,c:COLORS[Math.floor(Math.random()*COLORS.length)],
+        bend:(Math.random()-.5)*1.1,extend:30+Math.random()*90};
+    });
+  }
+  function typeText(el,text,ms,token){
+    var start=performance.now();
+    function step(now){
+      if(token!==typingToken) return;
+      var t=Math.min((now-start)/ms,1);
+      var n=Math.floor(t*text.length);
+      el.textContent=text.slice(0,n);
+      if(t<1) requestAnimationFrame(step);
+      else el.classList.remove('is-typing');
+    }
+    requestAnimationFrame(step);
+  }
+  function placeModal(chip){
+    var mw=Math.min(540,W-28);
+    var content=chip.el.querySelector('.chip-modal');
+    var desc=chip.el.querySelector('.chip-desc');
+    var current=desc.textContent;
+    var full=desc.getAttribute('data-full');
+    content.style.width=mw+'px';
+    if(full) desc.textContent=full;
+    desc.style.minHeight='';
+    desc.style.minHeight=desc.offsetHeight+'px';
+    var mh=Math.min(chip.h+content.offsetHeight+4,H-28);
+    if(full) desc.textContent=current;
+    content.style.width='';
+    chip.el.style.width=mw+'px';
+    chip.el.style.height=mh+'px';
+    chip.el.style.transform='translate3d('+((W-mw)/2)+'px,'+((H-mh)/2)+'px,0)';
+  }
+  function openModal(chip){
+    if(modalChip===chip){ closeModal(); return; }
+    if(modalChip) resetChip(modalChip);
+    modalChip=chip;
+    chip.el.classList.remove('is-closing');
+    chip.el.classList.add('is-modal');
+    stage.classList.add('has-modal');
+    chip.el.querySelector('.chip-btn').setAttribute('aria-expanded','true');
+    var content=chip.el.querySelector('.chip-modal');
+    content.removeAttribute('inert'); content.setAttribute('aria-hidden','false');
+    var desc=chip.el.querySelector('.chip-desc');
+    var full=desc.getAttribute('data-full')||desc.textContent;
+    desc.setAttribute('data-full',full);
+    desc.textContent=full;
+    placeModal(chip);
+    typingToken++;
+    if(reduce){ desc.textContent=full; desc.classList.remove('is-typing'); }
+    else{
+      desc.textContent=''; desc.classList.add('is-typing');
+      var token=typingToken;
+      setTimeout(function(){ typeText(desc,full,2400,token); },180);
+    }
+    activeWires=buildWires(chip);
+    var r=chip.el.getBoundingClientRect();
+    colorBurst(r.left+r.width/2,r.top+r.height/2);
+    if(reduce) drawNet(performance.now(),false);
+    drawFx(performance.now());
+  }
+  function resetChip(chip){
+    typingToken++;
+    chip.el.classList.remove('is-modal');
+    chip.el.classList.add('is-closing');
+    chip.el.style.width=chip.w+'px'; chip.el.style.height=chip.h+'px';
+    chip.el.style.transform='translate3d('+chip.x+'px,'+chip.y+'px,0)';
+    setTimeout(function(){
+      chip.el.classList.remove('is-closing');
+      chip.el.style.width=''; chip.el.style.height='';
+    },460);
+    chip.el.querySelector('.chip-btn').setAttribute('aria-expanded','false');
+    var content=chip.el.querySelector('.chip-modal');
+    content.setAttribute('inert',''); content.setAttribute('aria-hidden','true');
+    var desc=chip.el.querySelector('.chip-desc');
+    if(desc.getAttribute('data-full')) desc.textContent=desc.getAttribute('data-full');
+    desc.style.minHeight='';
+    desc.classList.remove('is-typing');
+  }
+  function closeModal(){
+    if(!modalChip) return;
+    resetChip(modalChip);
+    modalChip=null;
+    stage.classList.remove('has-modal');
+    activeWires=[];
+    aura.style.opacity='0';
+    if(reduce) drawFx(performance.now());
+  }
+
+  chips=[].slice.call(document.querySelectorAll('.chip')).map(function(el){
+    var w=el.offsetWidth||66, h=el.offsetHeight||66;
+    var size=Math.max(w,h);
+    var speed=24+Math.random()*30, ang=Math.random()*Math.PI*2;
+    return {el:el,w:w,h:h,size:size,
+      x:Math.random()*Math.max(1,window.innerWidth-size),
+      y:Math.random()*Math.max(1,window.innerHeight-size-EDGE),
+      vx:Math.cos(ang)*speed,vy:Math.sin(ang)*speed};
+  });
+  chips.forEach(function(c){ c.el.style.transform='translate3d('+c.x+'px,'+c.y+'px,0)'; });
+
+  chips.forEach(function(chip){
+    var btn=chip.el.querySelector('.chip-btn');
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(modalChip===chip) closeModal();
+      else openModal(chip);
+    });
+    chip.el.querySelector('.chip-close').addEventListener('click',function(e){
+      e.stopPropagation(); closeModal();
+    });
+  });
+  stage.addEventListener('click',function(e){
+    if(modalChip && !e.target.closest('.chip')) closeModal();
+  });
+  window.addEventListener('resize',function(){
+    resize();
+    if(modalChip) placeModal(modalChip);
+  });
+
+  resize();
+  if(!reduce) frame=requestAnimationFrame(loop);
+  else { drawNet(performance.now(),false); drawFx(performance.now()); }
+})();
+</script>
+<script src="../../launcher-menu.js"
+        data-launcher="Sys"
+        data-profile="appy/index.html"
+        data-download="https://raw.githubusercontent.com/floveorg/floveorg.github.io/main/apps/language/sys/index.html"
+        data-parents="Apps|../index.html"
+        data-why="A launcher for the system apps."
+        data-tour="../../../tools/dev/assets/start.html?tour=1"></script>
+</body>
+</html>

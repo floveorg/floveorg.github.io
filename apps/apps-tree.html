@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: standard
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: N/A
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tree · FLOVE</title>
+<meta name="description" content="The flove app tree: every live app, its standard field, folder and path.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23ff8a3e' stroke-width='5' stroke-linecap='round'><path d='M50 88V52'/><path d='M50 52L26 30M50 52L74 30M50 52V22'/></g><circle cx='26' cy='30' r='7' fill='%23ff8a3e'/><circle cx='74' cy='30' r='7' fill='%23ff8a3e'/><circle cx='50' cy='22' r='7' fill='%23ff8a3e'/></svg>">
+<style>
+  :root{
+    --ink:#1a1820; --mut:#6f6a7d; --line:rgba(20,16,32,.12);
+    --bg:#f3efff; --card:#fffdf8; --accent:#ff8a3e;
+    --f-meta:#ff5a3c; --f-sci:#3b82f6; --f-bio:#22a06b; --f-lang:#8b5cf6; --f-psy:#e0499b;
+    font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:
+      radial-gradient(60% 45% at 12% 6%,rgba(255,138,62,.12),transparent 70%),
+      radial-gradient(55% 45% at 88% 18%,rgba(107,107,217,.12),transparent 70%),
+      var(--bg);
+    color:var(--ink);min-height:100dvh;padding:2.2rem 1rem 7rem}
+  .wrap{max-width:900px;margin:0 auto}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    margin:0 0 1.2rem}
+  h1{margin:0;font-size:clamp(2rem,7vw,3.4rem);font-weight:300;letter-spacing:-.03em}
+  .sub{margin:.35rem 0 0;color:var(--mut);max-width:60ch;line-height:1.5}
+  .back{font:600 .8rem/1 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;
+    letter-spacing:.08em;text-decoration:none;color:var(--ink);border:1px solid var(--line);
+    padding:.6rem .9rem;border-radius:999px;background:rgba(255,255,255,.6)}
+  .back:hover{border-color:var(--accent);color:var(--accent)}
+  .legend{display:flex;gap:.45rem;flex-wrap:wrap;margin:.2rem 0 1.4rem}
+  .legend span{display:inline-flex;align-items:center;gap:.35rem;font:600 .72rem/1 'JetBrains Mono',monospace;
+    text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border:1px solid var(--line);
+    background:rgba(255,255,255,.55);padding:.35rem .6rem;border-radius:999px}
+  .legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 0 .8rem;
+    box-shadow:0 18px 40px -30px rgba(30,20,50,.45);overflow:hidden}
+  .cat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.8rem;
+    padding:1rem 1.15rem;font-weight:700}
+  .cat>summary::-webkit-details-marker{display:none}
+  .cat>summary::after{content:'▾';margin-left:auto;color:var(--mut)}
+  .cat[open]>summary::after{content:'▴'}
+  .dot{width:12px;height:12px;border-radius:4px;flex:none}
+  .count{margin-left:auto;margin-right:.6rem;font:600 .72rem/1 'JetBrains Mono',monospace;color:var(--mut)}
+  .groups{padding:0 1.15rem 1rem}
+  .group{margin:.2rem 0 .1rem}
+  .group h3{margin:.8rem 0 .35rem;font:700 .66rem/1 'JetBrains Mono',monospace;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--mut)}
+  .apps{list-style:none;margin:0;padding:0 0 0 .9rem;border-left:1px dashed var(--line)}
+  .apps li{margin:.15rem 0}
+  .apps a{display:flex;align-items:center;gap:.6rem;padding:.45rem .55rem;border-radius:10px;
+    text-decoration:none;color:inherit}
+  .apps a:hover{background:rgba(255,138,62,.12)}
+  .apps .nm{font-weight:600;font-size:.92rem}
+  .apps .pth{font:500 .68rem/1 'JetBrains Mono',monospace;color:var(--mut);margin-left:auto}
+  .apps .st{width:6px;height:6px;border-radius:50%;background:var(--line);flex:none}
+  .apps .st.complete{background:#33b06a}
+  .apps .st.partial{background:#e0a92e}
+  .house{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;
+    display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;
+    border-radius:18px;background:rgba(255,253,248,.9);border:1px solid var(--line);
+    box-shadow:0 14px 30px -18px rgba(30,20,50,.5);color:var(--ink)}
+  .house:hover{border-color:var(--accent);color:var(--accent)}
+  .house svg{width:30px;height:30px}
+  @media(max-width:520px){body{padding:1.4rem .8rem 7rem}.apps .pth{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Tree</h1>
+      <p class="sub">Every live app, by standard field and folder. Fields: Metaphysics · Science · Biology · Language · Psychosocial. The same nodes the catalogue and the Tracker read from <code>routing.json</code>.</p>
+    </div>
+    <a class="back" href="index.html">← Apps</a>
+  </header>
+  <div class="legend" id="legend"></div>
+  <main id="tree" aria-label="App tree"></main>
+</div>
+
+<a class="house" href="index.html" aria-label="Back to Apps" title="Back to Apps">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" aria-hidden="true">
+    <polyline points="14,47 50,18 86,47"/><polyline points="20,85 20,45"/><polyline points="20,45 80,45"/><polyline points="80,45 80,85"/>
+    <rect x="42" y="62" width="12" height="23" rx="2"/>
+  </svg>
+</a>
+
+<script>
+const TREE = [{"id":"metaphysics","name":"Metaphysics","groups":[{"folder":"","apps":[{"name":"Cathy","url":"apps/metaphysics/cathy.html","status":"complete"},{"name":"Goddy","url":"apps/metaphysics/goddy.html","status":"complete"},{"name":"Souls","url":"apps/metaphysics/souls.html","status":"complete"},{"name":"Willy","url":"apps/metaphysics/willy.html","status":"complete"}]}],"count":4},{"id":"science","name":"Science","groups":[{"folder":"","apps":[{"name":"2","url":"apps/science/2.html","status":"complete"},{"name":"Math chains","url":"apps/science/23.html","status":"complete"},{"name":"Numby","url":"apps/science/numby.html","status":"complete"}]}],"count":3},{"id":"biology","name":"Biology","groups":[{"folder":"fity","apps":[{"name":"Fity","url":"docs/biology/fity/index.html","status":"complete"}]},{"folder":"","apps":[{"name":"DieSafe","url":"apps/biology/diesafe.html","status":"complete"},{"name":"PracSys","url":"apps/biology/pracsys.html","status":"complete"},{"name":"Sensy","url":"apps/biology/sensy.html","status":"complete"},{"name":"Varyy","url":"apps/biology/varyy.html","status":"complete"}]}],"count":5},{"id":"language","name":"Language","groups":[{"folder":"liberada","apps":[{"name":"Loly","url":"projects/liberada/risa/index.html","status":"complete"}]},{"folder":"music","apps":[{"name":"Chacrikun","url":"docs/linguistics/music/chacrikun/index.html","status":"complete"},{"name":"ElectrOrchestra","url":"docs/linguistics/music/electrorchestra/index.html","status":"complete"},{"name":"Frotis","url":"docs/linguistics/music/frotis/index.html","status":"complete"}]},{"folder":"puzzy","apps":[{"name":"Comby","url":"apps/language/puzzy/comby.html","status":"complete"},{"name":"Confluenty","url":"apps/language/puzzy/confluenty.html","status":"complete"},{"name":"Fivy","url":"apps/language/puzzy/fivy.html","status":"complete"},{"name":"Keys","url":"apps/language/puzzy/keys/index.html","status":"complete"},{"name":"Linky","url":"apps/language/puzzy/linky.html","status":"complete"},{"name":"Poly","url":"apps/language/puzzy/poly.html","status":"complete"},{"name":"Prepy","url":"apps/language/puzzy/prepy.html","status":"complete"},{"name":"Puzzy","url":"apps/language/puzzy/index.html","status":"complete"},{"name":"Raty","url":"apps/language/puzzy/raty.html","status":"complete"},{"name":"Vowy","url":"apps/language/puzzy/vowy.html","status":"complete"},{"name":"Wisy","url":"apps/language/puzzy/wisy.html","status":"complete"}]},{"folder":"sys","apps":[{"name":"Browsy","url":"apps/language/sys/browsy/index.html","status":"complete"},{"name":"Nety","url":"apps/language/sys/nety/index.html","status":"complete"},{"name":"Sety","url":"apps/language/sys/sety/index.html","status":"complete"},{"name":"Wizy","url":"apps/language/sys/wizy/index.html","status":"complete"}]}],"count":19},{"id":"psychosocial","name":"Psychosocial","groups":[{"folder":"blogy","apps":[{"name":"Blogy","url":"apps/psychosocial/blogy/index.html","status":"complete"}]},{"folder":"economy","apps":[{"name":"Crafty","url":"apps/psychosocial/economy/crafty.html","status":"complete"},{"name":"Dealy","url":"apps/psychosocial/economy/dealy/index.html","status":"complete"},{"name":"Economy","url":"apps/psychosocial/economy/index.html","status":"complete"},{"name":"Freed","url":"apps/psychosocial/economy/dealy/freed.html","status":"complete"},{"name":"Inventary","url":"apps/psychosocial/economy/dealy/inventary.html","status":"complete"},{"name":"Lowy","url":"apps/psychosocial/economy/lowy.html","status":"complete"},{"name":"Shareful","url":"apps/psychosocial/economy/dealy/shary.html","status":"complete"},{"name":"Wanty","url":"apps/psychosocial/economy/dealy/wanty.html","status":"complete"},{"name":"Worthing","url":"apps/psychosocial/economy/worthing.html","status":"complete"}]},{"folder":"trusty","apps":[{"name":"Crumbly","url":"apps/psychosocial/trusty/crumbly.html","status":"complete"},{"name":"Daty","url":"apps/psychosocial/trusty/daty.html","status":"complete"},{"name":"Evily","url":"apps/psychosocial/trusty/evily.html","status":"complete"},{"name":"Maty","url":"apps/psychosocial/trusty/maty.html","status":"complete"},{"name":"MyFamily","url":"apps/psychosocial/trusty/myfamily.html","status":"complete"},{"name":"Parenty","url":"apps/psychosocial/trusty/parenty.html","status":"complete"},{"name":"Trusty","url":"apps/psychosocial/trusty/trusty.html","status":"complete"}]},{"folder":"","apps":[{"name":"Astry","url":"apps/psychosocial/astry.html","status":"complete"},{"name":"Hacky","url":"apps/psychosocial/hacky.html","status":"complete"},{"name":"Lovy","url":"apps/psychosocial/lovy.html","status":"complete"},{"name":"Realy","url":"apps/psychosocial/realy.html","status":"complete"},{"name":"Socy","url":"apps/psychosocial/socy.html","status":"complete"}]}],"count":22}];
+const COLORS = {metaphysics:'var(--f-meta)',science:'var(--f-sci)',biology:'var(--f-bio)',language:'var(--f-lang)',psychosocial:'var(--f-psy)'};
+const href = url => url.startsWith('apps/') ? url.slice(5) : '../' + url;
+const legend = document.getElementById('legend');
+const root = document.getElementById('tree');
+TREE.forEach(cat => {
+  const l = document.createElement('span');
+  l.innerHTML = '<i style="background:'+COLORS[cat.id]+'"></i>'+cat.name;
+  legend.appendChild(l);
+  const det = document.createElement('details');
+  det.className = 'cat';
+  det.open = true;
+  det.innerHTML = '<summary><span class="dot" style="background:'+COLORS[cat.id]+'"></span>'+cat.name
+    +'<span class="count">'+cat.count+' apps</span></summary><div class="groups"></div>';
+  const groups = det.querySelector('.groups');
+  cat.groups.forEach(g => {
+    const box = document.createElement('div');
+    box.className = 'group';
+    const h = document.createElement('h3');
+    h.textContent = g.folder ? 'folder · ' + g.folder : cat.name.toLowerCase();
+    box.appendChild(h);
+    const ul = document.createElement('ul');
+    ul.className = 'apps';
+    g.apps.forEach(a => {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = href(a.url);
+      const st = document.createElement('span');
+      st.className = 'st ' + (a.status || '');
+      st.title = a.status || '';
+      const nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = a.name;
+      const pth = document.createElement('span');
+      pth.className = 'pth';
+      pth.textContent = a.url.replace(/^apps\//,'');
+      link.appendChild(st); link.appendChild(nm); link.appendChild(pth);
+      li.appendChild(link);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    groups.appendChild(box);
+  });
+  root.appendChild(det);
+});
+</script>
+<script src="launcher-menu.js"
+        data-launcher="Tree"
+        data-profile="language/sys/appy/index.html"
+        data-download="https://raw.githubusercontent.com/floveorg/floveorg.github.io/main/apps/apps-tree.html"
+        data-parents="Apps|index.html"
+        data-why="The tree is the flat, inspectable view of every live app and where it lives."
+        data-tour="../tools/dev/assets/start.html?tour=1"></script>
+</body>
+</html>

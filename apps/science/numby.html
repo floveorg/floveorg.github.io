@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: standard
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: flove-fields/1
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numby · FLOVE</title>
+<meta name="description" content="Explore number relations across every x with y pair.">
+<style>
+:root{
+  --paper:#f3efe3;
+  --ink:#2b2924;
+  --line:rgba(78,72,58,.32);
+  --tile:#fcfaf2;
+  --red:#b23a2e;
+  --blue:#43688a;
+  --muted:rgba(43,41,36,.55);
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  padding:clamp(16px,4vw,44px);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(120,110,88,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,110,88,.10) 1px,transparent 1px);
+  background-size:26px 26px;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  -webkit-font-smoothing:antialiased;
+}
+.app{width:min(720px,100%);margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.numby-about{border:1px solid var(--line);border-radius:var(--radius);background:var(--tile);padding:.6rem .9rem}
+.numby-about summary{cursor:pointer;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.numby-about p{margin:.6rem 0 0;line-height:1.55;font-size:1rem}
+
+.ask{
+  background:var(--tile);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:clamp(16px,4vw,26px) clamp(14px,4vw,24px) clamp(14px,3vw,20px);
+  box-shadow:0 10px 30px rgba(60,52,36,.06);
+}
+.pair{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,20px)}
+.digit{display:block}
+.digit input{
+  width:clamp(62px,18vw,92px);
+  height:clamp(74px,20vw,104px);
+  padding:0;
+  text-align:center;
+  font:inherit;
+  font-size:clamp(2.4rem,9vw,3.4rem);
+  line-height:1;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:inset 0 -4px 0 rgba(43,41,36,.06);
+  appearance:textfield;
+}
+.digit input::placeholder{color:rgba(43,41,36,.22)}
+.digit.a input{border-top:3px solid var(--blue)}
+.digit.b input{border-top:3px solid var(--red)}
+.digit input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(67,104,138,.14)}
+.with{font-style:italic;color:var(--muted);padding-top:.4rem}
+
+.relate{
+  display:block;
+  margin:0 auto clamp(12px,3vw,18px);
+  padding:.72rem clamp(1.8rem,8vw,3rem);
+  background:var(--ink);
+  color:var(--paper);
+  border:0;
+  border-radius:999px;
+  font:inherit;
+  font-size:1.02rem;
+  letter-spacing:.04em;
+  cursor:pointer;
+  box-shadow:0 8px 20px rgba(43,41,36,.18);
+  transition:transform .1s ease,box-shadow .2s ease,background .2s ease;
+}
+.relate:hover{background:#3a372f;box-shadow:0 10px 24px rgba(43,41,36,.24)}
+.relate:active{transform:translateY(1px)}
+.relate:focus-visible{outline:3px solid rgba(67,104,138,.45);outline-offset:3px}
+.hint{margin:.7rem 0 0;text-align:center;font-size:.82rem;color:var(--muted)}
+.hint.err{color:var(--red)}
+
+.ask{position:relative;margin-bottom:12px}
+.out{display:flex;flex-direction:column;gap:14px}
+.out[hidden]{display:none}
+
+/* Action pills, sitting on the bottom border of the expanded info */
+.out-actions{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  transform:translateY(50%);
+  display:flex;
+  justify-content:center;
+  gap:9px;
+  flex-wrap:wrap;
+  z-index:3;
+}
+#combos-block{position:relative;padding-bottom:34px}
+.pill-btn{
+  padding:.42rem 1.35rem;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:999px;
+  font:inherit;
+  font-size:.82rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(43,41,36,.1);
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.pill-btn:hover{background:var(--tile);border-color:var(--ink)}
+.pill-btn[aria-expanded="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill-btn:focus-visible{outline:3px solid rgba(67,104,138,.4);outline-offset:3px}
+.stats-on-main{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);z-index:3}
+
+.stats-panel{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.stats-panel[hidden]{display:none}
+.sub{margin:-.2rem 0 .75rem;font-size:.84rem;color:var(--muted);font-style:italic;line-height:1.45}
+
+.hier{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.h-item{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:.55rem .65rem .6rem}
+.h-item.top{border-color:rgba(178,58,46,.5);box-shadow:0 0 0 2px rgba(178,58,46,.07)}
+.h-top{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.h-rank{font-size:.68rem;letter-spacing:.12em;color:var(--muted);font-variant-numeric:tabular-nums}
+.h-expr{color:var(--muted);font-size:.9rem}
+.h-val{font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.h-score{margin-left:auto;font-size:.72rem;color:var(--muted)}
+.why{border:1px solid var(--line);background:var(--tile);border-radius:999px;padding:.07rem .55rem;font:inherit;font-size:.68rem;line-height:1.4;color:var(--blue);cursor:pointer}
+.why:hover{border-color:var(--blue)}
+.why[aria-expanded="true"]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.h-bar{height:4px;background:rgba(78,72,58,.1);border-radius:999px;margin:.45rem 0;overflow:hidden}
+.h-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--red));border-radius:999px}
+.h-chips{display:flex;flex-wrap:wrap;gap:.28rem}
+.chip{font:inherit;font-size:.67rem;line-height:1.3;border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:999px;padding:.05rem .5rem;background:var(--tile);color:var(--ink);cursor:pointer}
+.chip:hover{background:var(--paper)}
+.chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.h-why{margin:.55rem 0 0;font-size:.81rem;line-height:1.55;color:var(--muted);border-top:1px dashed var(--line);padding-top:.45rem}
+.h-why[hidden]{display:none}
+.h-why b{color:var(--ink)}
+
+.heat{min-width:620px}
+.heat th{text-align:center;white-space:nowrap;padding:.3rem .28rem}
+.heat th:first-child{text-align:left}
+.heat td{padding:.34rem .28rem;text-align:center;font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(78,72,58,.14)}
+.heat td.expr-cell{text-align:left;font-size:.84rem;color:var(--muted);white-space:nowrap}
+.heat td.expr-cell b{color:var(--ink);font-weight:600}
+.heat td.c{font-weight:600;border-left:1px solid rgba(78,72,58,.08)}
+.heat td.c.empty{color:rgba(43,41,36,.18);font-weight:400}
+.heat td.total{font-weight:700}
+.legend{list-style:none;margin:.8rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.76rem;color:var(--muted)}
+.legend li{display:flex;align-items:baseline;gap:.35rem}
+.legend b{color:var(--ink);font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;transform:translateY(1px)}
+
+/* Broad all-pairs comparison */
+.broad{min-width:330px;border-collapse:separate;border-spacing:3px}
+.broad th{text-align:center;padding:.15rem;font-size:.68rem;border:0;color:var(--muted)}
+.broad th.corner{font-size:.58rem;letter-spacing:.06em;white-space:nowrap}
+.broad tbody th{font-size:.72rem;font-weight:600;color:var(--ink);text-align:center}
+.broad td{padding:.3rem .08rem;text-align:center;font-variant-numeric:tabular-nums;font-size:.73rem;font-weight:600;border:0;border-radius:4px}
+.broad td.empty{color:rgba(43,41,36,.16);font-weight:400}
+.broad-facts{display:flex;flex-wrap:wrap;gap:.4rem;margin:.15rem 0 .6rem}
+.broad-facts span{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.24rem .6rem;font-size:.76rem;color:var(--muted)}
+.broad-facts b{color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:.35rem;margin:.15rem 0 .9rem}
+.fbtn{font:inherit;font-size:.72rem;line-height:1.3;border:1px solid var(--line);border-left:3px solid var(--c,var(--ink));background:var(--paper);border-radius:999px;padding:.24rem .6rem;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.fbtn:hover{border-color:var(--ink)}
+.fbtn[aria-pressed="true"]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--paper);font-weight:600}
+.fbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.scale{display:flex;align-items:center;gap:.5rem;margin:.75rem 0 0;font-size:.7rem;color:var(--muted);font-style:italic}
+.scale i{display:block;width:120px;height:7px;border-radius:999px;background:linear-gradient(90deg,rgba(67,104,138,.16),rgba(178,58,46,.42))}
+.pair-grid{display:flex;flex-direction:column;gap:14px}
+.pair-group{display:flex;flex-direction:column;gap:8px}
+.pair-group h3{margin:0;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pair-group h3:focus{outline:none}
+.pair-nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .9rem}
+.pnum{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:9px;
+  font:inherit;
+  font-size:.92rem;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,transform .08s ease;
+}
+.pnum:hover{background:var(--tile);border-color:var(--ink)}
+.pnum:active{transform:translateY(1px)}
+.pnum:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pair-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:2px}
+.pairs-btn{
+  display:block;
+  margin:0;
+  padding:.45rem 1.5rem;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:999px;
+  font:inherit;
+  font-size:.78rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+.pairs-btn:hover{background:var(--tile);border-color:var(--ink)}
+.pairs-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pair-card{
+  display:flex;
+  flex-direction:column;
+  gap:.28rem;
+  text-align:left;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:.6rem .7rem .55rem;
+  font:inherit;
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .15s ease,box-shadow .15s ease,transform .08s ease;
+}
+.pair-card:hover{border-color:var(--blue);box-shadow:0 6px 16px rgba(43,41,36,.08)}
+.pair-card:active{transform:translateY(1px)}
+.pair-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pair-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.pair-head b{font-size:1rem;font-weight:600}
+.pair-score{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.pair-meta{font-size:.76rem;color:var(--muted)}
+.pair-lead{display:flex;align-items:center;gap:.35rem;font-size:.76rem;color:var(--muted)}
+.pair-best{font-size:.76rem;color:var(--muted);line-height:1.4}
+.pair-go{margin-top:.1rem;font-size:.74rem;color:var(--blue);letter-spacing:.03em}
+
+.block{background:var(--tile);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 12px}
+.block h2{margin:0 0 .6rem;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.shared{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.shared li{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:.3rem .7rem;font-size:.88rem;line-height:1.3}
+.shared li b{font-weight:600}
+.shared-note{margin:.7rem 0 0;font-size:.84rem;color:var(--muted);font-style:italic}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:600;padding:.3rem .4rem .4rem;border-bottom:1px solid var(--line)}
+td{padding:.44rem .4rem;border-bottom:1px dashed rgba(78,72,58,.2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(120,110,88,.05)}
+.expr{white-space:nowrap;color:var(--muted)}
+.val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.props{text-align:right}
+.tag{display:inline-block;font-size:.66rem;letter-spacing:.02em;border:1px solid var(--line);border-radius:999px;padding:.03rem .44rem;margin:.08rem 0 .08rem .25rem;color:var(--muted);background:var(--paper);white-space:nowrap}
+.tag.warn{color:var(--red);border-color:rgba(178,58,46,.4)}
+.tag.soft{font-style:italic}
+.tag.hot{color:var(--blue);border-color:rgba(67,104,138,.4)}
+
+@media (max-width:520px){
+  body{padding:14px}
+  .ask,.block{border-radius:10px}
+  .props{font-size:.8rem}
+}
+.sub-tight{margin:.75rem 0 0}
+.num{text-align:right}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<h1 class="sr-only">Numby</h1>
+<main class="app">
+  <details class="numby-about">
+    <summary>About Numby</summary>
+    <p>Numbers behave differently depending on who they stand next to. Numby shows every pairing at once so the pattern becomes visible.</p>
+  </details>
+  <section class="ask" aria-label="Pick two digits">
+    <button class="relate" id="relate" type="button">Relate</button>
+    <div class="pair">
+      <label class="digit a">
+        <span class="sr" hidden>First digit</span>
+        <input id="a" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off" aria-label="First digit, 0 to 9" placeholder="–">
+      </label>
+      <span class="with" aria-hidden="true">with</span>
+      <label class="digit b">
+        <span class="sr" hidden>Second digit</span>
+        <input id="b" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off" aria-label="Second digit, 0 to 9" placeholder="–">
+      </label>
+    </div>
+    <p class="hint" id="hint" hidden></p>
+    <button class="pill-btn stats-on-main" id="stats-btn" type="button" aria-expanded="false" aria-controls="stats-panel">Stats</button>
+  </section>
+
+  <section class="stats-panel" id="stats-panel" hidden aria-live="polite">
+    <div class="block" role="group" aria-labelledby="broad-h">
+      <h2 id="broad-h">The whole picture</h2>
+      <p class="sub" id="broad-sub"></p>
+      <div class="broad-facts" id="broad-facts"></div>
+      <div class="filters" id="broad-filters" role="group" aria-label="Filter the map by relation area"></div>
+      <div class="table-wrap">
+        <table class="broad" aria-label="Relation counts for every x with y pair">
+          <thead id="broad-head"></thead>
+          <tbody id="broad-body"></tbody>
+        </table>
+      </div>
+      <div class="scale"><span>fewer relations</span><i id="scale-bar"></i><span>more</span></div>
+      <p class="sub sub-tight">Every cell is an x with y pair. Pick a relation area to recolour the map by it, then open a pair below to jump into its full breakdown.</p>
+    </div>
+
+    <div class="block" id="pair-block" role="group" aria-labelledby="pair-h">
+      <h2 id="pair-h">x with y</h2>
+      <p class="sub" id="pair-sub"></p>
+      <nav class="pair-nav" id="pair-nav" aria-label="Jump to a first digit"></nav>
+      <div class="pair-grid" id="pair-grid"></div>
+      <div class="pair-actions" id="pair-actions"></div>
+    </div>
+  </section>
+
+  <section class="out" id="out" hidden aria-live="polite">
+    <section class="block" role="group" aria-labelledby="shared-h">
+      <h2 id="shared-h">Shared properties</h2>
+      <ul class="shared" id="shared"></ul>
+      <p class="shared-note" id="shared-note"></p>
+    </section>
+
+    <section class="block" id="combos-block" aria-labelledby="combos-h">
+      <h2 id="combos-h">All combinations</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Expression</th><th scope="col">Result</th><th scope="col" class="num">Properties</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="out-actions">
+        <button class="pill-btn" id="more-btn" type="button" aria-expanded="false" aria-controls="more-panel">More relations</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="stats-panel" id="more-panel" hidden aria-live="polite">
+    <div class="block" role="group" aria-labelledby="hier-h">
+      <h2 id="hier-h">Relatedness hierarchy</h2>
+      <p class="sub" id="hier-sub"></p>
+      <ol class="hier" id="hier"></ol>
+    </div>
+
+    <div class="block" role="group" aria-labelledby="heat-h">
+      <h2 id="heat-h">Relation map</h2>
+      <p class="sub">Each cell counts the relations a combination has in that area. Deeper colour means more than its neighbours in the same column.</p>
+      <div class="table-wrap">
+        <table class="heat">
+          <thead id="heat-head"></thead>
+          <tbody id="heat-body"></tbody>
+        </table>
+      </div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = s => document.querySelector(s);
+  const ai = $('#a'), bi = $('#b');
+  const out = $('#out'), hint = $('#hint');
+  const moreBtn = $('#more-btn'), morePanel = $('#more-panel');
+  const statsBtn = $('#stats-btn'), statsPanel = $('#stats-panel');
+  let current = null, panelOpen = null, broadCache = null, broadFilter = 'all', revealedX = 0;
+
+  const clean = ev => {
+    const v = ev.target.value.replace(/\D+/g, '').slice(0, 1);
+    if(v !== ev.target.value) ev.target.value = v;
+  };
+  [ai, bi].forEach(inp => {
+    inp.addEventListener('input', clean);
+    inp.addEventListener('keydown', ev => {
+      if(ev.key === 'Enter'){ ev.preventDefault(); relate(); }
+    });
+  });
+  $('#relate').addEventListener('click', relate);
+
+  /* ---------- small integer toolbox ---------- */
+  const isPrime = n => {
+    if(!Number.isInteger(n) || n < 2) return false;
+    if(n % 2 === 0) return n === 2;
+    for(let i = 3; i * i <= n; i += 2) if(n % i === 0) return false;
+    return true;
+  };
+  const isSquare = n => Number.isInteger(n) && n >= 0 && Number.isInteger(Math.sqrt(n));
+  const isCube = n => {
+    if(!Number.isInteger(n) || n < 0) return false;
+    const r = Math.round(Math.cbrt(n));
+    return r * r * r === n;
+  };
+  const gcd = (x, y) => {
+    x = Math.abs(x); y = Math.abs(y);
+    while(y){ const t = y; y = x % y; x = t; }
+    return x;
+  };
+  const lcm = (x, y) => (x === 0 || y === 0) ? 0 : Math.abs(x * y) / gcd(x, y);
+  const isFib = n => {
+    if(n < 0) return false;
+    let a = 0, b = 1;
+    while(b < n){ const t = a + b; a = b; b = t; }
+    return n === b || n === 0;
+  };
+  const isTri = n => {
+    if(n < 0) return false;
+    let k = 0;
+    while(k * (k + 1) / 2 < n) k++;
+    return k * (k + 1) / 2 === n;
+  };
+
+  const fmt = v => {
+    if(!Number.isFinite(v)) return '—';
+    if(Number.isInteger(v)) return String(v);
+    return String(Math.round(v * 1000) / 1000);
+  };
+  const frac = (n, d) => {
+    const s = n < 0 ? '-' : '';
+    const g = gcd(n, d) || 1;
+    return s + Math.abs(n / g) + '/' + (d / g);
+  };
+
+  /* ---------- tags for a single result ---------- */
+  function tags(n){
+    const t = [];
+    if(!Number.isInteger(n)) return ['fraction'];
+    if(n < 0) t.push('negative');
+    if(n === 0) t.push('zero');
+    if(n === 1) t.push('unit');
+    if(n > 1){
+      if(isPrime(n)) t.push('prime');
+      else t.push('composite');
+    }
+    if(n % 2 === 0) t.push('even'); else t.push('odd');
+    if(n > 1 && isSquare(n)) t.push('square');
+    if(n > 1 && isCube(n)) t.push('cube');
+    if(Math.abs(n) >= 10) t.push(Math.abs(n) < 100 ? 'two-digit' : 'big');
+    return t.slice(0, 4);
+  }
+
+  /* ---------- shared-property statements ---------- */
+  function sharedFacts(a, b){
+    const s = [];
+    if(a === b) s.push('<b>the very same digit</b>');
+    if(Math.abs(a - b) === 1) s.push('<b>consecutive</b> digits');
+
+    if(a % 2 === 0 && b % 2 === 0) s.push('both <b>even</b>');
+    else if(a % 2 !== 0 && b % 2 !== 0) s.push('both <b>odd</b>');
+    else s.push('one even, one odd');
+
+    if(isPrime(a) && isPrime(b)) s.push('both <b>prime</b>');
+    if(a > 1 && b > 1 && !isPrime(a) && !isPrime(b)) s.push('both <b>composite</b>');
+    if(isSquare(a) && isSquare(b)) s.push('both <b>perfect squares</b>');
+    if(isFib(a) && isFib(b)) s.push('both <b>Fibonacci</b> numbers');
+    if(isTri(a) && isTri(b)) s.push('both <b>triangular</b> numbers');
+
+    if(a !== 0 && b !== 0){
+      if(a % b === 0 && b % a === 0) s.push('each <b>divides</b> the other');
+      else if(a % b === 0) s.push(`<b>b divides a</b>: ${b} × ${a / b} = ${a}`);
+      else if(b % a === 0) s.push(`<b>a divides b</b>: ${a} × ${b / a} = ${b}`);
+    }
+
+    const g = gcd(a, b);
+    if(g === 1) s.push('<b>coprime</b> — no common factor above 1');
+    else if(g > 1) s.push(`share the factor <b>${g}</b>`);
+    else if(a === 0 && b === 0) s.push('every number divides <b>0</b>');
+
+    if(isPrime(a + b) && a + b > 2) s.push(`their sum <b>${a + b}</b> is prime`);
+    if(a > 1 && b > 1 && isSquare(a * b)) s.push('their product is a <b>perfect square</b>');
+    return s;
+  }
+
+  function divisorsOf(n){
+    const out = [];
+    for(let i = 1; i <= n; i++) if(n % i === 0) out.push(i);
+    return out;
+  }
+
+  /* ---------- table ---------- */
+  function buildRows(a, b){
+    const rows = [];
+    const push = (expr, value, opts) => rows.push(Object.assign({expr, value}, opts || {}));
+
+    push('a + b', a + b);
+    push('a − b', a - b);
+    push('b − a', b - a);
+    push('a × b', a * b);
+
+    if(b === 0) push('a ÷ b', null, {note: 'division by zero'});
+    else push('a ÷ b', a / b, {exact: Number.isInteger(a / b) ? '' : frac(a, b)});
+
+    if(a === 0) push('b ÷ a', null, {note: 'division by zero'});
+    else push('b ÷ a', b / a, {exact: Number.isInteger(b / a) ? '' : frac(b, a)});
+
+    push('a ^ b', Math.pow(a, b), {note: a === 0 && b === 0 ? '0⁰ = 1 by convention' : (b === 0 ? 'anything⁰ = 1' : '')});
+    push('b ^ a', Math.pow(b, a), {note: b === 0 && a === 0 ? '0⁰ = 1 by convention' : (a === 0 ? 'anything⁰ = 1' : '')});
+
+    push('gcd(a, b)', gcd(a, b), {hot: true});
+    push('lcm(a, b)', lcm(a, b), {note: (a === 0 || b === 0) ? 'a zero makes lcm 0' : ''});
+
+    if(b === 0) push('a mod b', null, {note: 'undefined'});
+    else push('a mod b', a % b);
+
+    push('|a − b|', Math.abs(a - b));
+    push('a then b as digits', Number('' + a + b));
+    push('b then a as digits', Number('' + b + a));
+    push('average (a + b) / 2', (a + b) / 2, {exact: Number.isInteger((a + b) / 2) ? '' : frac(a + b, 2)});
+    return rows;
+  }
+
+  /* ---------- relation areas ---------- */
+  const CATS = [
+    {key:'parity', label:'Parity', rgb:'67,104,138', note:'even or odd'},
+    {key:'prime', label:'Primality', rgb:'178,58,46', note:'zero, unit, prime or composite'},
+    {key:'shape', label:'Shape', rgb:'166,124,26', note:'perfect square or cube'},
+    {key:'seq', label:'Sequence', rgb:'63,122,83', note:'Fibonacci or triangular'},
+    {key:'mag', label:'Magnitude', rgb:'108,92,128', note:'fraction, negative, two-digit or big'},
+    {key:'bond', label:'Pair bond', rgb:'47,120,116', note:'equals, multiple, divisor, gcd, lcm, midpoint or digits of a and b'}
+  ];
+
+  const smallestFactor = n => {
+    for(let i = 2; i * i <= n; i++) if(n % i === 0) return i;
+    return n;
+  };
+  const triIndex = n => (Math.sqrt(8 * n + 1) - 1) / 2;
+
+  function comboRelations(v, a, b){
+    const rel = {parity:[], prime:[], shape:[], seq:[], mag:[], bond:[]};
+    if(!Number.isInteger(v)){
+      rel.mag.push({tag:'fraction', why:'the result is not a whole number'});
+      return rel;
+    }
+    rel.parity.push(v % 2 === 0
+      ? {tag:'even', why:`${v} = 2 × ${v / 2}`}
+      : {tag:'odd', why:`${Math.abs(v)} sits one past an even number`});
+
+    if(v >= 0){
+      if(v === 0) rel.prime.push({tag:'zero', why:'0 is neither prime nor composite'});
+      else if(v === 1) rel.prime.push({tag:'unit', why:'1 is neither prime nor composite'});
+      else if(v > 1){
+        if(isPrime(v)) rel.prime.push({tag:'prime', why:`${v} has no divisor between 2 and ${v - 1}`});
+        else {
+          const f = smallestFactor(v);
+          rel.prime.push({tag:'composite', why:`${v} = ${f} × ${v / f}`});
+        }
+      }
+    }
+
+    if(v > 1 && isSquare(v)) rel.shape.push({tag:'square', why:`${v} = ${Math.sqrt(v)}²`});
+    if(v > 1 && isCube(v)) rel.shape.push({tag:'cube', why:`${v} = ${Math.round(Math.cbrt(v))}³`});
+    if(v > 1 && isFib(v)) rel.seq.push({tag:'Fibonacci', why:`${v} sits in 0, 1, 1, 2, 3, 5, 8, …`});
+    if(v > 1 && isTri(v)) rel.seq.push({tag:'triangular', why:`${v} = ${triIndex(v)} × ${triIndex(v) + 1} / 2`});
+
+    if(v < 0) rel.mag.push({tag:'negative', why:'the result is below zero'});
+    const abs = Math.abs(v);
+    if(abs >= 10) rel.mag.push({tag:abs < 100 ? 'two-digit' : 'big', why:`${abs} has ${String(abs).length} digits`});
+
+    const g = gcd(a, b), L = lcm(a, b);
+    if(v === a) rel.bond.push({tag:'equals a', why:'the result is the first digit'});
+    if(v === b && b !== a) rel.bond.push({tag:'equals b', why:'the result is the second digit'});
+    if(a > 0 && v !== 0 && v !== a && v % a === 0) rel.bond.push({tag:'multiple of a', why:`${a} × ${v / a} = ${v}`});
+    if(b > 0 && v !== 0 && v !== b && v % b === 0) rel.bond.push({tag:'multiple of b', why:`${b} × ${v / b} = ${v}`});
+    if(v > 0 && v !== a && a % v === 0) rel.bond.push({tag:'divides a', why:`${v} × ${a / v} = ${a}`});
+    if(v > 0 && v !== b && b % v === 0) rel.bond.push({tag:'divides b', why:`${v} × ${b / v} = ${b}`});
+    if(g > 0 && v === g) rel.bond.push({tag:'is gcd', why:`gcd(${a}, ${b}) = ${g}`});
+    if(L > 0 && v === L) rel.bond.push({tag:'is lcm', why:`lcm(${a}, ${b}) = ${L}`});
+    if(a !== b && v === (a + b) / 2) rel.bond.push({tag:'midpoint', why:`(${a} + ${b}) / 2 = ${v}`});
+    if(v === Number('' + a + b)) rel.bond.push({tag:'digits a→b', why:`write ${a} then ${b}`});
+    if(b !== a && v === Number('' + b + a)) rel.bond.push({tag:'digits b→a', why:`write ${b} then ${a}`});
+    return rel;
+  }
+
+  function whyHTML(s){
+    const lines = CATS.filter(c => s.rel[c.key].length).map(c => {
+      const body = s.rel[c.key].map(x => `<b>${x.tag}</b> — ${x.why}`).join('; ');
+      return `<b>${c.label}</b>: ${body}.`;
+    });
+    return `Score ${s.total} relation${s.total === 1 ? '' : 's'} across ${s.areas} of ${CATS.length} areas.<br>` + lines.join('<br>');
+  }
+
+  function toggleWhy(target, forceOpen){
+    const panel = document.getElementById(target);
+    if(!panel) return;
+    const btn = document.querySelector(`.why[data-target="${target}"]`);
+    const open = forceOpen === true ? true : panel.hidden;
+    panel.hidden = !open;
+    if(btn) btn.setAttribute('aria-expanded', String(open));
+  }
+
+  [morePanel, statsPanel].forEach(panelEl => panelEl.addEventListener('click', ev => {
+    const filter = ev.target.closest('.fbtn');
+    if(filter){
+      broadFilter = filter.dataset.filter;
+      renderBroad();
+      const again = statsPanel.querySelector(`.fbtn[data-filter="${broadFilter}"]`);
+      if(again) again.focus({preventScroll: true});
+      return;
+    }
+    const card = ev.target.closest('.pair-card');
+    if(card){ jumpToPair(Number(card.dataset.a), Number(card.dataset.b)); return; }
+    const pnum = ev.target.closest('.pnum');
+    if(pnum){
+      const x = Number(pnum.dataset.x);
+      revealedX = Math.max(revealedX, x);
+      renderBroad();
+      scrollToPairGroup(x);
+      return;
+    }
+    const morePairs = ev.target.closest('.pairs-more');
+    if(morePairs){
+      revealedX = Math.min(9, revealedX + 1);
+      renderBroad();
+      scrollToPairGroup(revealedX);
+      return;
+    }
+    const allPairs = ev.target.closest('.pairs-all');
+    if(allPairs){
+      const collapsing = revealedX === 9;
+      revealedX = collapsing ? 0 : 9;
+      renderBroad();
+      if(collapsing){
+        const block = document.getElementById('pair-block');
+        if(block) block.scrollIntoView({block:'start'});
+      }
+      return;
+    }
+    const why = ev.target.closest('.why');
+    if(why){ toggleWhy(why.dataset.target); return; }
+    const chip = ev.target.closest('.chip');
+    if(chip) toggleWhy(chip.dataset.target, true);
+  }));
+
+  function scorePair(a, b){
+    const allRows = buildRows(a, b);
+    const scored = allRows.filter(r => r.value !== null).map((r, i) => {
+      const rel = comboRelations(r.value, a, b);
+      const areas = CATS.filter(c => rel[c.key].length).length;
+      const total = CATS.reduce((sum, c) => sum + rel[c.key].length, 0);
+      return {row:r, rel, areas, total, idx:i};
+    }).sort((x, y) =>
+      y.total - x.total ||
+      y.areas - x.areas ||
+      Math.abs(x.row.value) - Math.abs(y.row.value) ||
+      x.idx - y.idx
+    );
+    return {allRows, scored, dropped: allRows.length - scored.length};
+  }
+
+  function renderStats(){
+    if(!current) return;
+    const {a, b} = current;
+    const {scored, dropped} = scorePair(a, b);
+
+    const maxTotal = Math.max(1, ...scored.map(s => s.total));
+    const colMax = {};
+    CATS.forEach(c => colMax[c.key] = Math.max(1, ...scored.map(s => s.rel[c.key].length)));
+
+    $('#hier-sub').textContent = `${scored.length} combinations of ${a} with ${b}, ranked: the result touching more relation areas sits higher.` + (dropped ? ' Division-by-zero rows are left out.' : '');
+    $('#hier').innerHTML = scored.map((s, i) => {
+      const chips = CATS.flatMap(c => s.rel[c.key].map(x =>
+        `<button type="button" class="chip" style="--c:rgb(${c.rgb})" data-target="why-${i}" title="${x.why}">${x.tag}</button>`
+      )).join('');
+      const value = s.row.exact ? `${s.row.exact} ≈ ${fmt(s.row.value)}` : fmt(s.row.value);
+      return `<li class="h-item${i === 0 ? ' top' : ''}">
+        <div class="h-top">
+          <span class="h-rank">${String(i + 1).padStart(2, '0')}</span>
+          <span class="h-expr">${s.row.expr}</span>
+          <span class="h-val">= ${value}</span>
+          <span class="h-score">${s.total} relation${s.total === 1 ? '' : 's'} · ${s.areas}/${CATS.length} areas</span>
+          <button type="button" class="why" aria-expanded="false" aria-controls="why-${i}" data-target="why-${i}">why</button>
+        </div>
+        <div class="h-bar"><i style="width:${Math.max(5, Math.round(100 * s.total / maxTotal))}%"></i></div>
+        <div class="h-chips">${chips}</div>
+        <p class="h-why" id="why-${i}" hidden>${whyHTML(s)}</p>
+      </li>`;
+    }).join('');
+
+    $('#heat-head').innerHTML = `<tr><th>Combination</th>${CATS.map(c =>
+      `<th><span class="dot" style="background:rgb(${c.rgb})"></span> ${c.label}</th>`).join('')}<th>Σ</th></tr>`;
+
+    $('#heat-body').innerHTML = scored.map(s => {
+      const cells = CATS.map(c => {
+        const list = s.rel[c.key];
+        const n = list.length;
+        const style = n ? `background:rgba(${c.rgb},${(0.1 + 0.3 * n / colMax[c.key]).toFixed(3)})` : '';
+        const title = n ? list.map(x => `${x.tag} — ${x.why}`).join('; ') : 'no relation here';
+        return `<td class="c${n ? '' : ' empty'}" style="${style}" title="${title}">${n || '·'}</td>`;
+      }).join('');
+      const totalTint = (0.06 + 0.16 * s.total / maxTotal).toFixed(3);
+      return `<tr>
+        <td class="expr-cell">${s.row.expr} <b>= ${fmt(s.row.value)}</b></td>
+        ${cells}
+        <td class="total" style="background:rgba(43,41,36,${totalTint})">${s.total}</td>
+      </tr>`;
+    }).join('');
+
+    $('#legend').innerHTML = CATS.map(c =>
+      `<li><span class="dot" style="background:rgb(${c.rgb})"></span><b>${c.label}</b> — ${c.note}</li>`).join('');
+  }
+
+  /* ---------- all pairs, broadly ---------- */
+  function computeBroad(){
+    if(broadCache) return broadCache;
+    const pairs = [];
+    for(let a = 0; a < 10; a++){
+      for(let b = 0; b < 10; b++){
+        const {scored} = scorePair(a, b);
+        const areaTotals = {};
+        let total = 0;
+        CATS.forEach(c => {
+          const n = scored.reduce((sum, s) => sum + s.rel[c.key].length, 0);
+          areaTotals[c.key] = n;
+          total += n;
+        });
+        pairs.push({
+          a, b, total, areaTotals,
+          areas: CATS.filter(c => areaTotals[c.key] > 0).length,
+          best: scored[0] || null
+        });
+      }
+    }
+    const max = Math.max(...pairs.map(p => p.total));
+    const min = Math.min(...pairs.map(p => p.total));
+    broadCache = {pairs, max, min};
+    return broadCache;
+  }
+
+  function renderBroad(){
+    const {pairs, max, min} = computeBroad();
+    const cat = CATS.find(c => c.key === broadFilter) || null;
+    const label = cat ? cat.label.toLowerCase() : 'relations';
+    const metric = p => cat ? p.areaTotals[cat.key] : p.total;
+
+    const ranked = [...pairs].sort((x, y) =>
+      metric(y) - metric(x) ||
+      y.total - x.total ||
+      (x.a + x.b) - (y.a + y.b) ||
+      x.a - y.a ||
+      x.b - y.b
+    );
+    const peak = ranked[0];
+    const maxMetric = Math.max(1, metric(peak));
+
+    $('#broad-sub').textContent = 'A static overview of everything this page can generate: every digit 0–9 with every digit 0–9 — 100 ordered x with y pairs, each expanding into 15 combinations scored across six relation areas.';
+    $('#broad-facts').innerHTML = [
+      `<span><b>100</b> pairs</span>`,
+      `<span><b>15</b> combinations each</span>`,
+      `<span><b>${CATS.length}</b> relation areas</span>`,
+      `<span>peak <b>${peak.a} with ${peak.b}</b> · ${metric(peak)}${cat ? ' ' + label : ''}</span>`
+    ].join('');
+
+    $('#broad-filters').innerHTML =
+      `<button type="button" class="fbtn" data-filter="all" aria-pressed="${broadFilter === 'all'}">All</button>` +
+      CATS.map(c => `<button type="button" class="fbtn" data-filter="${c.key}" style="--c:rgb(${c.rgb})" aria-pressed="${broadFilter === c.key}">${c.label}</button>`).join('');
+
+    const span = Math.max(1, max - min);
+    const colour = ratio => {
+      if(cat) return `background:rgba(${cat.rgb},${(0.08 + 0.32 * ratio).toFixed(3)})`;
+      const r = Math.round(67 + (178 - 67) * ratio);
+      const g = Math.round(104 + (58 - 104) * ratio);
+      const b = Math.round(138 + (46 - 138) * ratio);
+      return `background:rgba(${r},${g},${b},${(0.12 + 0.28 * ratio).toFixed(3)})`;
+    };
+    $('#scale-bar').style.background = cat
+      ? `linear-gradient(90deg, rgba(${cat.rgb},.1), rgba(${cat.rgb},.42))`
+      : 'linear-gradient(90deg, rgba(67,104,138,.16), rgba(178,58,46,.42))';
+
+    $('#broad-head').innerHTML = '<tr><th class="corner" scope="col">x \\ y</th>' +
+      Array.from({length: 10}, (_, b) => `<th scope="col">${b}</th>`).join('') + '</tr>';
+    $('#broad-body').innerHTML = Array.from({length: 10}, (_, a) => {
+      const cells = Array.from({length: 10}, (_, b) => {
+        const p = pairs[a * 10 + b];
+        const m = metric(p);
+        const ratio = cat ? m / maxMetric : (p.total - min) / span;
+        const title = `${a} with ${b} — ${m} ${cat ? label : 'total'} relations, ${p.total} total, ${p.areas}/${CATS.length} areas`;
+        return `<td class="${m ? '' : 'empty'}" style="${m ? colour(ratio) : ''}" title="${title}">${m}</td>`;
+      }).join('');
+      return `<tr><th scope="row">${a}</th>${cells}</tr>`;
+    }).join('');
+
+    $('#pair-sub').textContent = 'All hundred x with y pairs, grouped by x. Start with 0 with n, reveal the next ten with See more, or jump with the numbers. Scores follow the active filter.';
+
+    $('#pair-nav').innerHTML = Array.from({length: 10}, (_, n) =>
+      `<button type="button" class="pnum" data-x="${n}" aria-label="Jump to ${n} with n">${n}</button>`).join('');
+
+    const cardHTML = p => {
+      const lead = CATS.reduce((best, c) =>
+        p.areaTotals[c.key] > best.n ? {c, n:p.areaTotals[c.key]} : best,
+        {c: CATS[0], n: -1});
+      const m = metric(p);
+      const best = p.best
+        ? `${p.best.row.expr} = ${p.best.row.exact ? p.best.row.exact + ' ≈ ' + fmt(p.best.row.value) : fmt(p.best.row.value)} (${p.best.total})`
+        : '—';
+      const meta = cat
+        ? `${m} ${label} relations · ${p.total} total · ${p.areas}/${CATS.length} areas`
+        : `${p.total} relations · ${p.areas}/${CATS.length} areas`;
+      return `<button type="button" class="pair-card" data-a="${p.a}" data-b="${p.b}">
+        <span class="pair-head"><b>${p.a} with ${p.b}</b><span class="pair-score">${m}</span></span>
+        <span class="pair-meta">${meta}</span>
+        <span class="pair-lead"><span class="dot" style="background:rgb(${lead.c.rgb})"></span>${lead.c.label} leads · ${lead.n}</span>
+        <span class="pair-best">Strongest: ${best}</span>
+        <span class="pair-go">Open relations →</span>
+      </button>`;
+    };
+
+    let list = '';
+    for(let x = 0; x <= revealedX; x++){
+      list += `<div class="pair-group" data-x="${x}"><h3 tabindex="-1">${x} with n</h3>`;
+      for(let y = 0; y < 10; y++) list += cardHTML(pairs[x * 10 + y]);
+      list += '</div>';
+    }
+    $('#pair-grid').innerHTML = list;
+
+    let actions = '';
+    if(revealedX < 9){
+      actions += `<button type="button" class="pairs-btn pairs-more" aria-label="See more: ${revealedX + 1} with n" title="Show ${revealedX + 1} with n">See more</button>`;
+      actions += `<button type="button" class="pairs-btn pairs-all" title="Show all ten groups">See all</button>`;
+    }else{
+      actions += `<button type="button" class="pairs-btn pairs-all" title="Collapse to 0 with n">See less</button>`;
+    }
+    $('#pair-actions').innerHTML = actions;
+  }
+
+  function scrollToPairGroup(x){
+    const group = statsPanel.querySelector(`.pair-group[data-x="${x}"]`);
+    if(!group) return;
+    group.scrollIntoView({block:'start'});
+    const heading = group.querySelector('h3');
+    if(heading) heading.focus({preventScroll: true});
+  }
+
+  /* ---------- render ---------- */
+  function relate(){
+    const aRaw = ai.value.trim(), bRaw = bi.value.trim();
+    if(aRaw === '' || bRaw === ''){
+      hint.hidden = false;
+      hint.textContent = 'Fill in both digits first.';
+      hint.classList.add('err');
+      out.hidden = true;
+      if(panelOpen === 'more'){
+        morePanel.hidden = true;
+        moreBtn.setAttribute('aria-expanded', 'false');
+        panelOpen = null;
+      }
+      (!aRaw ? ai : bi).focus();
+      return;
+    }
+    const a = Number(aRaw), b = Number(bRaw);
+    current = {a, b};
+    hint.hidden = true;
+    hint.textContent = '';
+    hint.classList.remove('err');
+
+    const rows = buildRows(a, b);
+
+    $('#rows').innerHTML = rows.map(r => {
+      let cells;
+      if(r.value === null){
+        cells = `<span class="tag warn">${r.note}</span>`;
+      }else{
+        const shown = r.exact ? `${r.exact} ≈ ${fmt(r.value)}` : fmt(r.value);
+        cells = tags(r.value).map(t => `<span class="tag">${t}</span>`).join('');
+        if(r.note) cells += `<span class="tag soft">${r.note}</span>`;
+        return `<tr>
+          <td class="expr">${r.expr}</td>
+          <td class="val">${shown}</td>
+          <td class="props">${cells}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td class="expr">${r.expr}</td>
+        <td class="val">—</td>
+        <td class="props">${cells}</td>
+      </tr>`;
+    }).join('');
+
+    $('#shared').innerHTML = sharedFacts(a, b).map(x => `<li>${x}</li>`).join('');
+
+    const g = gcd(a, b);
+    const divs = g > 0 ? divisorsOf(g) : null;
+    let note = '';
+    if(divs) note = `Common divisors: ${divs.join(', ')}.`;
+    if(a !== 0 && b !== 0) note += ` Common multiples begin at ${lcm(a, b)}.`;
+    else if(a === 0 && b === 0) note = 'Every number divides 0, and every number is a multiple of 0.';
+    $('#shared-note').textContent = note;
+
+    out.hidden = false;
+    if(panelOpen === 'more') renderStats();
+  }
+
+  function closePanels(){
+    panelOpen = null;
+    morePanel.hidden = true;
+    statsPanel.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+    statsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function openPanel(name){
+    panelOpen = name;
+    const more = name === 'more';
+    const broad = name === 'stats';
+    moreBtn.setAttribute('aria-expanded', String(more));
+    statsBtn.setAttribute('aria-expanded', String(broad));
+    morePanel.hidden = !more;
+    statsPanel.hidden = !broad;
+    if(more) renderStats();
+    else if(broad) renderBroad();
+  }
+
+  function togglePanel(name){
+    if(panelOpen === name) closePanels();
+    else openPanel(name);
+  }
+
+  function jumpToPair(a, b){
+    ai.value = String(a);
+    bi.value = String(b);
+    closePanels();
+    relate();
+    openPanel('more');
+    requestAnimationFrame(() => morePanel.scrollIntoView({block:'start'}));
+  }
+
+  moreBtn.addEventListener('click', () => togglePanel('more'));
+  statsBtn.addEventListener('click', () => togglePanel('stats'));
+})();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "numby",
+  "status": "complete",
+  "fields": [
+    { "id": "a", "label": "First digit", "type": "text" },
+    { "id": "b", "label": "Second digit", "type": "text" },
+    { "id": "relations", "label": "Relations", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) { try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); } catch (_) { return null; } },
+  set: function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: 'numby', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var a = (document.getElementById('a') || {}).value || '';
+    var b = (document.getElementById('b') || {}).value || '';
+    var out = (document.getElementById('out') || {}).textContent || '';
+    out = out.replace(/\s+/g, ' ').trim();
+    return {
+      schema: 'flove-portrait/1',
+      app: 'numby',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: a && b ? a + ' with ' + b : 'Pick two digits',
+      rows: [
+        { title: 'Pair', items: [a && b ? a + ' with ' + b : ''] },
+        { title: 'Relations', items: out ? [out.slice(0, 400)] : [] }
+      ]
+    };
+  },
+  validate: function (p) { return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] }; },
+  consult: function () { var p = window.flovePortrait.get(); return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows }; },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'numby-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], 'numby-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: 'Numby' });
+    return Promise.resolve();
+  },
+  conformance: function () { var p = window.flovePortrait.get(); return { ok: window.flovePortrait.validate(p).ok, app: 'numby', schema: p.schema, rows: p.rows.length }; }
+};
+</script>
+</body>
+</html>

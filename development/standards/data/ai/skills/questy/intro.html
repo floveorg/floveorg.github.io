@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questy - Introduction</title>
+<link rel="icon" type="image/svg+xml" href="../../../../../addons/media/apps/logos/questy/favicon.svg">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0c0c10;--panel:#15151c;--line:#232330;
+    --text:#d4d4dc;--muted:#6a6a80;--accent:#7c6aef;
+    --signal:#4ade80;--warn:#fbbf24;--danger:#f87171;
+  }
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif}
+
+  /* ── slides ── */
+  .deck{position:relative;width:100%;height:100%}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 2rem 6rem;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;transform:translateY(20px)}
+  .slide.active{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+  /* ── typography ── */
+  .stitle{font-size:clamp(1.9rem,4.5vw,2.9rem);font-weight:700;line-height:1.15;text-align:center;max-width:760px;margin-bottom:1.2rem}
+  .stitle em{font-style:normal;color:var(--accent)}
+  .stitle.in{animation:pop 5s ease both}
+  @keyframes pop{0%{opacity:0;transform:translateY(14px) scale(.97)}100%{opacity:1;transform:none}}
+  .subtitle{font-size:clamp(.95rem,2vw,1.15rem);color:var(--muted);text-align:center;max-width:600px;margin-top:1rem;line-height:1.6}
+  .big-icon{font-size:2.4rem;display:inline-block;animation:wave 3s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+
+  /* ── typed lines ── */
+  .lines{display:flex;flex-direction:column;gap:1.2rem;max-width:720px;width:100%;margin-bottom:1.6rem}
+  .type-line{font-size:clamp(1rem,2.1vw,1.25rem);line-height:1.55;color:var(--text);min-height:1.6em;opacity:0;transform:translateX(8px)}
+  .type-line small{display:block;font-size:.68rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.15rem}
+  .type-line.focus{color:var(--text)}
+  .type-line.focus b{color:var(--accent);font-weight:600}
+  .type-line.focus .hot{color:var(--warn);font-weight:600}
+  .type-line.focus .good{color:var(--signal);font-weight:600}
+  .caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:-.15em;margin-left:2px;animation:blink .8s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ── mini diagrams (funny) ── */
+  .mini{display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:wrap;opacity:0}
+  .mini.in{animation:rise .6s ease .2s both}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .mini-row{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap}
+  .unit{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;font-size:.78rem;font-weight:500;position:relative}
+  .unit.b-warn{border-color:var(--warn);color:var(--warn)}
+  .unit.b-danger{border-color:var(--danger)}
+  .unit.b-accent{border-color:var(--accent)}
+  .unit.b-signal{border-color:var(--signal);color:var(--signal)}
+  .unit.b-c-accent{border-color:var(--accent);color:var(--accent)}
+  .arrow{color:var(--muted);font-size:1.1rem;animation:nudge 1.4s ease-in-out infinite}
+  .arrow.rev{animation-direction:reverse}
+  .arrow.hot{color:var(--accent);font-size:1.35rem;font-weight:700;text-shadow:0 0 12px var(--accent);animation:nudgex 1.4s ease-in-out infinite}
+  @keyframes nudgex{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+  .q{font-size:1.1rem;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  /* real→questions */
+  .m-real{position:relative}
+  .m-real .q-chip{font-size:1.15rem;font-weight:700;color:var(--warn);animation:bob 1.6s ease-in-out infinite}
+  .m-real .float-q{position:absolute;top:-2.6rem;left:2rem;font-size:1.5rem;font-weight:700;color:var(--accent);
+    display:flex;align-items:center;gap:.3rem;opacity:0;animation:nilq 2.4s ease-in-out infinite}
+  .m-real .float-q.in{opacity:1}
+  @keyframes nilq{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .arrow.sub{font-size:.9rem;color:var(--accent);animation:subdrop 1.6s ease-in-out infinite}
+  @keyframes subdrop{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+  .m-real .sprout{display:flex;gap:.35rem;margin-left:.3rem}
+  .m-real .sprout span{font-size:1.15rem;font-weight:700;color:var(--warn);animation:bloom 1s ease var(--d,0s) both}
+  @keyframes bloom{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+  /* planned actions → new questions */
+  .m-planq .pending-q{display:flex;align-items:center;gap:.2rem;font-size:1rem;font-weight:700;color:var(--signal);letter-spacing:.04em}
+  .m-planq .pending-q span{font-size:1.15rem;font-weight:700;color:var(--warn);animation:bloom 1s ease var(--d,0s) both}
+
+  /* one file → can't do it all */
+  .m-file .boom{font-size:1.2rem;font-weight:700;color:var(--danger);animation:shake .5s ease 1.4s both}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+  .stack{display:flex;flex-wrap:wrap;gap:.25rem;max-width:180px;justify-content:center}
+  .stack i{font-style:normal;font-size:.6rem;background:var(--line);color:var(--muted);border-radius:4px;padding:.15rem .4rem}
+
+  /* structure → sight → work */
+  .m-sight .eye{font-size:1.5rem;animation:both 2s ease-in-out infinite}
+  @keyframes both{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+  /* invest in plans */
+  .m-plan .meter{display:flex;width:220px;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .m-plan .meter .pl{background:var(--accent);flex:0 0 90%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.6rem;font-weight:700}
+  .m-plan .meter .po{background:var(--warn);flex:1;display:flex;align-items:center;justify-content:center;color:#000;font-size:.55rem;font-weight:700}
+
+  /* ask agents to ask us */
+  .m-ask .who{font-size:1.5rem}
+
+  /* ── chips ── */
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1rem;max-width:600px}
+  .chip{padding:.45rem .8rem;border-radius:6px;font-size:.75rem;font-weight:500;border:1px solid var(--line);background:var(--panel);opacity:0}
+  .chip.in{animation:chipin .4s ease var(--d,0s) both}
+  @keyframes chipin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .chip.t{border-color:var(--accent);color:var(--accent)}
+
+  /* ── cta ── */
+  .cta{display:inline-block;margin-top:1rem;padding:.7rem 1.8rem;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:.9rem;text-decoration:none;transition:opacity .2s}
+  .cta:hover{opacity:.85}
+
+  /* ── intro tab ── */
+  .intro-tab{position:fixed;top:1rem;left:1.5rem;z-index:20}
+  .intro-tab-btn{display:flex;align-items:center;gap:.6rem;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:.4rem .9rem;cursor:pointer;font:inherit}
+  .intro-tab-btn:hover{border-color:var(--accent)}
+  .intro-logo{width:26px;height:26px;flex-shrink:0}
+  .intro-name{font-size:.85rem;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+  .intro-menu{position:absolute;top:calc(100% + .5rem);left:0;min-width:160px;padding:.35rem;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  .intro-menu a{display:block;padding:.5rem .7rem;border-radius:6px;color:var(--text);
+    text-decoration:none;font-size:.8rem;font-weight:500}
+  .intro-menu a:hover,.intro-menu a:focus{background:var(--line);color:#fff}
+
+  /* ── nav ── */
+  .nav{position:fixed;bottom:1.5rem;z-index:10;display:flex;align-items:center}
+  .nav-center{left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1.4rem;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.6rem 1.2rem;
+    opacity:0;pointer-events:none;transition:opacity .5s ease}
+  .nav-center.show{opacity:1;pointer-events:auto}
+  .nav button{background:none;border:none;color:var(--muted);font-size:3rem;line-height:1;cursor:pointer;padding:.1rem .35rem;transition:color .2s}
+  .nav button:hover{color:var(--text)}
+  .nav .steps{display:flex;align-items:center;gap:.25rem;max-width:min(70vw,780px);
+    overflow-x:auto;scrollbar-width:none;padding:.1rem}
+  .nav .steps::-webkit-scrollbar{display:none}
+  .nav .step{display:flex;align-items:center;gap:.35rem;white-space:nowrap;padding:.3rem .6rem;
+    border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);
+    font-size:.68rem;line-height:1;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+  .nav .step .step-icon{font-size:.95rem}
+  .nav .step:not(.current):hover{color:var(--text);border-color:var(--accent)}
+  .nav .step.visited{color:var(--text);border-color:var(--line);background:rgba(255,255,255,.03)}
+  .nav .step.current{color:#fff;border-color:var(--accent);background:var(--accent)}
+
+  @media(max-width:600px){
+    .nav-center{gap:.4rem;padding:.35rem .5rem}
+    .nav button{font-size:2.2rem}
+    .nav .steps{max-width:58vw}
+    .nav .step{padding:.25rem .45rem;font-size:.62rem;gap:.25rem}
+    .nav .step .step-icon{font-size:.85rem}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .slide{transition:none}
+    *{animation:none!important}
+    .type-line,.mini,.chip{opacity:1}
+    .caret{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- SLIDE 0 — WHY WE ASK -->
+  <div class="slide active" data-i="0">
+    <div class="big-icon">🤔</div>
+    <div class="stitle"><em>Why we ask?</em></div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="Everyone has to deal with their <b>uncertainities</b>"></p>
+      <p class="type-line focus" data-txt="because the <b class='good'>certain-stable whole</b> shows its dynamism this way!"></p>
+      <p class="type-line focus" data-txt="Roots and ends are full of questions… <b>Doubt so exist</b>"></p>
+    </div>
+    <div class="mini m-addr">
+      <div class="unit b-accent">roots ?</div>
+      <span class="arrow">→</span>
+      <div class="unit">🤔</div>
+      <span class="arrow">→</span>
+      <div class="unit b-signal">ends ?</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — PENDING QUESTIONS ASK FOR ACTIONS -->
+  <div class="slide" data-i="1">
+    <div class="big-icon">🌱</div>
+    <div class="stitle">Pending questions ask for <em>actions</em></div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="Actions <b>resolve questions</b> and create new realities"></p>
+      <p class="type-line focus" data-txt="where new unexpected conflicts or <b>deeper questions</b> arise…"></p>
+      <p class="type-line focus" data-txt="Pending questions are the <b>source</b> and <b>edges</b> of every plan, project and action."></p>
+    </div>
+    <div class="mini m-planq">
+      <div class="unit b-accent">?</div>
+      <span class="arrow">→</span>
+      <div class="unit">action 🎯</div>
+      <span class="arrow">→</span>
+      <div class="unit b-c-accent">resolves questions</div>
+      <span class="arrow">→</span>
+      <div class="pending-q"><span style="--d:.1s">?</span><span style="--d:.25s">?</span></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — FOR HAVING A BETTER LIFE -->
+  <div class="slide" data-i="2">
+    <div class="big-icon">💭</div>
+    <div class="stitle">For having a <em>better life</em></div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="We <b>plan-project wished futures</b> and work now for them be real soon"></p>
+      <p class="type-line focus" data-txt="Not all work given <b>thrive the project same</b> and can be wasted too"></p>
+      <p class="type-line focus" data-txt="<b class='good'>Efficient work</b> is the best planned one, saves work needed overall."></p>
+    </div>
+    <div class="mini m-addr">
+      <div class="unit">wished futures (?)</div>
+      <span class="arrow">→</span>
+      <div class="unit b-accent">plan-project</div>
+      <span class="arrow">→</span>
+      <div class="unit">work now 🎯</div>
+      <span class="arrow">→</span>
+      <div class="unit b-signal">real future (!)</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — PLANS OPEN UP AND REQUIRE OUR SIGHTS -->
+  <div class="slide" data-i="3">
+    <div class="big-icon">🫡</div>
+    <div class="stitle">Plans open up and require our <em>sights</em></div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="Today's and future agents won't make our big projects real with <b>just one prompt</b>"></p>
+      <p class="type-line focus" data-txt="We have to follow <b class='good'>developmental steps</b>, AIs just helps us achieving those quicker"></p>
+      <p class="type-line focus" data-txt="The better context we give them, the <b>better work</b> they provide us."></p>
+    </div>
+    <div class="mini m-file">
+      <div class="stack"><i>feature A</i><i>feature B</i><i>feature C</i><i>feature D</i><i>+everything else…</i></div>
+      <span class="arrow">→</span>
+      <div class="unit b-danger">🤖 one file</div>
+      <span class="boom">💥 can't do it all!</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — PROMPT < PLAN ← QUESTY SKILL -->
+  <div class="slide" data-i="4">
+    <div class="big-icon">🧠</div>
+    <div class="stitle">Prompt <em>&lt;</em> Plan <em>←</em> <em>Questy skill</em></div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="When we dont express our prompts well, <b>deliveries fail</b> and <b>edits cost more</b> afterwards"></p>
+      <p class="type-line focus" data-txt="This failure is multiplied when we dont <b>spec a plan</b> well, and decide to implement it anyway"></p>
+      <p class="type-line focus" data-txt="Don't waste your time and tokens. Before implementing a plan, have it <b class='good'>specified the best</b>."></p>
+    </div>
+    <div class="mini m-addr">
+      <div class="mini-row">
+        <div class="unit b-danger">Rushy prompt</div>
+        <span class="arrow">→</span>
+        <div class="unit">delivery ✗</div>
+        <span class="arrow">→</span>
+        <div class="unit">costly edits</div>
+      </div>
+      <div class="mini-row">
+        <div class="unit">prompt</div>
+        <span class="arrow">→</span>
+        <div class="unit b-accent">plan spec</div>
+        <span class="arrow">→</span>
+        <div class="unit b-c-accent">Questy ✓</div>
+        <span class="arrow">→</span>
+        <div class="unit b-signal">Delivery Ok</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — AGENTS ASK VERY WELL -->
+  <div class="slide" data-i="5">
+    <div class="big-icon">🙋</div>
+    <div class="stitle">Agents ask very well...</div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="When we prompt bad, they ask us for <b>clarification</b>, also at suggestions at end of delivery messages"></p>
+      <p class="type-line focus" data-txt="We rarely invite them to ask us <b>broader questions</b>, and we can also be miscaring about our ongoing conflicts"></p>
+      <p class="type-line focus" data-txt="Questy finds your projects conflicts and invites you to <b class='good'>fill the gaps</b> by replying its key questions."></p>
+    </div>
+    <div class="mini m-ask">
+      <div class="mini-row">
+        <span class="who">👤</span>
+        <span class="arrow">→</span>
+        <span class="who">🤖</span>
+      </div>
+      <div class="mini-row">
+        <span class="who">🤖</span>
+        <span class="arrow hot">→</span>
+        <span class="who">👤</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — QUESTY ASKS THE RIGHT QUESTIONS -->
+  <div class="slide" data-i="6">
+    <div class="big-icon">🎯</div>
+    <div class="stitle"><em>Questy</em> asks the right <em>questions</em></div>
+    <div class="lines">
+      <p class="type-line focus" data-txt="Questy is a skill for agents <b>preparing structured surveys</b> for your project."></p>
+      <p class="type-line focus" data-txt="It works for sole sessions and it's even better for continuous use."></p>
+    </div>
+    <a class="cta" href="index.html">go questy →</a>
+  </div>
+
+<!-- INTRO TAB -->
+<div class="intro-tab" id="introTab">
+  <button type="button" class="intro-tab-btn" id="introTabBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="introMenu" title="Open intro menu">
+    <svg class="intro-logo" viewBox="0 0 120 120"><defs><linearGradient id="rh6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".2" stop-color="#ff9a3a"/><stop offset=".4" stop-color="#ffc41f"/><stop offset=".6" stop-color="#3fb950"/><stop offset=".8" stop-color="#3aa0ff"/><stop offset="1" stop-color="#b06bff"/></linearGradient></defs><polygon points="60,8 102,30 102,74 60,96 18,74 18,30" fill="none" stroke="url(#rh6)" stroke-width="10"/><text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="700" fill="url(#rh6)">?</text></svg>
+    <span class="intro-name">Questy Intro</span>
+  </button>
+  <div class="intro-menu" id="introMenu" role="menu" hidden>
+    <a role="menuitem" href="index.html">Questy Home</a>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav nav-center">
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <div class="steps" id="steps"></div>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+</div>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const stepsEl=document.getElementById('steps');
+  const visited=new Set();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur=0;
+
+  /* ── typing engine ── */
+  let typeTimers=[];
+  function clearTyping(){typeTimers.forEach(t=>clearTimeout(t));typeTimers=[]}
+
+  function typeInto(el,full){
+    return new Promise(res=>{
+      const tokens=[];
+      let buf='',i=0;
+      while(i<full.length){
+        if(full[i]==='<'){
+          const end=full.indexOf('>',i);
+          if(buf){tokens.push(buf);buf=''}
+          tokens.push(full.slice(i,end>=0?end+1:i+1));
+          i=end>=0?end+1:i+1;
+        }else{
+          buf+=full[i++];
+        }
+      }
+      if(buf)tokens.push(buf);
+      const caret=document.createElement('span');caret.className='caret';
+      let ti=0,tc=0;
+      function render(){
+        caret.remove();
+        let html='';
+        for(let j=0;j<ti;j++)html+=tokens[j];
+        if(ti<tokens.length&&!tokens[ti].startsWith('<'))html+=tokens[ti].slice(0,tc);
+        el.innerHTML=html;
+        el.appendChild(caret);
+      }
+      function tick(){
+        if(!el.isConnected){res();return}
+        if(ti<tokens.length){
+          if(tokens[ti].startsWith('<')){ti++;}
+          else{
+            tc++;
+            if(tc>tokens[ti].length){ti++;tc=0;}
+          }
+        }
+        render();
+        if(ti>=tokens.length){caret.remove();res();return;}
+        typeTimers.push(setTimeout(tick,62));
+      }
+      el.innerHTML='';
+      el.appendChild(caret);
+      tick();
+    });
+  }
+
+  function showFullLines(slide){
+    slide.querySelectorAll('.type-line').forEach(l=>{
+      l.innerHTML=l.getAttribute('data-txt');
+      l.style.opacity=1;
+    });
+  }
+
+  async function typeSlide(slide,instant){
+    clearTyping();
+    const title=slide.querySelector('.stitle');
+    if(title && !instant)title.classList.add('in');
+    if(instant || reduced){
+      showFullLines(slide);
+      return;
+    }
+    await new Promise(r=>setTimeout(r,5000));
+    for(const ln of [...slide.querySelectorAll('.type-line')]){
+      ln.style.opacity=1;
+      await typeInto(ln,ln.getAttribute('data-txt'));
+    }
+  }
+
+  /* ── deck nav ── */
+  slides.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='step';
+    b.dataset.i=i;
+    const icon=s.querySelector('.big-icon')?.textContent.trim()||'';
+    const name=s.querySelector('.stitle')?.textContent.trim()||`Slide ${i}`;
+    const iconEl=document.createElement('span');
+    iconEl.className='step-icon';
+    iconEl.textContent=icon;
+    b.append(iconEl);
+    b.setAttribute('aria-label',`Go to ${name}`);
+    b.addEventListener('click',()=>go(i));
+    stepsEl.appendChild(b);
+  });
+
+  function paintSteps(){
+    [...stepsEl.children].forEach((el,i)=>{
+      el.classList.toggle('visited',visited.has(i));
+      el.classList.toggle('current',i===cur);
+      if(i===cur)el.setAttribute('aria-current','step');
+      else el.removeAttribute('aria-current');
+    });
+  }
+
+  const navEl=document.querySelector('.nav-center');
+  let diagTimer,stepTimer,autoTimer;
+  function clearShowTimers(){clearTimeout(diagTimer);clearTimeout(stepTimer);clearTimeout(autoTimer);}
+
+  function go(n){
+    if(n<0||n>=slides.length)return;
+    clearShowTimers();
+    const instant=visited.has(n);
+    slides[cur].classList.remove('active');
+    cur=n;
+    visited.add(cur);
+    slides[cur].classList.add('active');
+    paintSteps();
+    const s=slides[cur];
+    const mini=s.querySelector('.mini');
+    if(mini)mini.classList.remove('in');
+    navEl.classList.remove('show');
+    typeSlide(s,instant);
+    if(instant){
+      if(mini)mini.classList.add('in');
+      navEl.classList.add('show');
+    } else {
+      diagTimer=setTimeout(()=>{if(mini)mini.classList.add('in')},20000);
+      stepTimer=setTimeout(()=>{navEl.classList.add('show')},20000);
+    }
+    if(cur<slides.length-1){autoTimer=setTimeout(()=>go(cur+1),50000);}
+  }
+
+  document.getElementById('prev').onclick=()=>go(cur-1);
+  document.getElementById('next').onclick=()=>go(cur+1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' ')go(cur+1);
+    if(e.key==='ArrowLeft')go(cur-1);
+  });
+
+  /* ── intro menu ── */
+  const introTab=document.getElementById('introTab');
+  const introTabBtn=document.getElementById('introTabBtn');
+  const introMenu=document.getElementById('introMenu');
+  function setIntroMenu(open){
+    introMenu.hidden=!open;
+    introTabBtn.setAttribute('aria-expanded',String(open));
+  }
+  introTabBtn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    setIntroMenu(introMenu.hidden);
+  });
+  document.addEventListener('click',(e)=>{
+    if(!introMenu.hidden && !introTab.contains(e.target)) setIntroMenu(false);
+  });
+  document.addEventListener('keydown',(e)=>{
+    if(e.key==='Escape' && !introMenu.hidden){
+      setIntroMenu(false);
+      introTabBtn.focus();
+    }
+  });
+
+  /* swipe */
+  let sx=0;
+  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50){dx<0?go(cur+1):go(cur-1)}
+  });
+
+  /* boot: type the first slide, stagger diagram + stepper */
+  go(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fity Basic · FLOVE</title>
+<meta name="description" content="Fitness indicators: minimum, average, maximum, population index and confluence for life and fertility across particle, atom, molecule, cell and human.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fity · FLOVE">
+<meta property="og:description" content="Life × Fertility on one logarithmic scale: minimum, average, maximum, population index and confluence.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 12 C 32 22 32 42 20 52 M44 12 C 32 22 32 42 44 52' fill='none' stroke='%23e84057' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#faf9f7; --ink:#1e1e1e; --mut:#6b6b6b; --line:#d8d4cc;
+    --card:#fff;
+    --accent:#e84057; --ink-soft:#5A6355; --membrane:#faf9f7; --signal:#3ddc84;
+    --lab:#6C675F; --lab-soft:#7A756D;
+    --chip:#fff; --menu-bg:rgba(255,255,255,.96); --why-bg:#fcfcfa; --head-bg:rgba(0,0,0,.03); --sec-bg:rgba(0,0,0,.05); --hover-soft:rgba(255,255,255,.55); --on-ink:#fff;
+  }
+  html[data-theme="dark"]{
+    --bg:#141814; --ink:#EDEFE8; --mut:#A8B0A2; --line:#3A4236; --card:#1E241D;
+    --accent:#ff5f73; --ink-soft:#A8B0A2; --membrane:#141814; --signal:#54e69a;
+    --lab:#BFC8BA; --lab-soft:#AEB7A9;
+    --chip:#1E241D; --menu-bg:rgba(30,36,29,.97); --why-bg:#1A201A; --head-bg:rgba(255,255,255,.06); --sec-bg:rgba(255,255,255,.08); --hover-soft:rgba(255,255,255,.08); --on-ink:#141814;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Liberation Serif",serif;line-height:1.45;display:flex;flex-direction:column;min-height:100vh}
+  h1{font-family:"Helvetica Neue",Arial,sans-serif;font-size:30px;letter-spacing:-.01em;margin:0 0 4px}
+  .sub{color:var(--mut);font-style:italic;margin:0}
+  main{max-width:none;width:100%;margin:0;padding:14px 16px 0;display:grid;grid-template-columns:1fr;grid-template-rows:1fr;gap:22px;align-items:stretch;flex:1;min-height:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;width:100%;min-height:0}
+  svg{width:100%;height:auto;display:block}
+  .row-axis{stroke:#d8d4cc;stroke-width:2}
+  .row-value{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;fill:var(--ink);font-weight:600}
+  .local-axis{stroke:#c9c3b8;stroke-width:2}
+  .local-tick{stroke:#ded9d0;stroke-width:1}
+  .local-tick.major{stroke:#8b857b;stroke-width:1.5}
+  .local-tick-label{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;fill:var(--lab)}
+  .local-value{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;fill:var(--lab-soft)}
+  .axis-tabs{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px}
+  .axis-tab{font-family:"Helvetica Neue",Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:.02em;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:9px 24px;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+  .axis-tab.is-on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+  .comp-row{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px}
+  .comp-value{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;color:var(--ink)}
+  .comp-word-chip{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .comp-word-chip:hover{border-color:var(--accent);color:var(--accent)}
+  .comp-word-chip:active,.log-chip:active,.tables-toggle:active,.all-toggle:active,.summary-btn:active,.why-more-btn:active,.axis-tab:active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .comp-word-chip[aria-expanded="true"],.log-chip[aria-expanded="true"],.tables-toggle[aria-expanded="true"],.all-toggle[aria-expanded="true"],.why-more-btn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .log-chip{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;border:1px solid var(--line);background:var(--chip);color:var(--mut);border-radius:999px;padding:2px 7px;cursor:pointer}
+  .log-chip:hover{border-color:var(--accent);color:var(--accent)}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .info-col{min-width:0}
+  .info-layer{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 2px}
+  @media(max-width:760px){.info-grid{grid-template-columns:1fr}}
+  .why-box{margin:6px auto 8px;max-width:580px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--why-bg);font-size:12.5px;color:var(--mut);line-height:1.5}
+  .why-box[hidden]{display:none}
+  .why-box p{margin:0 0 6px}
+  .why-box code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--ink)}
+  .why-more-btn{display:block;margin:10px auto 0;font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+  .why-more-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .why-more{margin:8px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+  .why-more p{margin:0 0 6px}
+  .why-more[hidden]{display:none}
+  .local-scale{margin:2px 0 0}
+  .pop-scale{display:flex;flex-direction:column;margin:0 0 10px}
+  .pop-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 2px;order:0}
+  .pop-title{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;color:var(--lab);letter-spacing:.12em;text-transform:uppercase;margin:0}
+  #popScale{order:1}
+  #popWhyBox{order:2;margin-top:6px}
+  .scale-head{display:flex;align-items:center;gap:6px;margin:0 0 2px}
+  .scale-title{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;color:var(--lab);letter-spacing:.12em;text-transform:uppercase}
+  .pop-axis{stroke:#c9c3b8;stroke-width:2}
+  .pop-tick{stroke:#8b857b;stroke-width:1.5}
+  .pop-name{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;fill:var(--lab-soft)}
+  .pop-name.active{fill:var(--ink);font-weight:700}
+  .pop-value{font-family:"Helvetica Neue",Arial,sans-serif;font-size:8px;fill:var(--lab)}
+  .tables-wrap{display:flex;justify-content:center;margin:10px 0 0}
+  .tables-toggle,.all-toggle,.summary-btn{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .tables-toggle:hover,.all-toggle:hover,.summary-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .all-wrap{display:flex;justify-content:center;margin:6px 0 0}
+  #allWrap[hidden]{display:none}
+  .summary-all{margin:12px 0 0}
+  .summary-title{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 6px;text-align:center}
+  .summary-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  .summary-table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:650px}
+  .summary-table th,.summary-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .summary-table thead th{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--lab);background:var(--head-bg)}
+  .summary-table .section-row th{background:var(--sec-bg);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  .summary-actions{display:flex;justify-content:center;gap:8px;margin:8px 0 0}
+  #subInfo[hidden]{display:none}
+  .sub-info{margin:10px 0 0;font-size:13px;color:var(--mut)}
+  .sub-info h3{margin:0 0 6px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:15px;color:var(--ink)}
+  .sub-info ul{margin:0;padding-left:18px}
+  .sub-info li{margin:4px 0}
+  .sub-info b{color:var(--ink)}
+  .sub-info .sub-summary{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;list-style:none}
+  .sub-info .sub-summary li{margin:2px 0}
+  .sub-info h4{margin:6px 0 4px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;color:var(--ink)}
+  .mean-life{font-size:11px;color:var(--lab-soft)}
+  .more-btn{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:1px 7px;border-radius:999px;cursor:pointer;margin-left:4px}
+  .more-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .more-row{padding-left:18px;opacity:.9}
+  .more-row.italic{font-style:italic}
+  .chartwrap{position:relative}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;justify-content:center}
+  .btns button{display:inline-flex;align-items:center;gap:7px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:8px 12px;border-radius:999px;transition:border-color .18s ease,background .18s ease,color .18s ease}
+  .btns button::before{content:"";flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--c,currentColor)}
+  .btns button:hover{border-color:var(--c,var(--line))}
+  .btns button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+  /* ---------- site header + menu ---------- */
+  header{position:relative;max-width:none;margin:0;padding:1.6rem 16px .4rem;width:100%}
+  .lockup-wrap{position:relative;display:inline-flex;align-items:center}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .lockup{display:inline-flex;align-items:center;gap:.8rem;cursor:pointer;border:0;background:transparent;color:inherit;font:inherit;border-radius:.9rem;padding:.25rem .55rem .25rem .2rem;margin-left:-.2rem;-webkit-tap-highlight-color:transparent;text-align:left}
+  .lockup:hover,.lockup:focus-visible{background:var(--hover-soft)}
+  .lockup:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .lockup .mark{width:52px;height:52px;flex:0 0 auto;color:var(--accent);overflow:visible}
+  .lockup .rails{animation:breathe 4.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:translateX(0)}50%{transform:translateX(1.2px)}}
+  .lockup .rungs{stroke:var(--signal)}
+  .wordmark{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:400;font-size:2.6rem;line-height:1;letter-spacing:-.01em;margin:0}
+  .wordmark em{font-style:normal;color:var(--accent)}
+  .menu{position:absolute;left:0;top:calc(100% + .45rem);display:flex;flex-direction:column;align-items:stretch;gap:.15rem;min-width:12.5rem;padding:.45rem;background:var(--menu-bg);border:1px solid var(--line);border-radius:1rem;box-shadow:0 18px 40px -18px rgba(32,38,30,.45);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s ease,transform .22s ease,visibility .2s;z-index:80}
+  .lockup-wrap.open .menu{opacity:1;visibility:visible;transform:translateY(0)}
+  .menu a,.menu button{appearance:none;border:0;background:transparent;font:inherit;font-size:.92rem;text-align:left;text-decoration:none;color:var(--ink);padding:.5rem .7rem;border-radius:.6rem;cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:background .16s ease,color .16s ease}
+  .menu a:hover,.menu button:hover,.menu a:focus-visible,.menu button:focus-visible{background:var(--ink);color:var(--membrane);outline:none}
+  .menu .caret-mark{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);padding:.25rem .6rem .35rem}
+  .menu .sep{height:1px;background:var(--line);margin:.2rem .4rem}
+  .menu-note{font-size:.64rem;line-height:1.35;color:var(--ink-soft);padding:.35rem .6rem .1rem;border-top:1px solid var(--line);margin-top:.2rem}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+    .lockup .rails{animation:none}
+  }
+
+</style>
+<script>try{var t=localStorage.getItem("fity:theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t}else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.dataset.theme="dark"}if(localStorage.getItem("fity:lang")==="es")document.documentElement.lang="es"}catch(e){}</script>
+</head>
+<body>
+<header>
+  <div class="lockup-wrap" id="fityMenuWrap">
+    <button type="button" class="lockup" id="fityLockup" aria-label="Fity menu" aria-haspopup="true" aria-expanded="false" aria-controls="fityMenu">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <g class="rails" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12 C 30 22, 30 42, 20 52"/>
+          <path d="M44 12 C 34 22, 34 42, 44 52"/>
+        </g>
+        <g class="rungs" stroke-width="2.2" stroke-linecap="round">
+          <line x1="23" y1="19" x2="41" y2="19"/>
+          <line x1="26" y1="27" x2="38" y2="27"/>
+          <line x1="27" y1="35" x2="37" y2="35"/>
+          <line x1="26" y1="43" x2="38" y2="43"/>
+        </g>
+      </svg>
+      <span class="wordmark" aria-hidden="true">Fit<em>y</em></span>
+    </button>
+    <h1 class="sr-only">Fity</h1>
+    <nav class="menu" id="fityMenu" aria-label="Fity menu">
+      <span class="caret-mark">Bio FLOVE</span>
+      <a href="../index.html" data-i18n="bioFlove">Bio Flove</a>
+      <a href="../../index.html" data-i18n="docs">Docs</a>
+      <a href="../../../index.html" data-i18n="flove">Flove</a>
+      <span class="sep"></span>
+      <button type="button" data-act="lang">🌐 <span id="langLabel">Español</span></button>
+      <button type="button" data-act="theme">◐ <span id="themeLabel">Dark</span></button>
+      <span class="menu-note" data-i18n="savedNote">Theme and language stay on this device</span>
+    </nav>
+  </div>
+</header>
+
+<!-- optimizy3 pending: Tour row (§13.18) — ten slides, re-openable from Why. Not built yet. -->
+<main>
+  <section class="card">
+    <div class="axis-tabs" role="group" aria-label="Layers" data-i18n-aria="layers">
+      <button type="button" class="axis-tab is-on" data-axis="life" aria-pressed="true" data-i18n="life">Life</button>
+      <button type="button" class="axis-tab is-on" data-axis="fertility" aria-pressed="true" data-i18n="fertility">Fertility</button>
+    </div>
+    <div class="comp-row">
+      <span class="comp-value" id="lifeCompChip">—</span>
+      <button type="button" class="comp-word-chip" id="compWhyChip" aria-expanded="false" aria-controls="compWhyBox" data-i18n="comp">confluence</button>
+      <span class="comp-value" id="fertCompChip">—</span>
+    </div>
+    <div class="why-box" id="compWhyBox" hidden></div>
+    <div class="btns" id="subs"></div>
+    <div class="pop-scale">
+      <div class="pop-head">
+        <span class="pop-title" data-i18n="popTitle">average ÷ population · observable universe</span>
+        <button type="button" id="popWhyBtn" class="log-chip" aria-expanded="false" aria-controls="popWhyBox">(log)</button>
+      </div>
+      <div class="why-box" id="popWhyBox" hidden></div>
+      <svg id="popScale" viewBox="0 0 800 104" role="img" aria-label="Average divided by total population" data-i18n-aria="ariaPop">
+        <g id="popScaleContent"></g>
+      </svg>
+    </div>
+    <div class="chartwrap">
+    <div class="scale-head"><span class="scale-title" data-i18n="middleTitle">Average</span></div>
+    <svg id="spec" viewBox="0 0 800 76" role="img" aria-label="Average time of the selected substance" data-i18n-aria="ariaSpec">
+      <g id="caseBalls"></g>
+    </svg>
+    </div>
+    <div class="local-scale">
+      <div class="scale-head"><span class="scale-title" data-i18n="timeTitle">Time</span></div>
+      <svg id="localScale" viewBox="0 0 800 112" role="img" aria-label="Logarithmic scale from 10^-25 s to 10^42 s; markers show minimum and maximum" data-i18n-aria="ariaTime">
+        <g id="localScaleContent"></g>
+      </svg>
+    </div>
+    <div class="tables-wrap">
+      <button type="button" id="tablesToggle" class="tables-toggle" aria-expanded="false" aria-controls="subInfo">See more</button>
+    </div>
+    <div class="sub-info" id="subInfo" hidden></div>
+    <div class="all-wrap" id="allWrap" hidden>
+      <button type="button" id="allToggle" class="all-toggle" aria-expanded="false" aria-controls="summaryAll">See all</button>
+    </div>
+    <section class="summary-all" id="summaryAll" hidden aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle" class="summary-title" data-i18n="summary">Summary</h2>
+      <div class="summary-scroll">
+        <table class="summary-table" id="summaryTable"></table>
+      </div>
+      <div class="summary-actions">
+        <button type="button" id="summarySave" class="summary-btn" data-i18n="save">Save</button>
+        <button type="button" id="summaryShare" class="summary-btn" data-i18n="share">Share</button>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+  const LIFE_CASES = {
+    "Partícula": [
+      ["Muón", "2,2 × 10^-6 s", "PDG"],
+      ["Neutrón", "879 s", "PDG"],
+      ["Protón", "> 10^34 a", "PDG"],
+      ["Tau", "2,9 × 10^-13 s", "PDG"],
+      ["Top", "5 × 10^-25 s", "PDG"]
+    ],
+    "Átomo": [
+      ["Berilio-8", "8 × 10^-17 s", "NNDC"],
+      ["Silicio-27", "4,12 s", "NNDC"],
+      ["Fósforo-29", "4,14 s", "NNDC"],
+      ["Potasio-40", "1,25 × 10^9 a", "NNDC"],
+      ["Uranio-238", "4,47 × 10^9 a", "NNDC"]
+    ],
+    "Molécula": [
+      ["Radical OH", "~10^-9 s", "cinética"],
+      ["Agua", "estable", "química"],
+      ["C60", "estable", "química"],
+      ["Proteína", "horas a días", "bioquímica"]
+    ],
+    "Célula": [
+      ["Célula apoptótica", "~2 h", "biología celular"],
+      ["Óvulo", "~1 día", "fisiología"],
+      ["Neutrófilo", "~2 días", "fisiología"],
+      ["Glóbulo rojo", "~120 días", "fisiología"],
+      ["Neurona", "~80 a", "fisiología"],
+      ["Cristalino", "~122 a", "fisiología"]
+    ],
+    "Humano": [
+      ["Esperanza de vida global", "~73 a", "OMS"],
+      ["Máximo de vida", "122 a", "AnAge"],
+      ["Mediana de edad global", "~30 a", "ONU"],
+      ["Cigoto", "~1 día", "embriología"]
+    ],
+  };
+
+  const FERT_CASES = {
+    "Partícula": LIFE_CASES["Partícula"],
+    "Átomo": LIFE_CASES["Átomo"],
+    "Molécula": [
+      ["Radical OH", "~10^-9 s", "cinética"],
+      ["Proteína", "~1 día", "bioquímica"],
+      ["Colágeno", "~10 a", "fisiología"],
+      ["ADN", "~80 a", "biología"]
+    ],
+    "Célula": [
+      ["Epitelio intestinal", "~12 h", "fisiología"],
+      ["Fibroblasto", "~20 h", "fisiología"],
+      ["Célula madre", "~24 h", "fisiología"],
+      ["Célula hepática", "~48 h", "fisiología"]
+    ],
+    "Humano": [
+      ["Mujer fértil", "~37,4 a", "NIH/OMS"],
+      ["Hombre fértil", "~50 a", "estimación"]
+    ]
+  };
+
+  const LIFE_DATA = [
+    { name: "Partícula", s: 2.2e-6, l: 3.156e41, pair: "muón 2,2×10^-6 s / protón >10^34 a", color: "hsl(0, 75%, 52%)" },
+    { name: "Átomo",     s: 8e-17,  l: 1.410e17, pair: "Be-8 8×10^-17 s / U-238 4,47×10^9 a", color: "hsl(35, 90%, 48%)" },
+    { name: "Molécula",  s: 1e-9,   l: 3.156e16, pair: "OH ~10^-9 s / C60 estable", color: "hsl(110, 60%, 40%)" },
+    { name: "Célula",    s: 1.728e5,l: 2.524e9,  pair: "neutrófilo ~2 d / neurona ~80 a", color: "hsl(200, 75%, 45%)" },
+    { name: "Humano",    s: 86400,  l: 3.85032e9, pair: "cigoto 1 d / máximo 122 a", color: "hsl(280, 60%, 50%)" }
+  ];
+
+  const LIFE_POPULATION = {
+    "Partícula": { n: 1e89, source: "fotones/neutrinos/báriones (orden de magnitud)", note: "universo observable" },
+    "Átomo":     { n: 1e80, source: "estimación cosmológica", note: "universo observable" },
+    "Molécula":  { n: 1e80, source: "cota superior: átomos en moléculas", note: "universo observable" },
+    "Célula":    { n: 1e30, source: "células vivas en la Tierra (2023)", note: "vida conocida" },
+    "Humano":    { n: 8.1e9, source: "UN WPP 2024", note: "población global" }
+  };
+
+  const FERT_POPULATION = LIFE_POPULATION;
+
+  const X0 = 60, X1 = 740, Y = 110;
+  const subsEl = document.getElementById("subs");
+  const FERT_DATA = [
+    { name: "Partícula", s: 2.2e-6, l: 3.156e41, pair: "decaimiento", color: "hsl(0, 75%, 52%)" },
+    { name: "Átomo", s: 8e-17, l: 1.410e17, pair: "enlaces", color: "hsl(35, 90%, 48%)" },
+    { name: "Molécula", s: 1e-9, l: 2.524e9, pair: "reacción", color: "hsl(110, 60%, 40%)" },
+    { name: "Célula", s: 43200, l: 172800, pair: "ciclo 12–48 h", color: "hsl(200, 75%, 45%)" },
+    { name: "Humano", s: 1.180e9, l: 1.578e9, pair: "♀ 37,4 a / ♂ 50 a", color: "hsl(280, 60%, 50%)" }
+  ];
+  let data = LIFE_DATA;
+  let active = 0;
+
+  function fmt(c) {
+    const p = c * 100;
+    if (p >= 1) return p.toFixed(1) + "%";
+    if (p >= 0.01) return p.toFixed(4) + "%";
+    const [m, e] = p.toExponential(2).split("e");
+    return m + "×10^" + e + "%";
+  }
+
+  function parseSpan(v) {
+    if (!v) return null;
+    let s = String(v).toLowerCase().replace(/\u00a0/g, " ").trim();
+    if (s.indexOf("%") !== -1) return null;
+    if (s.indexOf("/") !== -1) return null;
+    s = s.replace(/×/g, "x").replace(/,/g, ".");
+    // Spanish thousands: 5.730 a -> 5730
+    s = s.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2");
+    let num, exp = null, rest = s;
+    let m = s.match(/(?:([0-9]*\.?[0-9]+)\s*x\s*)?10\s*\^\s*([+-]?\d+)/);
+    if (m) {
+      num = m[1] ? parseFloat(m[1]) : 1;
+      exp = parseInt(m[2], 10);
+      rest = s.replace(m[0], " ");
+    } else {
+      m = s.match(/([0-9]*\.?[0-9]+)/);
+      if (!m) return null;
+      num = parseFloat(m[1]);
+      rest = s.replace(m[0], " ");
+    }
+    if (!isFinite(num) || num <= 0) return null;
+    if (exp !== null) num *= Math.pow(10, exp);
+    let mult = null;
+    if (/(^|\s)(s|seg|segs|segundo|segundos)(\s|$)/.test(rest)) mult = 1;
+    else if (/(^|\s)(a|año|años|year|years)(\s|$)/.test(rest)) mult = 31557600;
+    else if (/(^|\s)(d|dia|dias|día|días|day|days)(\s|$)/.test(rest)) mult = 86400;
+    else if (/(^|\s)(h|hora|horas|hour|hours)(\s|$)/.test(rest)) mult = 3600;
+    else if (/(^|\s)(min|minuto|minutos)(\s|$)/.test(rest)) mult = 60;
+    if (mult === null) return null;
+    return num * mult;
+  }
+
+  let SCALE = null;
+
+  function getScale() {
+    if (SCALE) return SCALE;
+    let secs = [];
+    Object.keys(LIFE_CASES).forEach(function (k) {
+      LIFE_CASES[k].forEach(function (row) {
+        const s = parseSpan(row[1]);
+        if (s && isFinite(s) && s > 0) secs.push(s);
+      });
+    });
+    if (!secs.length) secs = [1, 31557600];
+    const lo = Math.min.apply(null, secs);
+    const hi = Math.max.apply(null, secs);
+    SCALE = { loLog: Math.floor(Math.log10(lo)), hiLog: Math.ceil(Math.log10(hi)) };
+    return SCALE;
+  }
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec <= 0) return "—";
+    const year = 31557600;
+    if (sec < 1e-3) {
+      const e = Math.floor(Math.log10(sec));
+      const m = sec / Math.pow(10, e);
+      const coeff = Math.abs(m - 1) < 1e-9 ? "" : (m < 10 ? (Math.abs(m - Math.round(m)) < 1e-9 ? m.toFixed(0) : m.toFixed(1)) : m.toFixed(0)) + "×";
+      return coeff + "10^" + e + " s";
+    }
+    if (sec < 60) return (+sec.toFixed(sec < 10 ? 1 : 0)) + " s";
+    if (sec < 3600) { const m = sec / 60; return (+m.toFixed(m < 10 ? 1 : 0)) + " min"; }
+    if (sec < 86400) { const h = sec / 3600; return (+h.toFixed(h < 10 ? 1 : 0)) + " h"; }
+    if (sec < year) { const d = sec / 86400; return (+d.toFixed(d < 10 ? 1 : 0)) + " d"; }
+    const years = sec / year;
+    if (years < 1000) return (+years.toFixed(years < 100 ? 1 : 0)) + (LANG === "en" ? " y" : " a");
+    const e = Math.floor(Math.log10(years));
+    const m = years / Math.pow(10, e);
+    const coeff = Math.abs(m - 1) < 1e-9 ? "" : (+m.toPrecision(2)) + "×";
+    return coeff + "10^" + e + (LANG === "en" ? " y" : " a");
+  }
+
+  function subRange(sub, cases, dataArr) {
+    const rows = cases[sub.name] || [];
+    const parsed = rows.map(([name, value, src], idx) => ({
+      name: name, value: value, src: src, idx: idx, sec: parseSpan(value)
+    })).filter(it => it.sec && isFinite(it.sec) && it.sec > 0)
+      .filter(it => !/mediana|centenarios|cristalino/i.test(it.name));
+    if (parsed.length >= 2) {
+      const sorted = parsed.slice().sort((a, b) => a.sec - b.sec);
+      return { lo: sorted[0].sec, hi: sorted[sorted.length - 1].sec, minIdx: sorted[0].idx, maxIdx: sorted[sorted.length - 1].idx };
+    }
+    const real = (dataArr || []).find(function (x) { return x.name === sub.name; });
+    let minIdx = null, maxIdx = null;
+    if (parsed.length === 1) {
+      minIdx = parsed[0].idx;
+      const stableIdx = rows.findIndex(function (row) { return /estable/i.test(row[1]); });
+      if (stableIdx >= 0) maxIdx = stableIdx;
+    }
+    return { lo: real ? real.s : sub.s, hi: real ? real.l : sub.l, minIdx: minIdx, maxIdx: maxIdx };
+  }
+
+  function subMean(sub, cases, dataArr) {
+    if (sub.name === "Humano") {
+      const rows = cases["Humano"] || [];
+      const row = rows.find(function (r) { return /Esperanza de vida/i.test(r[0]); });
+      if (row) return parseSpan(row[1]);
+    }
+    const rng = subRange(sub, cases, dataArr);
+    return Math.sqrt(rng.lo * rng.hi);
+  }
+
+  function subCompression(sub, cases, dataArr) {
+    const rng = subRange(sub, cases, dataArr);
+    const sc = getScale();
+    const rMax = sc.hiLog - sc.loLog;
+    const r = Math.log10(rng.hi / rng.lo);
+    return 1 - r / rMax;
+  }
+
+  function fmtIndex(v) {
+    if (!isFinite(v) || v <= 0) return "—";
+    if (v >= 1e-3 && v < 1e6) return String(+v.toPrecision(2));
+    const p = v.toExponential(1).split("e");
+    return p[0] + "×10^" + p[1].replace("+", "");
+  }
+
+  const LIFE_LAYOUT = {
+    "Partícula": { meanCase: "Neutrón", meanPartners: [], maxPartners: [] },
+    "Átomo": { meanCase: "Silicio-27", meanPartners: ["Fósforo-29"], maxPartner: "Potasio-40" },
+    "Molécula": { meanCase: "Proteína", meanPartners: [], maxPartner: "C60", maxMoreLabel: "Ver más", maxPartnerPrefix: "Aparte de: ", maxPartnersItalic: true },
+    "Célula": { meanCase: "Glóbulo rojo", meanPartners: [], maxCase: "Neurona", maxPartner: "Cristalino", minMoreLabel: "Ver más", minPartners: [["Necrosis", "~1–6 h", "patología"], ["Pyroptosis", "~1–4 h", "inmunología"], ["Ferroptosis", "~2–6 h", "biología celular"], ["Célula tumoral en hipoxia", "horas–días", "oncología"], ["Neutrófilo", "~2 días", "fisiología"], ["Óvulo", "~1 día", "fisiología"]], maxPartnerPrefix: "Aparte de: ", maxPartnersItalic: true },
+    "Humano": { meanCase: "Esperanza de vida global", meanPartners: [], maxPartners: ["Mediana de edad global"], meanValueFromCase: true, maxMoreLabel: "Ver más", maxPartnerPrefix: "Aparte de: ", maxPartnersItalic: true, minValue: "> 1 día", minMoreLabel: "Ver más", minPartners: [["Fallo temprano (arresto)", "~6–12 h", "embriología"], ["Fallo de segmentación", "24–30 h", "embriología"], ["Degeneración visible", "24–72 h", "embriología"]] }
+  };
+
+  const FERT_LAYOUT = {
+    "Partícula": LIFE_LAYOUT["Partícula"],
+    "Átomo": LIFE_LAYOUT["Átomo"],
+    "Molécula": { meanCase: "Proteína", meanPartners: [], maxCase: "ADN", maxPartner: "Colágeno" },
+    "Célula": { meanCase: "Célula madre", meanPartners: ["Fibroblasto"], maxCase: "Célula hepática" },
+    "Humano": { meanCase: null, meanPartners: [], maxPartners: [] }
+  };
+
+  const AXIS_CFG = {
+    life: { key: "life", cases: LIFE_CASES, pop: LIFE_POPULATION, layout: LIFE_LAYOUT, data: LIFE_DATA, shape: "circle" },
+    fertility: { key: "fertility", cases: FERT_CASES, pop: FERT_POPULATION, layout: FERT_LAYOUT, data: FERT_DATA, shape: "triangle" }
+  };
+  const ACTIVE = new Set(["life", "fertility"]);
+
+  let LANG = "en";
+  try {
+    const savedLang = localStorage.getItem("fity:lang");
+    if (savedLang === "en" || savedLang === "es") LANG = savedLang;
+  } catch (e) {}
+  const I18N = {
+    en: {
+      life: "Life", fertility: "Fertility", layers: "Layers",
+      comp: "confluence", seeMore: "See more", seeLess: "See less", seeAll: "See all", hideAll: "Hide all", save: "Save", share: "Share", substance: "Substance", summary: "Summary", popTitle: "average ÷ population · observable universe", middleTitle: "Average", timeTitle: "Time", darkLabel: "Dark", lightLabel: "Light",
+      ariaPop: "Average divided by total population", ariaSpec: "Average time of the selected substance", ariaTime: "Logarithmic scale from 10^-25 s to 10^42 s; markers show minimum and maximum",
+      copied: "Copied", phrase: "Fity · life and fertility on one logarithmic scale", savedNote: "Theme and language stay on this device",
+      min: "minimum", mean: "average", max: "maximum",
+      noClose: "no close case", more: "More", less: "Less",
+      apart: "Apart from: ", population: "Population", index: "Index μ/N",
+      meanLife: "average life", bioFlove: "Bio Flove", docs: "Docs", flove: "Flove",
+      compWhy: `<p><strong>1. Measure.</strong> For a substance, let <code>m</code> be its real minimum time and <code>M</code> its real maximum. Separation is measured in decades: <code>R = log10(M/m)</code>.</p>
+<p><strong>2. Normalization.</strong> The full scale runs from <code>10^-25 s</code> to <code>10^42 s</code>, i.e. <code>R_max = 67</code> decades. Progressive confluence is <code>C = 1 − R/R_max</code>, expressed as a percentage.</p>
+<p><strong>3. Reading.</strong> <code>C = 100%</code> if <code>m = M</code>; <code>C = 0%</code> if the separation covers the whole scale. The closer the extremes, the higher the confluence.</p>
+<p><strong>4. Application.</strong> Each button uses its own <code>m</code> and <code>M</code>: Human 1 d–122 a → 93.1%; Cell 2–120 d → 97.3%; Molecule 10^-9 s–10^9 a → 61.9%; Atom 8×10^-17 s–4.47×10^9 a → 50.4%; Particle 5×10^-25 s–10^34 a → 1.8%.</p>
+<p><strong>5. Method note.</strong> The 98/122 pair is not used: it describes only the long-lived human tail. The raw formula <code>2m/(m+M)</code> would give ≈0.009% for the global living range and collapse the scale; hence the progressive logarithmic version.</p>
+<p><strong>Layer.</strong> In <code>Fertility</code>, <code>m</code> and <code>M</code> are fertile times; in <code>Life</code>, lifespan times.</p>`,
+      popWhy: `<p><strong>1. Formula.</strong> For each substance, <code>index = μ / N</code>.</p>
+<p><strong>2. Average μ.</strong> When the real average is known, it is used (human: life expectancy ≈73 a). Otherwise <code>μ = sqrt(min × max)</code> as a logarithmic approximation between minimum and maximum.</p>
+<p><strong>Layer.</strong> In <code>Fertility</code>, μ is the fertile average; in <code>Life</code>, the lifespan average.</p>
+<p><strong>3. Population N.</strong> Total individuals of that substance in the observable universe: particles <code>1×10^89</code> (photons/neutrinos/baryons, order of magnitude), atoms <code>1×10^80</code>, molecules <code>1×10^80</code> (upper bound), cells <code>1×10^30</code> (living cells on Earth), humans <code>8.1×10^9</code>.</p>
+<p><strong>4. Reading.</strong> The scale is log10 because the index spans ~80 decades. Only the selected substance's marker is drawn.</p>`,
+      compJustify: `<p><strong>Why this formula, in human terms.</strong> The known time scale runs from 10^-25 s to 10^42 s — 67 steps of ×10. Human life goes from a 1-day zygote to 122 years, about 4.65 steps. So the human lifespan occupies only 4.65 of the 67 steps; that is why life confluence is 93.1%.</p>
+<p>Human fertility goes from 37.4 years (female) to 50 years (male), only 0.126 steps, so fertility confluence is 99.8%.</p>
+<p>100% means minimum = maximum. 0% means the two extremes cover the whole scale. The raw formula 2·min/(min+max) would give almost 0% for most levels and hide the differences; the logarithmic version keeps them visible.</p>`,
+      popJustify: `<p><strong>Why divide by population?</strong> The index = average / N puts one individual's average time in the context of the whole population. For humans: 73/8.1×10^9 ≈ 0.28 life, and 43.2/8.1×10^9 ≈ 0.17 fertility.</p>
+<p>It is not a physical unit; it is a comparison index. Humans have a relatively high index because their population is small; particles have an extremely tiny index because their population is enormous.</p>`
+    },
+    es: {
+      life: "Vida", fertility: "Fertilidad", layers: "Capas",
+      comp: "confluencia", seeMore: "Ver más", seeLess: "Ver menos", seeAll: "Ver todo", hideAll: "Ocultar todo", save: "Guardar", share: "Compartir", substance: "Sustancia", summary: "Resumen", popTitle: "media ÷ población · universo observable", middleTitle: "Media", timeTitle: "Tiempo", darkLabel: "Oscuro", lightLabel: "Claro",
+      ariaPop: "Media dividida por la población total", ariaSpec: "Tiempo medio de la sustancia seleccionada", ariaTime: "Escala logarítmica de 10^-25 s a 10^42 s; las marcas muestran mínimo y máximo",
+      copied: "Copiado", phrase: "Fity · vida y fertilidad en una sola escala logarítmica", savedNote: "Tema e idioma se guardan en este dispositivo",
+      min: "mínima", mean: "media", max: "más larga",
+      noClose: "sin caso cercano", more: "Más", less: "Menos",
+      apart: "Aparte de: ", population: "Población", index: "Índice μ/N",
+      meanLife: "vida media", bioFlove: "Bio Flove", docs: "Docs", flove: "Flove",
+      compWhy: `<p><strong>1. Medida.</strong> Para una sustancia, sea <code>m</code> su tiempo mínimo real y <code>M</code> su máximo real. La separación se mide en décadas: <code>R = log10(M/m)</code>.</p>
+<p><strong>2. Normalización.</strong> La escala completa va de <code>10^-25 s</code> a <code>10^42 s</code>, es decir, <code>R_max = 67</code> décadas. La confluencia progresiva es <code>C = 1 − R/R_max</code>, expresada en porcentaje.</p>
+<p><strong>3. Lectura.</strong> <code>C = 100%</code> si <code>m = M</code>; <code>C = 0%</code> si la separación cubre toda la escala. Cuanto más cerca están los extremos, mayor es la confluencia.</p>
+<p><strong>4. Aplicación.</strong> Cada botón usa sus propios <code>m</code> y <code>M</code>: Humano 1 d–122 a → 93.1%; Célula 2–120 d → 97.3%; Molécula 10^-9 s–10^9 a → 61.9%; Átomo 8×10^-17 s–4.47×10^9 a → 50.4%; Partícula 5×10^-25 s–10^34 a → 1.8%.</p>
+<p><strong>5. Nota metodológica.</strong> No se usa el par 98/122: ese valor describe solo la cola longeva humana. La fórmula cruda <code>2m/(m+M)</code> daría ≈0.009% para el rango vivo global y colapsaría la escala; por eso se usa la versión logarítmica progresiva.</p>
+<p><strong>Capa.</strong> En <code>Fertility</code>, <code>m</code> y <code>M</code> son tiempos fértiles; en <code>Life</code>, tiempos de vida.</p>`,
+      popWhy: `<p><strong>1. Fórmula.</strong> Para cada sustancia, <code>índice = μ / N</code>.</p>
+<p><strong>2. Media μ.</strong> Cuando la media real se conoce, se usa esa (humano: esperanza de vida ≈ 73 a). Si no, <code>μ = sqrt(mín × máx)</code> como aproximación logarítmica entre mínimos y máximos.</p>
+<p><strong>Capa.</strong> En <code>Fertility</code>, μ es la media fértil; en <code>Life</code>, la media de vida.</p>
+<p><strong>3. Población N.</strong> Total de individuos de esa sustancia en el universo observable: partículas <code>1×10^89</code> (fotones/neutrinos/báriones, orden de magnitud), átomos <code>1×10^80</code>, moléculas <code>1×10^80</code> (cota superior), células <code>1×10^30</code> (células vivas en la Tierra), humanos <code>8.1×10^9</code>.</p>
+<p><strong>4. Lectura.</strong> La escala es log10 porque el índice abarca ~80 décadas. Solo se dibuja la bola de la sustancia seleccionada.</p>`,
+      compJustify: `<p><strong>Por qué esta fórmula, en términos humanos.</strong> La escala conocida va de 10^-25 s a 10^42 s: 67 pasos de ×10. La vida humana va de un cigoto de 1 día a 122 años, unos 4,65 pasos. Por eso la vida humana ocupa solo 4,65 de los 67 pasos; de ahí que la confluencia de vida sea 93,1%.</p>
+<p>La fertilidad humana va de 37,4 años (mujer) a 50 años (hombre), solo 0,126 pasos, así que la confluencia de fertilidad es 99,8%.</p>
+<p>100% significa mínimo = máximo. 0% significa que los dos extremos cubren toda la escala. La fórmula cruda 2·mín/(mín+máx) daría casi 0% en casi todos los niveles y ocultaría las diferencias; la versión logarítmica las mantiene visibles.</p>`,
+      popJustify: `<p><strong>¿Por qué dividir por población?</strong> El índice = media / N pone el tiempo medio de un individuo en el contexto de toda la población. Para humanos: 73/8,1×10^9 ≈ 0,28 vida, y 43,2/8,1×10^9 ≈ 0,17 fertilidad.</p>
+<p>No es una unidad física; es un índice de comparación. Los humanos tienen un índice relativamente alto porque su población es pequeña; las partículas tienen un índice extremadamente diminuto porque su población es enorme.</p>`
+    }
+  };
+  function L(key) { return (I18N[LANG] && I18N[LANG][key]) || key; }
+  function kindLabel(key, kind) {
+    const term = L(key);
+    if (LANG === "es") return term + " " + ({ min: "mínima", mean: "media", max: "más larga" })[kind];
+    return term + " " + ({ min: "minimum", mean: "average", max: "maximum" })[kind];
+  }
+
+  const EN_NAMES = {
+    "Partícula":"Particle", "Átomo":"Atom", "Molécula":"Molecule", "Célula":"Cell", "Humano":"Human",
+    "Muón":"Muon", "Neutrón":"Neutron", "Protón":"Proton",
+    "Berilio-8":"Beryllium-8", "Silicio-27":"Silicon-27", "Fósforo-29":"Phosphorus-29", "Potasio-40":"Potassium-40", "Uranio-238":"Uranium-238",
+    "Radical OH":"OH radical", "Agua":"Water", "Proteína":"Protein", "Colágeno":"Collagen", "ADN":"DNA",
+    "Célula apoptótica":"Apoptotic cell", "Óvulo":"Oocyte", "Neutrófilo":"Neutrophil", "Glóbulo rojo":"Red blood cell", "Neurona":"Neuron", "Cristalino":"Lens",
+    "Esperanza de vida global":"Global life expectancy", "Máximo de vida":"Maximum lifespan", "Mediana de edad global":"Global median age", "Cigoto":"Zygote",
+    "Mujer fértil":"Female fertility", "Hombre fértil":"Male fertility", "Epitelio intestinal":"Intestinal epithelium", "Fibroblasto":"Fibroblast", "Célula madre":"Stem cell", "Célula hepática":"Liver cell",
+    "Necrosis":"Necrosis", "Pyroptosis":"Pyroptosis", "Ferroptosis":"Ferroptosis", "Célula tumoral en hipoxia":"Tumour cell in hypoxia",
+    "Fallo temprano (arresto)":"Early failure (arrest)", "Fallo de segmentación":"Cleavage failure", "Degeneración visible":"Visible degeneration"
+  };
+  const EN_SOURCES = {
+    "cinética":"kinetics", "química":"chemistry", "bioquímica":"biochemistry", "fisiología":"physiology",
+    "biología":"biology", "biología celular":"cell biology", "patología":"pathology", "inmunología":"immunology",
+    "oncología":"oncology", "embriología":"embryology", "OMS":"WHO", "ONU":"UN", "NIH/OMS":"NIH/WHO", "estimación":"estimate"
+  };
+  function trName(s) { return LANG === "en" ? (EN_NAMES[s] || s) : s; }
+  function trSource(s) { return LANG === "en" ? (EN_SOURCES[s] || s) : s; }
+  function trValue(v) {
+    if (LANG !== "en") return v;
+    return String(v)
+      .replace(/décadas/g, "decades")
+      .replace(/toda la vida/g, "lifetime")
+      .replace(/estable/g, "stable")
+      .replace(/horas a días/g, "hours to days")
+      .replace(/(\d),(\d)/g, "$1.$2")
+      .replace(/ a\b/g, " y")
+      .replace(/días/g, "days").replace(/día/g, "day")
+      .replace(/horas/g, "hours").replace(/hora/g, "hour");
+  }
+
+  function addMarkerSVG(g, shape, x, y, color, opacity, r, title) {
+    const NS = "http://www.w3.org/2000/svg";
+    let node;
+    if (shape === "triangle") {
+      node = document.createElementNS(NS, "polygon");
+      node.setAttribute("points", (x - r).toFixed(1) + "," + (y - r * 0.7).toFixed(1) + " " + (x + r).toFixed(1) + "," + (y - r * 0.7).toFixed(1) + " " + x.toFixed(1) + "," + (y + r).toFixed(1));
+    } else {
+      node = document.createElementNS(NS, "circle");
+      node.setAttribute("cx", x.toFixed(1));
+      node.setAttribute("cy", y.toString());
+      node.setAttribute("r", r.toString());
+    }
+    node.setAttribute("fill", color);
+    if (opacity !== undefined) node.setAttribute("fill-opacity", String(opacity));
+    node.setAttribute("stroke", "#fff");
+    node.setAttribute("stroke-width", "2");
+    const tt = document.createElementNS(NS, "title");
+    tt.textContent = title;
+    node.appendChild(tt);
+    g.appendChild(node);
+    return node;
+  }
+
+  function meanCaseName(sub, cfg) {
+    const layout = cfg.layout[sub.name] || {};
+    const rows = cfg.cases[sub.name] || [];
+    if (layout.meanCase) {
+      const row = rows.find(function (r) { return r[0] === layout.meanCase; });
+      if (row) return trName(row[0]);
+    }
+    const mean = subMean(sub, cfg.cases, cfg.data);
+    const candidates = rows.map(function (row) {
+      return { name: row[0], sec: parseSpan(row[1]) };
+    }).filter(function (r) {
+      return r.sec && isFinite(r.sec) && r.sec > 0 && !/mediana|centenarios|cristalino/i.test(r.name);
+    });
+    if (!candidates.length) return trName(sub.name);
+    let best = candidates[0];
+    candidates.forEach(function (r) {
+      if (Math.abs(Math.log10(r.sec / mean)) < Math.abs(Math.log10(best.sec / mean))) best = r;
+    });
+    return trName(best.name);
+  }
+
+  function renderCaseBalls(activeSub) {
+    const g = document.getElementById("caseBalls");
+    if (!g) return;
+    g.innerHTML = "";
+    const NS = "http://www.w3.org/2000/svg";
+    const sc = getScale();
+    const span = Math.max(1, sc.hiLog - sc.loLog);
+    function gx(sec) { return X0 + ((Math.log10(sec) - sc.loLog) / span) * (X1 - X0); }
+    function anchorFor(x) { return x < 100 ? "start" : (x > 700 ? "end" : "middle"); }
+    function addText(x, y, str, cls, anchor) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x.toFixed(1)); t.setAttribute("y", y.toString());
+      t.setAttribute("text-anchor", anchor || "middle");
+      t.setAttribute("class", cls); t.textContent = str; g.appendChild(t); return t;
+    }
+    const line = document.createElementNS(NS, "line");
+    line.setAttribute("x1", X0); line.setAttribute("y1", 30); line.setAttribute("x2", X1); line.setAttribute("y2", 30);
+    line.setAttribute("class", "row-axis"); g.appendChild(line);
+    [...ACTIVE].forEach(function (key, idx) {
+      const cfg = AXIS_CFG[key];
+      const mean = subMean(activeSub, cfg.cases, cfg.data);
+      const x = gx(mean);
+      addMarkerSVG(g, cfg.shape, x, key === "life" ? 26 : 34, activeSub.color, 1, 7, L(key) + " · " + fmtTime(mean));
+      addText(x, key === "life" ? 12 : 50, meanCaseName(activeSub, cfg) + " · " + fmtTime(mean), "row-value", anchorFor(x));
+    });
+  }
+
+  function renderLocalScale(activeSub) {
+    const g = document.getElementById("localScaleContent");
+    if (!g) return;
+    g.innerHTML = "";
+    const NS = "http://www.w3.org/2000/svg";
+    const bounds = [-25, -10, 1, 15, 30, 42];
+    const nSeg = bounds.length - 1;
+    const segW = (X1 - X0) / nSeg;
+    function gx(sec) {
+      const lv = Math.log10(sec);
+      let i = 0;
+      while (i < nSeg - 1 && lv > bounds[i + 1]) i++;
+      const lo = bounds[i], hi = bounds[i + 1];
+      return X0 + (i + Math.max(0, Math.min(1, (lv - lo) / (hi - lo)))) * segW;
+    }
+    function addText(x, y, str, cls, anchor) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x.toFixed(1)); t.setAttribute("y", y.toString());
+      t.setAttribute("text-anchor", anchor || "middle");
+      t.setAttribute("class", cls); t.textContent = str; g.appendChild(t); return t;
+    }
+    function addLine(x1, y1, x2, y2, cls) {
+      const l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", x1.toFixed(1)); l.setAttribute("y1", y1.toString());
+      l.setAttribute("x2", x2.toFixed(1)); l.setAttribute("y2", y2.toString());
+      l.setAttribute("class", cls); g.appendChild(l); return l;
+    }
+    addLine(X0, 42, X1, 42, "local-axis");
+    for (let i = 0; i <= nSeg; i++) {
+      const x = X0 + i * segW;
+      addLine(x, 34, x, 50, "local-tick major");
+      addText(x, 64, "10^" + bounds[i] + " s", "local-tick-label", i === 0 ? "start" : (i === nSeg ? "end" : "middle"));
+    }
+    for (let i = 0; i < nSeg; i++) {
+      for (let k = 1; k < 5; k++) addLine(X0 + (i + k / 5) * segW, 38, X0 + (i + k / 5) * segW, 46, "local-tick");
+    }
+    [...ACTIVE].forEach(function (key, idx) {
+      const cfg = AXIS_CFG[key];
+      const rng = subRange(activeSub, cfg.cases, cfg.data);
+      const rows = cfg.cases[activeSub.name] || [];
+      const minName = rng.minIdx != null && rows[rng.minIdx] ? trName(rows[rng.minIdx][0]) : L("min");
+      const maxName = rng.maxIdx != null && rows[rng.maxIdx] ? trName(rows[rng.maxIdx][0]) : L("max");
+      const minX = gx(rng.lo), maxX = gx(rng.hi);
+      const close = Math.abs(maxX - minX) < 90;
+      addMarkerSVG(g, cfg.shape, minX, key === "life" ? 38 : 46, activeSub.color, 0.35, 7, L(key) + " · " + L("min") + " " + minName + " · " + fmtTime(rng.lo));
+      addMarkerSVG(g, cfg.shape, maxX, key === "life" ? 38 : 46, activeSub.color, 1, 7, L(key) + " · " + L("max") + " " + maxName + " · " + fmtTime(rng.hi));
+      const ly = key === "life" ? 24 : 84;
+      addText(close ? minX - 8 : minX, ly, minName, "local-value", close ? "end" : (minX < 100 ? "start" : (minX > 700 ? "end" : "middle")));
+      addText(close ? maxX + 8 : maxX, key === "life" ? 24 : 100, maxName, "local-value", close ? "start" : (maxX < 100 ? "start" : (maxX > 700 ? "end" : "middle")));
+    });
+  }
+
+  function renderPopulationScale(activeSub) {
+    const g = document.getElementById("popScaleContent");
+    if (!g) return;
+    g.innerHTML = "";
+    const NS = "http://www.w3.org/2000/svg";
+    const pts = [];
+    ["life", "fertility"].forEach(function (key) {
+      const cfg = AXIS_CFG[key];
+      cfg.data.forEach(function (item) {
+        const mean = subMean(item, cfg.cases, cfg.data);
+        const pop = cfg.pop[item.name];
+        const norm = pop && pop.n ? mean / pop.n : null;
+        if (norm && isFinite(norm) && norm > 0) pts.push({ item: item, norm: norm, mean: mean, key: key });
+      });
+    });
+    if (!pts.length) return;
+    const logs = pts.map(function (p) { return Math.log10(p.norm); });
+    const lo = Math.min.apply(null, logs) - 0.5;
+    const hi = Math.max.apply(null, logs) + 0.5;
+    const span = Math.max(1, hi - lo);
+    function px(logv) { return X0 + ((logv - lo) / span) * (X1 - X0); }
+    function addText(x, y, str, cls, anchor) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x.toFixed(1)); t.setAttribute("y", y.toString());
+      t.setAttribute("text-anchor", anchor || "middle");
+      t.setAttribute("class", cls); t.textContent = str; g.appendChild(t); return t;
+    }
+    function addLine(x1, y1, x2, y2, cls) {
+      const l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", x1.toFixed(1)); l.setAttribute("y1", y1.toString());
+      l.setAttribute("x2", x2.toFixed(1)); l.setAttribute("y2", y2.toString());
+      l.setAttribute("class", cls); g.appendChild(l); return l;
+    }
+    addLine(X0, 48, X1, 48, "pop-axis");
+    addLine(X0, 42, X0, 54, "pop-tick");
+    addLine(X1, 42, X1, 54, "pop-tick");
+    addText(X0, 66, fmtIndex(Math.pow(10, lo)), "pop-value", "start");
+    addText(X1, 66, fmtIndex(Math.pow(10, hi)), "pop-value", "end");
+    [...ACTIVE].forEach(function (key, idx) {
+      const cfg = AXIS_CFG[key];
+      const active = pts.find(function (p) { return p.key === key && p.item.name === activeSub.name; });
+      if (!active) return;
+      const x = px(Math.log10(active.norm));
+      addMarkerSVG(g, cfg.shape, x, key === "life" ? 44 : 52, activeSub.color, 1, 8, L(key) + " · " + trName(active.item.name) + " · " + fmtIndex(active.norm));
+      addText(x, key === "life" ? 32 : 82, meanCaseName(activeSub, cfg) + " · " + fmtIndex(active.norm), "pop-name active", x < 100 ? "start" : (x > 700 ? "end" : "middle"));
+    });
+  }
+
+  function buildInfoHTML(sub, cfg) {
+    const rng = subRange(sub, cfg.cases, cfg.data);
+    const mean = subMean(sub, cfg.cases, cfg.data);
+    const pop = cfg.pop[sub.name];
+    const rows = cfg.cases[sub.name] || [];
+    let meanUsed = mean;
+    const layout = cfg.layout[sub.name] || { meanCase: null, meanPartners: [], maxPartner: null };
+    if (layout.meanValueFromCase && layout.meanCase) {
+      const found = rows.find(function (r) { return r[0] === layout.meanCase; });
+      if (found) meanUsed = parseSpan(found[1]) || mean;
+    }
+    const norm = pop && pop.n ? meanUsed / pop.n : null;
+    const byName = {};
+    rows.forEach(function (row) { byName[row[0]] = row; });
+    function rowInner(row, prefix) {
+      const sec = parseSpan(row[1]);
+      const extra = (row[2] === "NNDC" && sec) ? " <span class=\"mean-life\">· " + L("meanLife") + " ≈ " + fmtTime(sec / Math.LN2) + "</span>" : "";
+      return "<b>" + prefix + trName(row[0]) + "</b> · " + trValue(row[1]) + " <span>(" + trSource(row[2]) + ")</span>" + extra;
+    }
+    let summary = "<ul class=\"sub-summary\">";
+    if (!layout.noMin) {
+      const minPartners = layout.minPartners || [];
+      if (layout.minValue) summary += "<li><b>" + kindLabel(cfg.key, "min") + "</b> · " + trValue(layout.minValue);
+      else summary += "<li>" + rowInner(rows[rng.minIdx], kindLabel(cfg.key, "min") + " · ");
+      if (minPartners.length) {
+        const label = L("more");
+        summary += " <button type=\"button\" class=\"more-btn\" data-more=\"" + label + "\" aria-expanded=\"false\">" + label + "</button>";
+      }
+      summary += "</li>";
+      minPartners.forEach(function (row) { summary += "<li class=\"more-row\" hidden>" + rowInner(row, "") + "</li>"; });
+    }
+    const meanCase = layout.meanCase ? byName[layout.meanCase] : null;
+    const meanPartners = (layout.meanPartners || []).map(function (n) { return byName[n]; }).filter(Boolean);
+    summary += "<li><b>" + kindLabel(cfg.key, "mean") + "</b> · ";
+    if (layout.meanValueFromCase && meanCase) summary += rowInner(meanCase, "");
+    else {
+      summary += fmtTime(mean);
+      if (meanCase) summary += " · " + rowInner(meanCase, "");
+    }
+    if (!meanCase && meanPartners.length) summary += " · " + L("noClose");
+    if (meanPartners.length) {
+      const label = L("more");
+      summary += " <button type=\"button\" class=\"more-btn\" data-more=\"" + label + "\" aria-expanded=\"false\">" + label + "</button>";
+    }
+    summary += "</li>";
+    meanPartners.forEach(function (row) {
+      summary += "<li class=\"more-row" + (layout.italicPartners ? " italic" : "") + "\" hidden>" + rowInner(row, "") + "</li>";
+    });
+    const maxCase = layout.maxCase ? byName[layout.maxCase] : rows[rng.maxIdx];
+    const maxPartners = layout.maxPartners
+      ? layout.maxPartners.map(function (n) { return byName[n]; }).filter(Boolean)
+      : (layout.maxPartner && byName[layout.maxPartner] ? [byName[layout.maxPartner]] : []);
+    if (maxCase) {
+      const label = L("more");
+      summary += "<li>" + rowInner(maxCase, kindLabel(cfg.key, "max") + " · ");
+      if (maxPartners.length) summary += " <button type=\"button\" class=\"more-btn\" data-more=\"" + label + "\" aria-expanded=\"false\">" + label + "</button>";
+      summary += "</li>";
+    }
+    maxPartners.forEach(function (row) {
+      const prefix = layout.maxPartnerPrefix ? L("apart") : "";
+      summary += "<li class=\"more-row" + (layout.maxPartnersItalic ? " italic" : "") + "\" hidden>" + rowInner(row, prefix) + "</li>";
+    });
+    summary += "<li><b>" + L("population") + "</b> · " + (pop ? fmtIndex(pop.n) : "N/A") + "</li>" +
+      "<li><b>" + L("index") + "</b> · " + (norm ? fmtIndex(norm) : "N/A") + "</li></ul>";
+    return "<h3>" + trName(sub.name) + "</h3>" + summary;
+  }
+
+  function attachMore(root) {
+    root.querySelectorAll(".more-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const rows = [];
+        let target = btn.closest("li").nextElementSibling;
+        while (target && target.classList.contains("more-row")) { rows.push(target); target = target.nextElementSibling; }
+        if (!rows.length) return;
+        const willShow = rows[0].hidden;
+        rows.forEach(function (row) { row.hidden = !willShow; });
+        btn.textContent = willShow ? L("less") : (btn.getAttribute("data-more") || L("more"));
+        btn.setAttribute("aria-expanded", String(willShow));
+      });
+    });
+  }
+
+  function renderSubInfo(sub) {
+    const el = document.getElementById("subInfo");
+    if (!el) return;
+    const keys = [...ACTIVE];
+    el.innerHTML = '<div class="info-grid">' + keys.map(function (key) {
+      const cfg = AXIS_CFG[key];
+      return '<div class="info-col" data-layer="' + key + '"><div class="info-layer">' + L(key) + '</div>' + buildInfoHTML(sub, cfg) + '</div>';
+    }).join("") + "</div>";
+    el.querySelectorAll(".info-col").forEach(function (col) { attachMore(col); });
+  }
+
+  function render(sub, i) {
+    active = i;
+    [...subsEl.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i ? "true" : "false"));
+    renderCaseBalls(sub);
+    renderLocalScale(sub);
+    renderPopulationScale(sub);
+    renderSubInfo(sub);
+    ["life", "fertility"].forEach(function (key) {
+      const cfg = AXIS_CFG[key];
+      const chip = document.getElementById(key === "life" ? "lifeCompChip" : "fertCompChip");
+      if (!chip) return;
+      const on = ACTIVE.has(key);
+      chip.hidden = !on;
+      if (on) chip.textContent = fmt(subCompression(sub, cfg.cases, cfg.data));
+    });
+  }
+
+  function buildSubs() {
+    subsEl.innerHTML = "";
+    data.forEach((sub, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = trName(sub.name);
+      b.style.setProperty("--c", sub.color);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => render(sub, i));
+      subsEl.appendChild(b);
+    });
+  }
+
+  const compWhyBox = document.getElementById("compWhyBox");
+  const compWhyChip = document.getElementById("compWhyChip");
+  if (compWhyChip) {
+    compWhyChip.addEventListener("click", function () {
+      const willOpen = compWhyBox.hidden;
+      compWhyBox.hidden = !willOpen;
+      compWhyChip.setAttribute("aria-expanded", String(willOpen));
+    });
+  }
+  const popWhyBtn = document.getElementById("popWhyBtn");
+  const popWhyBox = document.getElementById("popWhyBox");
+  if (popWhyBtn && popWhyBox) {
+    popWhyBtn.addEventListener("click", function () {
+      const willOpen = popWhyBox.hidden;
+      popWhyBox.hidden = !willOpen;
+      popWhyBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+  }
+  [compWhyBox, popWhyBox].forEach(function (box) {
+    box.addEventListener("click", function (e) {
+      const btn = e.target.closest(".why-more-btn");
+      if (!btn) return;
+      const target = box.querySelector("#" + btn.getAttribute("data-target"));
+      if (!target) return;
+      const willOpen = target.hidden;
+      target.hidden = !willOpen;
+      btn.textContent = L(willOpen ? "seeLess" : "seeMore");
+      btn.setAttribute("aria-expanded", String(willOpen));
+    });
+  });
+  const tablesToggle = document.getElementById("tablesToggle");
+  const subInfo = document.getElementById("subInfo");
+  function applyTablesLabel() {
+    if (!tablesToggle || !subInfo) return;
+    tablesToggle.textContent = L(subInfo.hidden ? "seeMore" : "seeLess");
+    tablesToggle.setAttribute("aria-expanded", String(!subInfo.hidden));
+  }
+  const allWrap = document.getElementById("allWrap");
+  if (tablesToggle && subInfo) {
+    tablesToggle.addEventListener("click", function () {
+      const willOpen = subInfo.hidden;
+      subInfo.hidden = !willOpen;
+      if (allWrap) allWrap.hidden = !willOpen;
+      if (!willOpen) {
+        if (summaryAll) summaryAll.hidden = true;
+        applyAllLabel();
+      }
+      applyTablesLabel();
+    });
+  }
+  const allToggle = document.getElementById("allToggle");
+  const summaryAll = document.getElementById("summaryAll");
+  const summaryTable = document.getElementById("summaryTable");
+
+  function summaryData() {
+    const out = [];
+    [...ACTIVE].forEach(function (key) {
+      const cfg = AXIS_CFG[key];
+      cfg.data.forEach(function (sub) {
+        const rng = subRange(sub, cfg.cases, cfg.data);
+        const mean = subMean(sub, cfg.cases, cfg.data);
+        const pop = cfg.pop[sub.name];
+        const rows = cfg.cases[sub.name] || [];
+        const minName = rng.minIdx != null && rows[rng.minIdx] ? trName(rows[rng.minIdx][0]) : L("min");
+        const maxName = rng.maxIdx != null && rows[rng.maxIdx] ? trName(rows[rng.maxIdx][0]) : L("max");
+        out.push({
+          layer: key,
+          layerLabel: L(key),
+          substance: trName(sub.name),
+          min: minName + " · " + fmtTime(rng.lo),
+          mean: fmtTime(mean),
+          max: maxName + " · " + fmtTime(rng.hi),
+          population: pop ? fmtIndex(pop.n) : "N/A",
+          index: pop && pop.n ? fmtIndex(mean / pop.n) : "N/A"
+        });
+      });
+    });
+    return out;
+  }
+
+  function renderSummary() {
+    if (!summaryTable) return;
+    const rows = summaryData();
+    let html = "<thead><tr><th>" + L("substance") + "</th><th>" + L("min") + "</th><th>" + L("mean") + "</th><th>" + L("max") + "</th><th>" + L("population") + "</th><th>" + L("index") + "</th></tr></thead>";
+    [...ACTIVE].forEach(function (key) {
+      const section = rows.filter(function (r) { return r.layer === key; });
+      if (!section.length) return;
+      html += "<tbody><tr class=\"section-row\"><th colspan=\"6\">" + L(key) + "</th></tr>";
+      section.forEach(function (r) {
+        html += "<tr><td>" + r.substance + "</td><td>" + r.min + "</td><td>" + r.mean + "</td><td>" + r.max + "</td><td>" + r.population + "</td><td>" + r.index + "</td></tr>";
+      });
+      html += "</tbody>";
+    });
+    summaryTable.innerHTML = html;
+  }
+
+  function applyAllLabel() {
+    if (!allToggle || !summaryAll) return;
+    allToggle.textContent = L(summaryAll.hidden ? "seeAll" : "hideAll");
+    allToggle.setAttribute("aria-expanded", String(!summaryAll.hidden));
+  }
+
+  if (allToggle && summaryAll) {
+    allToggle.addEventListener("click", function () {
+      summaryAll.hidden = !summaryAll.hidden;
+      if (!summaryAll.hidden) renderSummary();
+      applyAllLabel();
+    });
+  }
+
+  /* Export exception (§13.12.4): display-only page, no visual card. Save emits
+     the flove-portrait/1 JSON only; an HTML card is deliberately not produced. */
+  function portrait() {
+    const rows = summaryData().map(function (r, i) {
+      return {
+        key: r.layer + "-" + i,
+        kind: "row",
+        title: r.substance,
+        subtitle: r.layerLabel,
+        items: [r.min, r.mean, r.max, r.population, r.index]
+      };
+    });
+    return {
+      schema: "flove-portrait/1",
+      app: "fity",
+      version: 1,
+      generatedAt: new Date().toISOString(),
+      lang: LANG,
+      phrase: L("phrase"),
+      rows: rows,
+      source: { url: location.href }
+    };
+  }
+  window.flovePortrait = {
+    get: portrait,
+    validate: function (p) {
+      return { ok: !!(p && p.schema === "flove-portrait/1" && p.app === "fity" && Array.isArray(p.rows) && p.rows.length), errors: [] };
+    }
+  };
+  window.floveSummary = portrait;
+
+  function portraitFile() {
+    return new File([JSON.stringify(portrait(), null, 2)], "fity-portrait.json", { type: "application/json" });
+  }
+  const summarySave = document.getElementById("summarySave");
+  const summaryShare = document.getElementById("summaryShare");
+  if (summarySave) summarySave.addEventListener("click", function () {
+    const blob = new Blob([JSON.stringify(portrait(), null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "fity-portrait.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  });
+  if (summaryShare) summaryShare.addEventListener("click", function () {
+    const label = summaryShare.textContent;
+    function flash() {
+      summaryShare.textContent = L("copied");
+      setTimeout(function () { summaryShare.textContent = label; }, 1500);
+    }
+    try {
+      const file = portraitFile();
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Fity · FLOVE", text: L("phrase") }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    if (navigator.share) {
+      navigator.share({ title: "Fity · FLOVE", text: L("phrase"), url: location.href }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(location.href).then(flash).catch(function () {});
+    }
+  });
+
+  const langLabel = document.getElementById("langLabel");
+  function whyMoreMarkup(id, content) {
+    return '<button type="button" class="why-more-btn" data-target="' + id + '" aria-expanded="false" aria-controls="' + id + '">' + L("seeMore") + '</button>' +
+      '<div class="why-more" id="' + id + '" hidden>' + content + '</div>';
+  }
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = L(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", L(el.getAttribute("data-i18n-aria")));
+    });
+    compWhyBox.innerHTML = L("compWhy") + whyMoreMarkup("compJustify", L("compJustify"));
+    popWhyBox.innerHTML = L("popWhy") + whyMoreMarkup("popJustify", L("popJustify"));
+    if (langLabel) langLabel.textContent = LANG === "en" ? "Español" : "English";
+    applyTablesLabel();
+    applyAllLabel();
+    if (summaryAll && !summaryAll.hidden) renderSummary();
+    applyTheme();
+  }
+  const langMenuBtn = document.querySelector('[data-act="lang"]');
+  if (langMenuBtn) {
+    langMenuBtn.addEventListener("click", function () {
+      LANG = LANG === "en" ? "es" : "en";
+      try { localStorage.setItem("fity:lang", LANG); } catch (e) {}
+      applyLang();
+      render(data[active] || data[0], active);
+    });
+  }
+  const themeMenuBtn = document.querySelector('[data-act="theme"]');
+  const themeLabel = document.getElementById("themeLabel");
+  function applyTheme() {
+    if (themeLabel) themeLabel.textContent = L(document.documentElement.dataset.theme === "dark" ? "darkLabel" : "lightLabel");
+  }
+  if (themeMenuBtn) {
+    themeMenuBtn.addEventListener("click", function () {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("fity:theme", next); } catch (e) {}
+      applyTheme();
+    });
+  }
+  applyTheme();
+
+  const fityLockup = document.getElementById("fityLockup");
+  const fityMenu = document.getElementById("fityMenu");
+  const fityMenuWrap = document.getElementById("fityMenuWrap");
+  function setFityMenu(open) {
+    fityMenuWrap.classList.toggle("open", open);
+    fityLockup.setAttribute("aria-expanded", String(open));
+    if (!open && fityMenu.contains(document.activeElement)) fityLockup.focus();
+  }
+  if (fityLockup && fityMenu) {
+    fityLockup.addEventListener("click", function () {
+      setFityMenu(!fityMenuWrap.classList.contains("open"));
+    });
+    fityLockup.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setFityMenu(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (fityMenuWrap.classList.contains("open") && !fityMenuWrap.contains(e.target)) setFityMenu(false);
+    });
+  }
+
+  document.querySelectorAll(".axis-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const key = btn.getAttribute("data-axis");
+      if (ACTIVE.has(key)) {
+        if (ACTIVE.size > 1) ACTIVE.delete(key);
+      } else {
+        ACTIVE.add(key);
+      }
+      document.querySelectorAll(".axis-tab").forEach(function (b) {
+        const on = ACTIVE.has(b.getAttribute("data-axis"));
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      render(data[active] || data[0], active);
+      if (summaryAll && !summaryAll.hidden) renderSummary();
+    });
+  });
+
+  applyLang();
+  buildSubs();
+  const initial = data.findIndex(function (x) { return x.name === "Humano"; });
+  render(data[initial >= 0 ? initial : 0], initial >= 0 ? initial : 0);
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "fity",
+  "displayOnly": true,
+  "status": "complete",
+  "fields": []
+}
+</script>
+</body>
+</html>

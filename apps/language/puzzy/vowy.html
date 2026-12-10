@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: standard
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: flove-fields/1
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vowy · FLOVE</title>
+<meta name="description" content="VOWY — one flove at a time. The simplest possible game: vow a word for a time.">
+<link rel="icon" type="image/svg+xml" href="../../../development/addons/media/apps/logos/puzzy/favicon-vowy.svg">
+<style>
+  :root{
+    --bg:#252538; --ink:#f6f7fb; --muted:#c4c7d2;
+    --gold:#fadc92; --accent:#ff5fdc; --sky:#a8e4ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    background:
+      radial-gradient(1100px 700px at 88% -12%, #3c3c5c 0%, transparent 55%),
+      radial-gradient(900px 620px at -8% 112%, #3a2548 0%, transparent 58%),
+      var(--bg);
+    color:var(--ink);
+    font:16px/1.55 system-ui,Roboto,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── stage ── */
+  main{
+    flex:1; width:100%; max-width:880px; margin:0 auto;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; padding:clamp(24px,7vh,72px) 20px clamp(40px,10vh,96px);
+  }
+
+  .kicker{
+    margin:0 0 1.1rem; color:var(--muted); min-height:1.2em;
+    font-size:.78rem; letter-spacing:.28em; text-transform:uppercase;
+    transition:opacity .24s ease, transform .24s ease;
+  }
+  .pill{
+    appearance:none; border:0; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:999px; text-decoration:none;
+    font:700 1rem/1 system-ui,Roboto,Arial,sans-serif; letter-spacing:.02em;
+    color:#1a1020;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--accent) 55%,#a763fa 100%);
+    box-shadow:0 10px 30px rgba(255,95,220,.28);
+    transition:transform .18s ease, box-shadow .18s ease, filter .18s ease, opacity .24s ease;
+  }
+  .pill:hover{transform:translateY(-2px); box-shadow:0 16px 38px rgba(255,95,220,.4); filter:saturate(1.1)}
+  .pill:active{transform:translateY(0) scale(.98)}
+  .pill:focus-visible{outline:2px solid var(--sky); outline-offset:3px}
+  .cta-slot{
+    display:flex; align-items:center; justify-content:center;
+    width:100%; min-height:clamp(4.4rem,8vh,5.2rem);
+    margin-top:clamp(1.8rem,4vh,2.8rem);
+  }
+  body.playing .cta-slot{display:none}
+  .go{margin-top:0; padding:.85rem 2.8rem; font-size:1.05rem}
+  .go[hidden]{display:none}
+  .go.is-ready{animation:rise 1.35s cubic-bezier(.2,.7,.2,1) both}
+
+  /* third section: the chosen vow button, after 5 s and fading violet → white */
+  .vow-choices{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:.65rem;
+    margin-top:0;
+  }
+  .vow-choices[hidden]{display:none}
+  .vow-choice{
+    opacity:0; padding:.72rem 1.6rem; font-size:.92rem;
+    color:#a78bfa; background:rgba(139,92,246,.24);
+    border:1px solid rgba(167,139,250,.55); box-shadow:none;
+  }
+  .vow-choice.fade{animation:vowFade 5s cubic-bezier(.2,.7,.2,1) forwards}
+
+  /* the click to flove.org: violet fill for 5 s, then white for 5 s */
+  .portal{
+    position:fixed; inset:0; z-index:200; pointer-events:none;
+    background-color:#8b5cf6; opacity:0;
+    transition:opacity 5s ease, background-color 5s ease;
+  }
+  .portal.fill{opacity:1; pointer-events:auto}
+  .portal.white{background-color:#ffffff}
+
+  .portal-word{
+    position:fixed; left:50%; top:50%; z-index:201; pointer-events:none;
+    margin:0; padding:.05em .25em .14em;
+    font:600 clamp(3rem,14vw,8.5rem)/1.2 ui-serif,Georgia,serif;
+    letter-spacing:-.02em;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--accent) 52%,var(--sky) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 10px 30px rgba(0,0,0,.35));
+    opacity:0; transform:translate(-50%,-50%);
+  }
+  .portal-word.show{animation:wordFade 10s ease-in-out forwards}
+  @keyframes wordFade{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.94)}
+    10%{opacity:1; transform:translate(-50%,-50%) scale(1)}
+    40%{opacity:1; transform:translate(-50%,-50%) scale(1)}
+    50%{opacity:0; transform:translate(-50%,-50%) scale(1.04)}
+    100%{opacity:0; transform:translate(-50%,-50%) scale(1.04)}
+  }
+  body.to-flove .kicker,
+  body.to-flove .vow-choices{opacity:0; transition:opacity 3s ease}
+  @keyframes vowFade{
+    0%{
+      opacity:0; transform:translateY(14px) scale(.94);
+      color:#a78bfa; background-color:rgba(139,92,246,.24);
+      border-color:rgba(167,139,250,.55);
+    }
+    12%{
+      opacity:1; transform:none;
+      color:#a78bfa; background-color:rgba(139,92,246,.24);
+      border-color:rgba(167,139,250,.55);
+    }
+    100%{
+      opacity:1; transform:none;
+      color:#ffffff; background-color:rgba(255,255,255,.08);
+      border-color:rgba(255,255,255,.38);
+    }
+  }
+
+  /* leaving → playing */
+  body.leaving .kicker, body.leaving .go{
+    opacity:0; transform:translateY(-8px);
+  }
+  body.playing .kicker, body.playing .go{display:none}
+
+  /* ── the vow ── */
+  .vow{
+    display:grid; justify-items:center; gap:.85rem;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .vow[hidden]{display:none}
+  .vow.out{opacity:0; transform:translateX(-46px)}
+  .vow.in .word{animation:wordIn 3s ease both}
+  @keyframes wordIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .back{
+    appearance:none; border:0; background:none; padding:0; margin:0;
+    display:block; cursor:pointer; color:var(--accent);
+    border-radius:18px; opacity:0; transform:translateY(14px);
+    pointer-events:none; transition:opacity 5s ease, transform 5s ease;
+  }
+  .back.show{opacity:1; transform:none; pointer-events:auto}
+  .back:focus-visible{outline:2px solid var(--sky); outline-offset:6px}
+  .vow .mark{
+    width:72px; height:72px; display:block;
+    fill:none; stroke:var(--accent); stroke-width:2.4;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+  .leaf{transform-box:fill-box; transform-origin:center}
+  .word{
+    margin:0; padding:.05em .25em .14em;
+    font:600 clamp(3rem,14vw,8.5rem)/1.2 ui-serif,Georgia,serif;
+    letter-spacing:-.02em;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--accent) 52%,var(--sky) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 8px 26px rgba(255,95,220,.22));
+  }
+
+  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  @keyframes introIn{from{opacity:0; transform:translateX(-18px)} to{opacity:1; transform:none}}
+  body.returning .go{animation:introIn .38s ease both}
+  @keyframes splitL{0%,100%{transform:rotate(0)}45%,65%{transform:rotate(-7deg)}}
+  @keyframes splitR{0%,100%{transform:rotate(0)}45%,65%{transform:rotate(7deg)}}
+  /* the leaves open when the vow is revealed */
+  .vow:not([hidden]) .leaf-l{animation:splitL 1.1s cubic-bezier(.2,.8,.2,1) 2}
+  .vow:not([hidden]) .leaf-r{animation:splitR 1.1s cubic-bezier(.2,.8,.2,1) 2}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important}
+  }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+</style>
+</head>
+<body>
+<h1 class="sr-only">Vowy</h1>
+
+<!-- standard two-block menu (§13.5) -->
+<style>
+.flove-menu-btn{position:fixed;top:10px;left:10px;z-index:400;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(30,30,48,.86);color:#f6f7fb;font-size:17px;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}
+.flove-menu-btn:hover{border-color:var(--accent,#ff5fdc)}
+.flove-menu{position:fixed;top:54px;left:10px;z-index:400;width:min(250px,calc(100vw - 24px));padding:6px;background:#2b2b44;color:#f6f7fb;border:1px solid #43436a;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);font:400 14px/1.4 system-ui,sans-serif}
+.flove-menu[hidden]{display:none}
+.flove-menu__section{padding:4px 0}
+.flove-menu__section + .flove-menu__section{border-top:1px solid #43436a;margin-top:4px;padding-top:6px}
+.flove-menu__title{margin:0;padding:4px 10px 6px;font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:#b9bbd0}
+.flove-menu__item{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:600 .92rem/1.25 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.flove-menu__item:hover{background:rgba(255,95,220,.18)}
+.flove-menu__parents{margin:0}
+.flove-menu__parents > summary{list-style:none;cursor:pointer}
+.flove-menu__parents > summary::-webkit-details-marker{display:none}
+.flove-menu__parents a.flove-menu__item{padding-left:24px;font-size:.86rem}
+.app-dialog{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:18px}
+.app-dialog[hidden]{display:none}
+.app-dialog__back{position:absolute;inset:0;background:rgba(15,15,28,.7)}
+.app-dialog__panel{position:relative;width:min(560px,92vw);max-height:82vh;overflow:auto;padding:18px 20px;border-radius:16px;background:#2b2b44;color:#f6f7fb;border:1px solid #43436a;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.app-dialog__panel h2{margin:0 2rem .5rem 0;font:700 1.05rem/1.2 system-ui,sans-serif}
+.app-dialog__panel p{margin:.4rem 0;font-size:.95rem;line-height:1.6}
+.app-dialog__x{position:absolute;top:8px;right:10px;border:0;background:transparent;color:#b9bbd0;font-size:1.3rem;cursor:pointer}
+.app-tour-dots{display:flex;gap:6px;margin:.7rem 0}
+.app-tour-dots span{width:7px;height:7px;border-radius:50%;background:#4d4d70}
+.app-tour-dots span.on{background:#ff5fdc}
+.app-dialog__nav{display:flex;gap:8px;justify-content:flex-end;margin-top:.6rem}
+.app-dialog__nav button{padding:.45rem .8rem;border-radius:9px;border:1px solid #4d4d70;background:#35354f;color:#f6f7fb;font:600 .86rem/1 system-ui,sans-serif;cursor:pointer}
+</style>
+<button class="flove-menu-btn" id="floveMenuBtn" type="button" aria-expanded="false" aria-controls="floveMenu" aria-label="Menu" title="Menu">☰</button>
+<div class="flove-menu" id="floveMenu" hidden role="menu" aria-label="Vowy menu">
+  <div class="flove-menu__section">
+    <button class="flove-menu__item" id="menuWhy" type="button" role="menuitem">? Why</button>
+    <button class="flove-menu__item" id="menuAbout" type="button" role="menuitem">ⓘ About</button>
+    <a class="flove-menu__item" href="../sys/appy/index.html" role="menuitem">◈ Profile</a>
+  </div>
+  <div class="flove-menu__section">
+    <p class="flove-menu__title">Flove</p>
+    <details class="flove-menu__parents">
+      <summary class="flove-menu__item">Parents</summary>
+      <a class="flove-menu__item" href="../../index.html">Apps</a>
+      <a class="flove-menu__item" href="index.html">Puzzy</a>
+    </details>
+    <a class="flove-menu__item" href="https://raw.githubusercontent.com/floveorg/floveorg.github.io/main/apps/language/puzzy/vowy.html" download>⬇ Download</a>
+    <a class="flove-menu__item" href="https://flove.org" target="_blank" rel="noopener">♡ Flove.org</a>
+  </div>
+</div>
+<div class="app-dialog" id="aboutDialog" hidden>
+  <div class="app-dialog__back" data-close></div>
+  <div class="app-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <button class="app-dialog__x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="aboutTitle">About Vowy</h2>
+    <p>Vowy is one vow at a time: choose a word, set a time, and keep it. Simple on purpose.</p>
+    <p>A promise you can keep. Vowy holds one word for one stretch of time — nothing to optimise, just something to stay with.</p>
+    <div class="app-dialog__nav"><button type="button" id="aboutTour">Take the tour</button></div>
+  </div>
+</div>
+<div class="app-dialog" id="tourDialog" hidden>
+  <div class="app-dialog__back" data-close></div>
+  <div class="app-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <button class="app-dialog__x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="tourTitle">Tour</h2>
+    <p id="tourText"></p>
+    <div class="app-tour-dots" id="tourDots" aria-hidden="true"></div>
+    <div class="app-dialog__nav"><button type="button" id="tourPrev">Back</button><button type="button" id="tourNext">Next</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('floveMenuBtn'), menu = document.getElementById('floveMenu');
+  var about = document.getElementById('aboutDialog'), tour = document.getElementById('tourDialog');
+  var steps = ['Choose a word.', 'Set the time.', 'Hold the vow.', 'Save or share it.'];
+  var i = 0;
+  function setOpen(o){ menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); }
+  function draw(){
+    document.getElementById('tourText').textContent = steps[i];
+    document.getElementById('tourDots').innerHTML = steps.map(function(_, n){ return '<span class="'+(n===i?'on':'')+'"></span>'; }).join('');
+    document.getElementById('tourPrev').disabled = i === 0;
+    document.getElementById('tourNext').textContent = i === steps.length-1 ? 'Done' : 'Next';
+  }
+  function open(d){ if(d) d.hidden = false; }
+  function close(d){ if(d) d.hidden = true; }
+  btn.addEventListener('click', function(e){ e.stopPropagation(); setOpen(menu.hidden); });
+  document.addEventListener('click', function(e){ if(!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false); });
+  document.getElementById('menuAbout').addEventListener('click', function(){ setOpen(false); open(about); });
+  document.getElementById('menuWhy').addEventListener('click', function(){ setOpen(false); i = 0; draw(); open(tour); });
+  document.getElementById('aboutTour').addEventListener('click', function(){ close(about); i = 0; draw(); open(tour); });
+  document.getElementById('tourPrev').addEventListener('click', function(){ if(i>0){ i--; draw(); } });
+  document.getElementById('tourNext').addEventListener('click', function(){ if(i<steps.length-1){ i++; draw(); } else { close(tour); } });
+  [about, tour].forEach(function(d){ if(d) d.querySelectorAll('[data-close]').forEach(function(el){ el.addEventListener('click', function(){ close(d); }); }); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ setOpen(false); close(about); close(tour); } });
+})();
+</script>
+
+<main>
+  <p class="kicker" id="kicker"></p>
+
+  <div class="cta-slot">
+    <button class="pill go" id="go" type="button" hidden>Vow</button>
+
+    <div class="vow-choices" id="vowChoices" hidden>
+      <a class="pill vow-choice" id="vowChoice" href="https://flove.org">Vow</a>
+    </div>
+  </div>
+
+  <section class="vow" id="vow" hidden aria-live="polite">
+    <button class="back" id="back" type="button" aria-label="Back" title="Back">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <g class="leaf leaf-l"><path d="M32 53C21 49 15 35 16 15c12 6 19 21 16 38"/></g>
+        <g class="leaf leaf-r"><path d="M32 53c11-4 17-18 16-38-12 6-19 21-16 38"/></g>
+      </svg>
+    </button>
+    <p class="word" id="word"></p>
+  </section>
+</main>
+
+<div class="portal" id="portal" aria-hidden="true"></div>
+<p class="portal-word" id="portalWord" aria-hidden="true"></p>
+
+<script>
+(() => {
+  "use strict";
+
+  /* The 15 main words of the Keys Game (5 triads × 3): Philosophy,
+     Psychosocial, Service, Economy and Journalism. */
+  const WORDS = [
+    'Joy', 'Love', 'Wisdom',
+    'Local', 'Personal', 'Social',
+    'Gift', 'Lend', 'Exchange',
+    'Craft', 'Ecological', 'Offer',
+    'Why', 'What', 'How'
+  ];
+
+  const KEY_BAG  = 'vowy.bag';
+  const KEY_LAST = 'vowy.last';
+
+  /* localStorage may be unavailable (private mode, file:// in some browsers);
+     fall back to memory so the game keeps working, just without persistence. */
+  const mem = Object.create(null);
+  function read(key){
+    try { const v = localStorage.getItem(key); return v == null ? mem[key] : JSON.parse(v); }
+    catch (_) { return mem[key]; }
+  }
+  function write(key, value){
+    mem[key] = value;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+  }
+
+  /* A shuffled bag over the 15 words. Every word comes once before any repeats,
+     and a fresh bag never starts with the word just shown — so a reload always
+     gives a different word, not the same one every time. */
+  let last = Number.isInteger(read(KEY_LAST)) ? read(KEY_LAST) : -1;
+  let bag  = Array.isArray(read(KEY_BAG)) ? read(KEY_BAG) : [];
+
+  function nextIndex(){
+    bag = bag.filter(i => Number.isInteger(i) && i >= 0 && i < WORDS.length);
+    if (bag.length === 0){
+      bag = WORDS.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      if (bag[0] === last && bag.length > 1){
+        const j = 1 + Math.floor(Math.random() * (bag.length - 1));
+        [bag[0], bag[j]] = [bag[j], bag[0]];
+      }
+    }
+    last = bag.shift();
+    write(KEY_BAG, bag);
+    write(KEY_LAST, last);
+    return last;
+  }
+
+  const wordEl = document.getElementById('word');
+  const vowEl  = document.getElementById('vow');
+  const goEl   = document.getElementById('go');
+  const backEl = document.getElementById('back');
+  const vowChoices = document.getElementById('vowChoices');
+  const vowChoice = document.getElementById('vowChoice');
+  const portal = document.getElementById('portal');
+  const portalWord = document.getElementById('portalWord');
+  const kickerEl = document.getElementById('kicker');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const KICKER = 'One flove at a time';
+  let chosen = null;
+
+  function showGo(){
+    goEl.textContent = 'Vow';
+    goEl.setAttribute('aria-label', 'Vow a word');
+    goEl.hidden = false;
+    goEl.classList.add('is-ready');
+    vowChoices.hidden = true;
+  }
+
+  function showChoices(){
+    if (!chosen) return;
+    goEl.hidden = true;
+    vowChoice.textContent = 'Vow ' + chosen;
+    vowChoice.setAttribute('aria-label', 'Vow ' + chosen + ' — go to flove.org');
+    vowChoice.classList.remove('fade');
+    vowChoices.hidden = false;
+    void vowChoices.offsetWidth;
+    vowChoice.classList.add('fade');
+  }
+
+  function typeIntro(done){
+    kickerEl.textContent = '';
+    if (reduce){
+      kickerEl.textContent = KICKER;
+      done();
+      return;
+    }
+    let i = 0;
+    (function type(){
+      kickerEl.textContent = KICKER.slice(0, ++i);
+      if (i < KICKER.length) setTimeout(type, 110);
+      else setTimeout(done, 220);
+    })();
+  }
+
+  typeIntro(showGo);
+
+  let current = null;
+  let revealed = false;
+  let goingBack = false;
+  let backTimer = null;
+
+  function armBack(){
+    clearTimeout(backTimer);
+    if (reduce){ backEl.classList.add('show'); return; }
+    backTimer = setTimeout(function(){ backEl.classList.add('show'); }, 10000);
+  }
+
+  function reveal(){
+    if (revealed) return;
+    revealed = true;
+    vowChoices.hidden = true;
+    backEl.classList.remove('show');
+    clearTimeout(backTimer);
+    document.body.classList.remove('returning');
+    current = nextIndex();
+    wordEl.textContent = WORDS[current];
+
+    if (reduce){
+      document.body.classList.add('playing');
+      vowEl.hidden = false;
+      vowEl.classList.add('in');
+      armBack();
+      return;
+    }
+    document.body.classList.add('leaving');
+    setTimeout(() => {
+      document.body.classList.add('playing');
+      vowEl.hidden = false;
+      vowEl.classList.add('in');
+      armBack();
+    }, 240);
+  }
+
+  /* the mark is the way back: the vow slides out to the left and the
+     intro comes in from the same side. */
+  function goBack(){
+    if (!revealed || goingBack) return;
+    goingBack = true;
+    clearTimeout(backTimer);
+    vowEl.classList.remove('in');
+    void vowEl.offsetWidth;
+    vowEl.classList.add('out');
+
+    setTimeout(() => {
+      vowEl.hidden = true;
+      vowEl.classList.remove('out');
+      wordEl.textContent = '';
+      chosen = WORDS[current];
+      current = null;
+      revealed = false;
+      goingBack = false;
+
+      goEl.classList.remove('is-ready');
+      goEl.hidden = true;
+      document.body.classList.remove('playing', 'leaving');
+      document.body.classList.add('returning');
+      setTimeout(() => document.body.classList.remove('returning'), 420);
+      typeIntro(function(){});
+      setTimeout(showChoices, reduce ? 0 : 5000);
+    }, 320);
+  }
+
+  goEl.addEventListener('click', function(){
+    if (chosen) { window.location.href = 'https://flove.org'; return; }
+    reveal();
+  });
+  backEl.addEventListener('click', goBack);
+
+  let portalStarted = false;
+  vowChoice.addEventListener('click', function(e){
+    e.preventDefault();
+    if (portalStarted) return;
+    portalStarted = true;
+    if (reduce) { window.location.href = 'https://flove.org'; return; }
+    document.body.classList.add('to-flove');
+    portalWord.textContent = chosen;
+    portalWord.classList.remove('show');
+    void portalWord.offsetWidth;
+    portalWord.classList.add('show');
+    portal.classList.add('fill');
+    setTimeout(function(){
+      portal.classList.add('white');
+      setTimeout(function(){
+        window.location.href = 'https://flove.org';
+      }, 5000);
+    }, 5000);
+  });
+})();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "vowy",
+  "status": "complete",
+  "fields": [
+    { "id": "word", "label": "Word", "type": "text" },
+    { "id": "vow", "label": "Vow", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) {
+    try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); }
+    catch (_) { return null; }
+  },
+  set: function (key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (_) { return false; }
+  }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: 'vowy', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var el = document.getElementById('word');
+    var word = el ? el.textContent.trim() : '';
+    return {
+      schema: 'flove-portrait/1',
+      app: 'vowy',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: word ? 'A vow to ' + word : 'No vow yet',
+      rows: word ? [{ title: 'Vow', items: [word] }] : []
+    };
+  },
+  validate: function (p) {
+    return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] };
+  },
+  consult: function () {
+    var p = window.flovePortrait.get();
+    return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows };
+  },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'vowy-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], 'vowy-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: 'Vowy' });
+    }
+    return Promise.resolve();
+  },
+  conformance: function () {
+    var p = window.flovePortrait.get();
+    return { ok: window.flovePortrait.validate(p).ok, app: 'vowy', schema: p.schema, rows: p.rows.length };
+  }
+};
+</script>
+</body>
+</html>

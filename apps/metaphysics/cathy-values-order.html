@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: standard
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: N/A
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<title>Cathy · Flove &amp; Vatican values order</title>
+<style>
+  :root{
+    --bg:#0b0c10;
+    --panel:#111319;
+    --ink:#e6eef8;
+    --ink-dim:#a9b4c3;
+    --accent:#4dd0e1;
+    --accent-2:#ff8a65;
+    --cmd:#ff6a7d;
+    --sin:#46d98a;
+    --line:rgba(255,255,255,.20);
+    --faint:rgba(255,255,255,.12);
+    --radius:14px;
+    --font-ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh;
+    background:radial-gradient(120% 100% at 50% 0%, rgba(77,208,225,.08), transparent 55%), var(--bg);
+    color:var(--ink); font:15px/1.45 var(--font-ui);
+  }
+  button{font:inherit}
+  .top{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    max-width:1200px; margin:0 auto; padding:18px 18px 10px;
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .mark{width:44px;height:44px;flex:0 0 auto;color:var(--accent)}
+  .kicker{margin:0 0 3px;font:700 .62rem/1 var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:0;font:700 1.2rem/1.2 var(--font-ui)}
+  .back{
+    margin-left:auto; color:var(--ink-dim); text-decoration:none;
+    border:1px solid var(--line); border-radius:999px; padding:9px 14px;
+    font-weight:700; font-size:.85rem;
+  }
+  .back:hover{color:var(--accent);border-color:var(--accent)}
+  .intro{
+    max-width:1200px; margin:0 auto; padding:0 18px 12px;
+    color:var(--ink-dim); font-size:.9rem; line-height:1.55;
+  }
+  .columns{
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    max-width:1200px; margin:0 auto; padding:0 18px 18px;
+  }
+  .col{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; min-width:0;
+  }
+  .col-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .col h2{margin:0;font:700 1.05rem/1.2 var(--font-ui)}
+  .col-sub{margin:2px 0 0;color:var(--ink-dim);font-size:.78rem}
+  .group + .group{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .group h3{margin:0 0 7px;font:700 .68rem/1 var(--font-ui);letter-spacing:.14em;text-transform:uppercase}
+  .group.cmd h3{color:var(--cmd)}
+  .group.sin h3{color:var(--sin)}
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto}
+  .item{
+    display:flex; align-items:flex-start; gap:8px;
+    border:1px solid var(--line); border-radius:10px;
+    background:rgba(255,255,255,.025); padding:7px 8px;
+  }
+  .item .num{
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    font:700 .68rem/1 var(--font-ui);
+    background:rgba(77,208,225,.12); color:var(--accent);
+  }
+  .item .txt{flex:1 1 auto;min-width:0;font-size:.84rem;line-height:1.4;overflow-wrap:anywhere}
+  .item .translation{display:block;margin-top:3px;font-size:.73rem;color:var(--ink-dim);line-height:1.35}
+  .moves{display:flex;gap:4px;flex:0 0 auto}
+  .move{
+    width:30px;height:30px;border-radius:8px;
+    border:1px solid var(--line); background:#0f1320; color:var(--ink-dim);
+    font:700 .75rem/1 var(--font-ui); cursor:pointer;
+  }
+  .move:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .move:disabled{opacity:.25;cursor:not-allowed}
+  .move:focus-visible,.back:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .export{
+    max-width:1200px; margin:0 auto; padding:0 18px 26px;
+  }
+  .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .btn{
+    border:1px solid var(--line); background:#0f1320; color:var(--ink);
+    border-radius:999px; padding:9px 15px; font-weight:700; font-size:.82rem; cursor:pointer;
+  }
+  .btn.primary{border-color:var(--accent);background:var(--accent);color:#001018}
+  .btn:hover{filter:brightness(1.12)}
+  .status{color:var(--accent);font-size:.82rem;font-weight:700}
+  #orderOut{
+    width:100%; min-height:220px; resize:vertical;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:#0d1018; color:var(--ink);
+    padding:14px; font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+  @media (max-width: 820px){
+    .columns{grid-template-columns:1fr}
+    .list{max-height:none}
+  }
+  @media (pointer: coarse){
+    .move,.btn,.back{min-height:40px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="12" y="12" width="76" height="76" rx="4" fill="none" stroke="currentColor" stroke-width="5"/>
+      <line x1="22" y1="22" x2="78" y2="78" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <line x1="78" y1="22" x2="22" y2="78" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="50" cy="50" r="6" fill="currentColor"/>
+    </svg>
+    <div>
+      <p class="kicker">Cathy · order tool</p>
+      <h1>Flove &amp; Vatican values</h1>
+    </div>
+  </div>
+  <a class="back" href="cathy.html">← Cathy</a>
+</header>
+
+<p class="intro">
+  Move each value up or down inside its group. Vatican values show their Spanish
+  translation underneath. Copy or save the JSON at the bottom and paste it back so the
+  final table defaults can be updated.
+</p>
+
+<main class="columns">
+  <section class="col" aria-labelledby="floveTitle">
+    <div class="col-head">
+      <div>
+        <h2 id="floveTitle">Flove</h2>
+        <p class="col-sub">Reference values</p>
+      </div>
+    </div>
+    <div class="group cmd">
+      <h3>Commandments</h3>
+      <ol class="list" id="flove-commandments" data-col="flove" data-group="commandments"></ol>
+    </div>
+    <div class="group sin">
+      <h3>Sins</h3>
+      <ol class="list" id="flove-sins" data-col="flove" data-group="sins"></ol>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="vaticanTitle">
+    <div class="col-head">
+      <div>
+        <h2 id="vaticanTitle">Vatican</h2>
+        <p class="col-sub">Official reference</p>
+      </div>
+    </div>
+    <div class="group cmd">
+      <h3>Commandments</h3>
+      <ol class="list" id="vatican-commandments" data-col="vatican" data-group="commandments"></ol>
+    </div>
+    <div class="group sin">
+      <h3>Sins</h3>
+      <ol class="list" id="vatican-sins" data-col="vatican" data-group="sins"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="export">
+  <div class="actions">
+    <button type="button" class="btn primary" id="copyBtn">Copy order</button>
+    <button type="button" class="btn" id="saveBtn">Save JSON</button>
+    <button type="button" class="btn" id="resetFloveBtn">Reset Flove</button>
+    <button type="button" class="btn" id="resetVaticanBtn">Reset Vatican</button>
+    <span class="status" id="status" role="status"></span>
+  </div>
+  <label for="orderOut" class="col-sub" style="display:block;margin:0 0 6px">Exported order</label>
+  <textarea id="orderOut" readonly spellcheck="false" aria-label="Exported order JSON"></textarea>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const FLOVE_COMMANDMENTS = [
+    "Love Now","Love Whole","No envy","No steal","No kill","Be pure",
+    "Control lust","Be honest","Cheer past","Glorify party","No naive","Be gentle"
+  ];
+  const FLOVE_SINS = [
+    "Sloth","Pride","Envy","Greed","Wrath","Gluttony","Lust",
+    "Deceit","Treach","Boring","Wishful","Stupid"
+  ];
+  const VATICAN_COMMANDMENTS = [
+    "I am the Lord your God; you shall not have other gods before me.",
+    "You shall not take the name of the Lord your God in vain.",
+    "Remember to keep holy the Lord’s Day.",
+    "Honour your father and your mother.",
+    "You shall not kill.",
+    "You shall not commit adultery.",
+    "You shall not steal.",
+    "You shall not bear false witness against your neighbour.",
+    "You shall not covet your neighbour’s wife.",
+    "You shall not covet your neighbour’s goods."
+  ];
+  const VATICAN_SINS = [
+    "Envy","Gluttony","Greed","Lust","Pride","Sloth","Wrath"
+  ];
+  const VATICAN_COMMANDMENTS_ES = [
+    "Yo soy el Señor tu Dios; no tendrás otros dioses delante de mí.",
+    "No tomarás el nombre del Señor tu Dios en vano.",
+    "Santificarás las fiestas.",
+    "Honra a tu padre y a tu madre.",
+    "No matarás.",
+    "No cometerás adulterio.",
+    "No robarás.",
+    "No darás falso testimonio ni mentirás.",
+    "No consentirás pensamientos ni deseos impuros.",
+    "No codiciarás los bienes ajenos."
+  ];
+  const VATICAN_SINS_ES = [
+    "Envidia","Gula","Avaricia","Lujuria","Soberbia","Pereza","Ira"
+  ];
+  const VATICAN_ES = Object.create(null);
+  VATICAN_COMMANDMENTS.forEach((en, i) => { VATICAN_ES[en] = VATICAN_COMMANDMENTS_ES[i]; });
+  VATICAN_SINS.forEach((en, i) => { VATICAN_ES[en] = VATICAN_SINS_ES[i]; });
+
+  const state = {
+    flove: {
+      commandments: FLOVE_COMMANDMENTS.slice(),
+      sins: FLOVE_SINS.slice()
+    },
+    vatican: {
+      commandments: VATICAN_COMMANDMENTS.slice(),
+      sins: VATICAN_SINS.slice()
+    }
+  };
+
+  const $ = (s, r=document) => r.querySelector(s);
+  const lists = {
+    "flove-commandments": { col:"flove", group:"commandments" },
+    "flove-sins": { col:"flove", group:"sins" },
+    "vatican-commandments": { col:"vatican", group:"commandments" },
+    "vatican-sins": { col:"vatican", group:"sins" }
+  };
+
+  function valuesFor(meta){ return state[meta.col][meta.group]; }
+
+  function renderList(id){
+    const el = document.getElementById(id);
+    if (!el) return;
+    const meta = lists[id];
+    const arr = valuesFor(meta);
+    el.innerHTML = '';
+    arr.forEach((text, i) => {
+      const li = document.createElement('li');
+      li.className = 'item';
+      li.dataset.index = String(i);
+
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = String(i + 1);
+
+      const txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = text;
+      if (meta.col === 'vatican' && VATICAN_ES[text]){
+        const tr = document.createElement('span');
+        tr.className = 'translation';
+        tr.lang = 'es';
+        tr.textContent = VATICAN_ES[text];
+        txt.appendChild(tr);
+      }
+
+      const moves = document.createElement('span');
+      moves.className = 'moves';
+
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'move';
+      up.textContent = '↑';
+      up.setAttribute('aria-label', 'Move up: ' + text);
+      up.disabled = i === 0;
+      up.addEventListener('click', () => move(id, i, -1));
+
+      const down = document.createElement('button');
+      down.type = 'button';
+      down.className = 'move';
+      down.textContent = '↓';
+      down.setAttribute('aria-label', 'Move down: ' + text);
+      down.disabled = i === arr.length - 1;
+      down.addEventListener('click', () => move(id, i, 1));
+
+      moves.append(up, down);
+      li.append(num, txt, moves);
+      el.appendChild(li);
+    });
+  }
+
+  function move(id, i, dir){
+    const meta = lists[id];
+    const arr = valuesFor(meta);
+    const j = i + dir;
+    if (j < 0 || j >= arr.length) return;
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    renderAll();
+  }
+
+  function renderAll(){
+    Object.keys(lists).forEach(renderList);
+    updateOut();
+  }
+
+  function exported(){
+    return JSON.stringify(state, null, 2);
+  }
+
+  function updateOut(){
+    const out = $('#orderOut');
+    if (out) out.value = exported();
+  }
+
+  function resetFlove(){
+    state.flove.commandments = FLOVE_COMMANDMENTS.slice();
+    state.flove.sins = FLOVE_SINS.slice();
+    renderAll();
+  }
+
+  function resetVatican(){
+    state.vatican.commandments = VATICAN_COMMANDMENTS.slice();
+    state.vatican.sins = VATICAN_SINS.slice();
+    renderAll();
+  }
+
+  async function copyOrder(){
+    const text = exported();
+    try{
+      await navigator.clipboard.writeText(text);
+      setStatus('Copied');
+    }catch(_){
+      const out = $('#orderOut');
+      out.focus(); out.select();
+      try { document.execCommand('copy'); setStatus('Copied'); }
+      catch(__){ setStatus('Select the JSON and copy it'); }
+    }
+  }
+
+  function saveOrder(){
+    const blob = new Blob([exported()], { type:'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cathy-values-order.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus('Saved');
+  }
+
+  let statusTimer = null;
+  function setStatus(text){
+    const el = $('#status');
+    if (!el) return;
+    el.textContent = text;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { el.textContent = ''; }, 2200);
+  }
+
+  $('#copyBtn').addEventListener('click', copyOrder);
+  $('#saveBtn').addEventListener('click', saveOrder);
+  $('#resetFloveBtn').addEventListener('click', resetFlove);
+  $('#resetVaticanBtn').addEventListener('click', resetVatican);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

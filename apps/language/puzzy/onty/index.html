@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: launcher
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: N/A
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>onty · Axis &amp; Square Board</title>
+  <meta name="description" content="onty — drag items from keyword lists onto axes, squares and triangles, then read their ranks and geometry.">
+  <meta name="author" content="Marc (marcflove)">
+  <style>
+    /* critical CSS */
+    :root{--bg:#0f1116;--panel:#171a21;--text:#e8eef9;--muted:#a9b4c2;--accent:#4cc9f0;--sig:#2bd576;--line:#2a2f3a}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans',sans-serif}
+    .app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+    .topbar{display:flex;gap:.75rem;align-items:center;justify-content:flex-start;flex-wrap:wrap;row-gap:.35rem;background:var(--panel);border-bottom:1px solid var(--line);padding:.5rem .75rem;position:sticky;top:0;z-index:50}
+    .brand-wrap{position:relative;display:flex;align-items:center;gap:.35rem}
+    .brand{display:flex;align-items:center;gap:.5rem;background:none;border:0;color:var(--text);padding:.3rem .5rem;border-radius:10px;cursor:pointer;font-family:inherit;line-height:1}
+    .book-wrap{position:relative;display:inline-flex}
+    .book-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:26px;padding:0;border-radius:8px;border:1px solid var(--line);background:#12151b;color:var(--muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .15s}
+    .book-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+    .book-btn[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#0c0f14}
+    .book-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:80;display:flex;flex-direction:column;gap:.35rem;width:max-content;max-width:min(92vw,920px);padding:.45rem;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+    .book-menu[hidden]{display:none}
+    .book-row{display:flex;align-items:center;gap:.3rem;flex-wrap:nowrap;overflow-x:auto;padding-bottom:.1rem;scrollbar-width:thin;scrollbar-color:#3a4553 transparent}
+    .book-row[hidden]{display:none}
+    .book-subs{display:flex;flex-direction:column;gap:.3rem}
+    .book-subs[hidden]{display:none}
+    .book-subrow{display:flex;align-items:center;gap:.3rem;flex-wrap:nowrap;overflow-x:auto;padding-bottom:.1rem;scrollbar-width:thin;scrollbar-color:#3a4553 transparent}
+    .book-subrow::-webkit-scrollbar{height:6px}
+    .book-subrow::-webkit-scrollbar-thumb{background:#3a4553;border-radius:999px}
+    .book-subrow::-webkit-scrollbar-track{background:transparent}
+    .book-row::-webkit-scrollbar{height:6px}
+    .book-row::-webkit-scrollbar-thumb{background:#3a4553;border-radius:999px}
+    .book-row::-webkit-scrollbar-track{background:transparent}
+    .book-label{flex:0 0 auto;font-size:.58rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.2rem .1rem}
+    .book-list-chips{display:flex;align-items:center;gap:.3rem;flex-wrap:nowrap}
+    .book-cat{padding:.3rem .55rem;border-radius:999px;border:1px solid color-mix(in srgb, var(--cat) 45%, var(--line));background:#12151b;color:var(--cat);font:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap}
+    .book-cat[data-cat="all"]{--cat:#4cc9f0}
+    .book-cat[data-cat="metaphysics"]{--cat:#ff5a3c}
+    .book-cat[data-cat="science"]{--cat:#3b82f6}
+    .book-cat[data-cat="biology"]{--cat:#22a06b}
+    .book-cat[data-cat="linguistics"]{--cat:#8b5cf6}
+    .book-cat[data-cat="psychosocial"]{--cat:#e0499b}
+    .book-cat[data-cat="economy"]{--cat:#6b6bd9}
+    .book-cat:hover{border-color:var(--cat);color:var(--text)}
+    .book-cat.active{background:var(--cat);border-color:var(--cat);color:#0c0f14;font-weight:700}
+    .book-extra{display:flex;flex-direction:column;gap:.35rem}
+    .book-extra[hidden]{display:none}
+    .book-more{align-self:flex-end;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);background:#12151b;color:var(--muted);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
+    .book-more:hover{border-color:var(--accent);color:var(--text)}
+    .book-list{--cat:#6b7280;padding:.28rem .5rem;border-radius:999px;border:1px solid color-mix(in srgb, var(--cat) 40%, var(--line));background:#12151b;color:var(--cat);font:inherit;font-size:.68rem;cursor:pointer;white-space:nowrap}
+    .book-list:hover{border-color:var(--cat);color:var(--text)}
+    .book-list.active{background:var(--cat);border-color:var(--cat);color:#0c0f14;font-weight:700}
+    .brand:hover{background:#12151b}
+    .onty-mark{display:block;flex:none}
+    .brand .title{font-size:1.35rem;font-weight:300;letter-spacing:.01em}
+    .brand .title .y{color:var(--sig)}
+    .brand .chev{display:flex;color:var(--muted);transition:transform .18s ease}
+    .brand[aria-expanded="true"] .chev{transform:rotate(180deg)}
+
+    /* Main menu: opens from the logo + title */
+    .tools{position:absolute;left:0;top:calc(100% + 8px);z-index:70;display:none;flex-direction:column;gap:.3rem;min-width:236px;padding:.45rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+    .tools.open{display:flex}
+    .tools .tool{width:100%;text-align:left;background:#26313f;border:1px solid #34455c;border-radius:9px;padding:.5rem .7rem;color:var(--text);font:inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .08s ease}
+    .tools .tool:hover{background:#33445a;border-color:#5a7fa5}
+    /* two-block menu (§13.5): App · Flove */
+    .tools a.tool{display:block;text-decoration:none}
+    .tools .tool-sep{height:1px;background:var(--line);margin:3px 2px}
+    .tools .tool-lbl{padding:.25rem .5rem .1rem;font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+    .tools .tool-parents{margin:0}
+    .tools .tool-parents > summary{list-style:none;cursor:pointer}
+    .tools .tool-parents > summary::-webkit-details-marker{display:none}
+    .tools .tool-parents a.tool{padding-left:1.2rem;font-size:.82rem}
+    .tools .tool:active{transform:translateY(1px)}
+    #tool-about{background:linear-gradient(135deg,rgba(76,201,240,.22),rgba(43,213,118,.18)),#26313f;border-color:#3f6b7c;font-weight:600}
+
+    .menus{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+    .seg{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem;background:#12151b;border:1px solid var(--line);border-radius:999px}
+    .seg-btn{position:relative;display:block;cursor:pointer}
+    .seg-btn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+    .seg-btn span{display:block;padding:.4rem .85rem;border:1px solid transparent;border-radius:999px;background:#1b222d;color:var(--muted);font-size:.85rem;line-height:1.1;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .08s ease}
+    .seg-btn:hover span{background:#243040;color:var(--text);border-color:#3c4a5e}
+    .seg-btn:active span{transform:translateY(1px)}
+    .seg-btn input:checked+span{background:linear-gradient(135deg,rgba(76,201,240,.92),rgba(43,213,118,.78));border-color:var(--accent);color:#07131b;font-weight:700;box-shadow:0 4px 14px rgba(76,201,240,.22)}
+    .seg-btn input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+    #mode-block .seg-btn span{padding:.34rem .7rem;font-size:.8rem}
+    .seg-mini{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:999px;background:#1b222d;color:var(--muted);font:inherit;font-size:.62rem;font-weight:700;line-height:1;padding:.14rem .32rem;cursor:pointer}
+    .seg-mini[hidden]{display:none}
+    .seg-mini:hover{border-color:var(--accent);color:var(--text)}
+    .seg-mini[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#07131b}
+    .load-floves{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:#1b222d;color:var(--muted);border-radius:999px;padding:.42rem .8rem;font:inherit;font-size:.85rem;line-height:1.1;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .08s ease}
+    .load-floves:hover{background:#243040;color:var(--text);border-color:#3c4a5e}
+    .load-floves:active{transform:translateY(1px)}
+    .load-floves[aria-pressed="true"]{background:linear-gradient(135deg,rgba(76,201,240,.92),rgba(43,213,118,.78));border-color:var(--accent);color:#07131b;font-weight:700;box-shadow:0 4px 14px rgba(76,201,240,.22)}
+    .load-floves .flove-dot{font-size:.95rem;line-height:1}
+    .top-reset{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:#1b222d;color:var(--muted);border-radius:999px;padding:.42rem .8rem;font:inherit;font-size:.85rem;line-height:1.1;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .08s ease}
+    .top-reset:hover{background:#2a2022;color:#ffb3b3;border-color:#8a4a4a}
+    .top-reset:active{transform:translateY(1px)}
+    .main{display:grid;grid-template-columns:300px 1fr;gap:12px;padding:12px;max-width:1400px;margin:0 auto;width:100%}
+    @media (max-width: 900px){.main{grid-template-columns:1fr}.sidebar{position:static}}
+    .sidebar{position:sticky;top:64px;align-self:start;display:flex;flex-direction:column;gap:.5rem}
+    .list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .list summary{cursor:pointer;list-style:none;padding:.6rem .8rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .list summary::-webkit-details-marker{display:none}
+    .badge{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .5rem;border-radius:999px;font-weight:600}
+    .list-cat{font-size:.58rem;line-height:1;padding:.18rem .34rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+    .items{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:.6rem .8rem}
+    .pill{padding:.45rem .6rem;background:#0f1218;border:1px dashed var(--line);border-radius:10px;text-align:center;cursor:grab;user-select:none}
+    .canvas-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow:visible}
+    .canvas{position:relative;width:100%;min-height:640px}
+    .square{position:absolute;inset:10% 12%;border:2px solid var(--muted)}
+    .axis-h,.axis-v{position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--muted);transform:translateY(-50%)}
+    .axis-v{top:6%;bottom:6%;left:50%;width:2px;height:auto;transform:translateX(-50%)}
+    .target{position:absolute;border:2px solid #39404d;background:#0c0f14;color:#9fb0c8}
+    .target.point{width:90px;height:36px;border-radius:999px;transform:translate(-50%,-50%)}
+    .target.line{height:24px;border-radius:6px;transform-origin:center}
+    .target.highlight{border-color:var(--accent);box-shadow:0 0 0 4px rgba(76,201,240,.15)}
+    .shake{animation:shake .28s linear 1}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+    .stack{position:absolute;transform:translate(-50%,0);margin-top:8px;display:flex;flex-direction:column;gap:4px;max-width:42ch;z-index:2}
+    .stack .chip{font-size:.75rem;padding:.15rem .35rem;border-radius:999px;border:1px solid rgba(255,255,255,.18);white-space:nowrap;background:#0b0e13}
+    .stack .chip.layer-flove{border-style:solid;background:#0d1721;box-shadow:inset 0 0 0 1px rgba(76,201,240,.28)}
+    .stack .chip.layer-user{border-style:dashed}
+    .bottom{margin-top:10px;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+    .btn{border:1px solid var(--line);border-radius:12px;color:var(--text);padding:.6rem .95rem;cursor:pointer;position:relative;overflow:hidden}
+    .btn::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(76,201,240,.18),rgba(43,213,118,.18));opacity:.6;pointer-events:none}
+    .btn:hover{border-color:#4a5d7f}
+    .btn.save,.btn.share,.btn.publish{background:#0f141d}
+    .btn span{position:relative;z-index:1}
+
+    /* Table (smaller + embedded below canvas) */
+    .table-wrap{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:visible;font-size:.85rem}
+    table{width:100%;table-layout:fixed;border-collapse:collapse}
+    th,td{border-bottom:1px solid var(--line);padding:.55rem .65rem;text-align:center;overflow-wrap:anywhere}
+    .summary-mode-row td{padding:.5rem .65rem;background:#0f141d;color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;border-top:1px solid var(--line)}
+    th:first-child, td:first-child{text-align:center}
+    th{color:#a9b4c2;background:#12151b;position:sticky;top:0;z-index:1}
+    .summary-block + .summary-block{border-top:1px solid var(--line)}
+    .summary-title{margin:0;padding:.55rem .7rem .25rem;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    .summary-title .sub{letter-spacing:0;text-transform:none;color:#7f8b9b;font-weight:400}
+    .counts{display:flex;gap:.25rem;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+    .count-chip{display:inline-flex;align-items:center;justify-content:center;min-width:1.7rem;padding:.24rem .42rem;border:1px solid var(--line);border-radius:8px;background:#0f1218;color:var(--muted);font:inherit;font-size:.72rem;font-weight:700;line-height:1;cursor:pointer}
+    .count-chip.has-list{border-color:var(--accent);background:rgba(76,201,240,.12);color:var(--text)}
+    .count-chip.is-empty{border-color:var(--line);background:transparent;color:var(--muted);opacity:.28;cursor:pointer}
+    .count-chip.is-empty:disabled{cursor:default}
+    .count-chip.has-list:hover{border-color:var(--accent);color:var(--text)}
+    .count-chip.active{background:var(--accent);border-color:var(--accent);color:#0c0f14;opacity:1}
+    .count-chip.has-multi-2{box-shadow:0 0 0 1px #0b0e13,0 0 0 2px var(--accent)}
+    .count-chip.has-multi-3{box-shadow:0 0 0 1px #0b0e13,0 0 0 2px var(--accent),0 0 0 4px rgba(76,201,240,.42)}
+    .count-chip.has-multi-2.active,.count-chip.has-multi-3.active{box-shadow:0 0 0 1px #0b0e13,0 0 0 2px #07131b,0 0 0 4px rgba(76,201,240,.55)}
+    .subchapters{display:flex;flex-direction:column;gap:.3rem;padding:.35rem .55rem .6rem}
+    .sublist{background:#0f1218;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .sublist summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .5rem;font-size:.7rem;color:var(--muted)}
+    .sublist summary::-webkit-details-marker{display:none}
+    .sublist[open] summary{color:var(--text)}
+    .sub-name{font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+    .sub-count{font-size:.6rem;color:var(--muted)}
+    .sublist .items{padding:.4rem .5rem .55rem}
+    .empty-note{margin:0;padding:.8rem;color:var(--muted);font-size:.85rem;line-height:1.4}
+    .geometry-actions{display:flex;justify-content:center;padding:.7rem;border-top:1px solid var(--line)}
+
+    /* Half-square geometries (modes 2 and 3) */
+    .half-divider{position:absolute;left:50%;top:10%;bottom:10%;width:2px;background:var(--muted);transform:translateX(-50%);opacity:.8}
+    .half-h-divider{position:absolute;left:12%;right:12%;top:50%;height:2px;background:var(--muted);transform:translateY(-50%);opacity:.8}
+    .half-square{position:absolute;left:31%;width:38%;top:10%;height:80%;border:1px dashed #3a4553;border-radius:6px;pointer-events:none}
+    .half-square svg{display:block;width:100%;height:100%;overflow:visible}
+    .half-square polygon{fill:rgba(76,201,240,.05);stroke:var(--muted);stroke-width:.6;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+
+    /* See Geometry overlay */
+    #geometry-dialog{max-width:none;width:min(1600px,96vw);height:90vh;padding:0;display:none;flex-direction:column;overflow:hidden}
+    #geometry-dialog[open]{display:flex}
+    .geo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.85rem 1rem .4rem}
+    .geo-head h2{margin:0;font-size:1.3rem;font-weight:300}
+    .geo-head p{margin:.2rem 0 0;color:var(--muted);font-size:.85rem}
+    .geo-legend{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:0 1rem .55rem;color:var(--muted);font-size:.8rem}
+    .legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid;vertical-align:middle;margin-right:.3rem}
+    .legend-dot.user{border-style:dashed;border-color:#c8d3e2}
+    .legend-dot.flove{border-style:solid;border-color:var(--accent);background:rgba(76,201,240,.16)}
+    .geo-stage{position:relative;flex:1;min-height:0;margin:0 1rem 1rem;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at 50% 45%,#121722,#0b0e13 70%);overflow:hidden}
+    .geo-frame{position:absolute;left:12%;top:10%;width:76%;height:80%;border:2px solid var(--muted);box-shadow:inset 0 0 0 9999px rgba(255,255,255,.01)}
+    .geo-cross-h{position:absolute;left:50%;top:50%;width:90%;height:1px;background:#2d3744;transform:translateX(-50%)}
+    .geo-cross-v{position:absolute;top:5%;bottom:5%;left:50%;width:1px;background:#2d3744}
+    .geo-divider{position:absolute;left:50%;top:10%;bottom:10%;width:1px;background:#3b4a5c;border-left:1px dashed #3b4a5c}
+    .geo-triangle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .geo-triangle polygon{fill:none;stroke:#3b4a5c;stroke-width:.5;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+    .geo-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#3d4958;transform:translate(-50%,-50%);pointer-events:none}
+    .geo-dot.occupied{width:9px;height:9px;background:var(--accent);box-shadow:0 0 0 3px rgba(76,201,240,.16)}
+    .geo-stack{position:absolute;display:flex;flex-direction:column;gap:3px;z-index:2;max-width:30ch;transform:translate(-50%,0)}
+    .geo-stack.flip{flex-direction:column-reverse;transform:translate(-50%,-100%)}
+    .geo-chip{font-size:.72rem;padding:.18rem .45rem;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:#0b0e13;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+    .geo-chip.layer-user{border-style:dashed}
+    .geo-chip.layer-flove{border-style:solid;box-shadow:inset 0 0 0 1px rgba(76,201,240,.28)}
+    .geo-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:1rem;color:var(--muted);text-align:center}
+    .geo-empty.hidden{display:none}
+
+    dialog{border:1px solid var(--line);border-radius:12px;background:#0f1116;color:var(--text);padding:1rem;max-width:min(720px,90vw)}
+    dialog::backdrop{background:rgba(0,0,0,.6)}
+    .json-area{width:min(80vw,700px);height:220px}
+    .row-top{margin-top:.5rem}
+    .row-top-lg{margin-top:.8rem}
+    .dialog-form{margin:0}
+    .dialog-h3{margin:.2rem 0 .5rem}
+    .dialog-note{margin:.2rem 0 .8rem;color:#a9b4c2}
+    .dialog-check{display:flex;gap:.5rem;align-items:center;margin-top:.8rem}
+    .dialog-head{display:flex;justify-content:space-between;align-items:center}
+    .dialog-h2{margin:0}
+    .dialog-lede{opacity:.85}
+    .about-foot{margin-bottom:0;color:var(--muted);font-size:.85rem}
+    .app-footer{padding:1rem;color:var(--muted);text-align:center}
+
+    /* Big overlay modal */
+    #nav-modal{max-width:none;width:100vw;height:100vh;border-radius:0;padding:0}
+    #nav-modal .content{padding:2rem}
+
+    /* Rename modal */
+    #rename-dialog{max-width:min(900px,95vw)}
+    .rename-body{display:grid;grid-template-columns:1fr;gap:.8rem;max-height:60vh;overflow:auto}
+    .rename-group{border:1px solid var(--line);border-radius:12px;background:#0f141b}
+    .rename-group summary{padding:.5rem .7rem;cursor:pointer}
+    .rename-list{display:grid;grid-template-columns:repeat(2, minmax(180px, 1fr));gap:.5rem;padding:.7rem}
+    .rename-list label{display:flex;align-items:center;gap:.4rem}
+    .rename-list input{width:100%;padding:.35rem .5rem;border:1px solid #2a2f3a;border-radius:8px;background:#0c1016;color:var(--text)}
+
+    /* About modal — half-width */
+    #about-dialog{width:50vw;min-width:min(340px,92vw);max-width:none;max-height:78vh;overflow:auto;padding:1.1rem 1.2rem 1.2rem}
+    .about-head{display:flex;align-items:center;gap:.7rem}
+    .about-head form{margin-left:auto}
+    .about-head h2{margin:0;font-size:1.5rem;font-weight:300;line-height:1}
+    .about-head .kicker{margin:.15rem 0 0;color:var(--muted);font-size:.8rem}
+    .about-close{width:30px;height:30px;border-radius:8px;background:#1b222d;border:1px solid var(--line);color:var(--muted);cursor:pointer;font:inherit}
+    .about-close:hover{border-color:#5a7fa5;color:var(--text)}
+    #about-dialog p{line-height:1.45}
+    #about-dialog ul{margin:.4rem 0 .2rem;padding-left:1.1rem;line-height:1.6}
+    #about-dialog li b{color:var(--accent)}
+    .about-actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
+    .about-actions button{border:1px solid var(--line);background:#1b222d;color:var(--text);border-radius:9px;padding:.5rem .85rem;font:inherit;cursor:pointer}
+    .about-actions button:hover{border-color:#5a7fa5}
+    .about-actions .primary{background:linear-gradient(135deg,rgba(76,201,240,.9),rgba(43,213,118,.75));border-color:var(--accent);color:#07131b;font-weight:700}
+
+    /* Intro tour */
+    .tour{position:fixed;inset:0;z-index:200;display:none}
+    .tour.open{display:block}
+    .tour-spot{position:fixed;border:2px solid var(--accent);border-radius:14px;box-shadow:0 0 0 9999px rgba(4,6,10,.74);pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+    .tour-card{position:fixed;width:min(340px,calc(100vw - 24px));background:var(--panel);border:1px solid #3a4a61;border-radius:14px;padding:.85rem .9rem;box-shadow:0 24px 60px rgba(0,0,0,.6);color:var(--text)}
+    .tour-step{margin:0;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--sig)}
+    .tour-card h3{margin:.15rem 0 .35rem;font-size:1.02rem}
+    .tour-card p{margin:.2rem 0 .75rem;font-size:.87rem;line-height:1.45;color:var(--muted)}
+    .tour-nav{display:flex;gap:.4rem;align-items:center}
+    .tour-nav .spacer{flex:1}
+    .tour-nav button{border:1px solid var(--line);background:#1b222d;color:var(--text);border-radius:8px;padding:.35rem .65rem;font:inherit;font-size:.82rem;cursor:pointer}
+    .tour-nav button:hover{border-color:#5a7fa5}
+    .tour-nav button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+    .tour-nav .primary{background:linear-gradient(135deg,rgba(76,201,240,.85),rgba(43,213,118,.7));color:#07131b;font-weight:700;border-color:var(--accent)}
+
+    @media (max-width:900px){#about-dialog{width:92vw}}
+
+    @media (max-width: 768px){.canvas{min-height:560px}.items{grid-template-columns:1fr}.rename-list{grid-template-columns:1fr}}
+    @media print{.topbar,.sidebar,.canvas-wrap .bottom{display:none}body{background:#fff;color:#000}th,td{border:1px solid #000}}
+
+    /* Utilities */
+    .hidden{display:none!important}
+    .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+    /* Focus */
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+    /* Buttons */
+    .btn{transition:transform .08s ease, border-color .2s ease, box-shadow .2s ease}
+    .btn:hover{box-shadow:0 6px 22px rgba(76,201,240,.15)}
+    .btn:active{transform:translateY(1px)}
+
+    /* Sidebar lists */
+    .list summary:hover{background:#0f1218}
+    .pill{transition:background .15s,border-color .15s}
+    .pill:hover{background:#0c1016;border-style:solid}
+
+    /* Canvas visuals */
+    .square{box-shadow:inset 0 0 0 9999px rgba(255,255,255,.01)}
+    .axis-h,.axis-v{box-shadow:0 0 0 9999px rgba(255,255,255,.008) inset}
+    .target{transition:box-shadow .2s ease,border-color .2s ease, transform .2s ease}
+    .target:hover{border-color:var(--accent)}
+    .stack .chip{transition:background .15s}
+    .stack .chip:hover{background:#0e1218}
+
+    /* Responsive */
+    @media (max-width: 1200px){
+      .menus{gap:.6rem}
+    }
+    @media (max-width: 600px){
+      .menus{width:100%;justify-content:flex-start}
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <button class="brand" id="menu-toggle" type="button" aria-expanded="false" aria-controls="tools" aria-label="onty — open menu">
+        <svg class="onty-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false">
+          <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 8H56V56H8Z" stroke="var(--accent)"/>
+            <path d="M20 20H44V44H20Z" stroke="var(--accent)"/>
+            <path d="M44 44L37.7 37.7M26.3 26.3L11 11" stroke="var(--sig)"/>
+            <path d="M18 14L11 11L14 18" stroke="var(--sig)"/>
+            <circle cx="32" cy="32" r="4.4" fill="var(--sig)"/>
+          </g>
+        </svg>
+        <span class="title">ont<span class="y">y</span></span>
+        <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <div class="book-wrap" id="book-wrap">
+        <button class="book-btn" id="book-btn" type="button" aria-expanded="false" aria-controls="book-menu" title="Flove categories" aria-label="Flove categories">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>
+        </button>
+        <div class="book-menu" id="book-menu" hidden>
+          <div class="book-row" id="book-cats">
+            <span class="book-label">Categories</span>
+            <button class="book-cat" type="button" data-cat="metaphysics">Metaphysics</button>
+            <button class="book-cat" type="button" data-cat="science">Science</button>
+            <button class="book-cat" type="button" data-cat="biology">Biology</button>
+            <button class="book-cat" type="button" data-cat="linguistics">Linguistics</button>
+            <button class="book-cat" type="button" data-cat="psychosocial">Psychosocial</button>
+            <button class="book-cat active" type="button" data-cat="all">All</button>
+          </div>
+          <div class="book-subs" id="book-subs" hidden></div>
+          <div class="book-extra" id="book-extra" hidden>
+            <div class="book-row">
+              <span class="book-label">Numbers</span>
+              <span class="book-list-chips" id="book-nums"></span>
+            </div>
+            <div class="book-row">
+              <span class="book-label">Lists</span>
+              <span class="book-list-chips" id="book-lists"></span>
+            </div>
+          </div>
+          <button class="book-more" id="book-more" type="button">More</button>
+        </div>
+      </div>
+      <nav class="tools" id="tools" aria-label="Main menu">
+        <button class="tool" id="tool-why" type="button">Why</button>
+        <button class="tool" id="tool-about" type="button">About</button>
+        <a class="tool" href="../../sys/appy/index.html">Profile</a>
+        <div class="tool-sep" aria-hidden="true"></div>
+        <button class="tool" id="tool-reset" type="button">Reset</button>
+        <button class="tool" id="tool-rename" type="button">Rename items</button>
+        <button class="tool" id="tool-export" type="button">Export JSON</button>
+        <button class="tool" id="tool-import" type="button">Import JSON</button>
+        <button class="tool" id="tool-overlay" type="button">Open Overlay</button>
+        <div class="tool-sep" aria-hidden="true"></div>
+        <span class="tool-lbl">Flove</span>
+        <details class="tool-parents">
+          <summary class="tool">Parents</summary>
+          <a class="tool" href="../../../index.html">Apps</a>
+          <a class="tool" href="../index.html">Puzzy</a>
+        </details>
+        <a class="tool" href="https://raw.githubusercontent.com/floveorg/floveorg.github.io/main/apps/language/puzzy/onty/index.html" download>Download</a>
+        <a class="tool" href="https://flove.org" target="_blank" rel="noopener">Flove.org</a>
+      </nav>
+    </div>
+    <nav class="menus" aria-label="Board controls">
+      <div class="seg" id="mode-block" role="radiogroup" aria-label="Board mode by slot count">
+        <label class="seg-btn" title="2 · Polarity — half square, split left and right"><input type="radio" name="mode" value="2" aria-label="2, polarity"><span>2</span></label>
+        <label class="seg-btn" title="3 · Triangle — half square, three triangle vertices"><input type="radio" name="mode" value="3" aria-label="3, triangle"><span>3</span></label>
+        <label class="seg-btn" title="4 · Axis — cross with four directions"><input type="radio" name="mode" value="4" aria-label="4, axis"><span>4</span></label>
+        <label class="seg-btn" title="5 · Mini — square, four corners and centre"><input type="radio" name="mode" value="5" checked aria-label="5, mini square"><span>5</span></label>
+        <label class="seg-btn" title="7 · Medium — square, corners, centre and two midlines"><input type="radio" name="mode" value="7" aria-label="7, medium square"><span>7</span></label>
+        <label class="seg-btn" title="12 · Full — eight split edges and four split diagonals"><input type="radio" name="mode" value="12" aria-label="12, full square"><span>12</span></label>
+        <button class="seg-mini" id="btn-12-half" type="button" hidden title="Show the 12 placeholders in the upper half of the square" aria-label="Show the 12 placeholders in the upper half of the square" aria-pressed="false">½</button>
+      </div>
+      <button class="load-floves" id="btn-load-floves" type="button" aria-pressed="false" title="Load the preloaded flove lists. Press again to bring back your own items.">
+        <span class="flove-dot" aria-hidden="true">✦</span> Load floves
+      </button>
+      <button class="top-reset" id="btn-reset-top" type="button" title="Clear all filters, selections and placed items">↺ Reset</button>
+    </nav>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar" aria-label="Lists sidebar" id="sidebar"></aside>
+
+    <section aria-label="Canvas" class="canvas-wrap">
+      <div class="canvas" id="canvas" tabindex="0" aria-label="Interactive canvas">
+        <!-- backbone graphics -->
+        <div class="axis-h" id="axis-h" hidden></div>
+        <div class="axis-v" id="axis-v" hidden></div>
+        <div class="square" id="square" hidden></div>
+        <div class="half-divider" id="half-divider" hidden></div>
+        <div class="half-h-divider" id="half-h-divider" hidden></div>
+        <div class="half-square" id="half-square" hidden>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="25,75 50,25 75,75"/></svg>
+        </div>
+
+        <!-- 2 · Polarity and 3 · Triangle -->
+        <div class="target point" id="polarity-l" data-type="point" title="polarity-left"></div>
+        <div class="target point" id="polarity-r" data-type="point" title="polarity-right"></div>
+        <div class="target point" id="tri-bl" data-type="point" title="triangle-bottom-left"></div>
+        <div class="target point" id="tri-top" data-type="point" title="triangle-top"></div>
+        <div class="target point" id="tri-br" data-type="point" title="triangle-bottom-right"></div>
+
+        <!-- POINT targets -->
+        <div class="target point" id="vertex-nw" data-type="point" title="vertex-nw"></div>
+        <div class="target point" id="vertex-ne" data-type="point" title="vertex-ne"></div>
+        <div class="target point" id="vertex-se" data-type="point" title="vertex-se"></div>
+        <div class="target point" id="vertex-sw" data-type="point" title="vertex-sw"></div>
+        <div class="target point" id="center" data-type="point" title="center"></div>
+        <div class="target point" id="center-up" data-type="point" title="center-up"></div>
+        <div class="target point" id="center-down" data-type="point" title="center-down"></div>
+        <!-- Medium extra midline points -->
+        <div class="target point" id="midline-l" data-type="point" title="midline-left"></div>
+        <div class="target point" id="midline-r" data-type="point" title="midline-right"></div>
+
+        <!-- Axis points -->
+        <div class="target point" id="axis-n" data-type="point" title="axis-n"></div>
+        <div class="target point" id="axis-s" data-type="point" title="axis-s"></div>
+        <div class="target point" id="axis-e" data-type="point" title="axis-e"></div>
+        <div class="target point" id="axis-w" data-type="point" title="axis-w"></div>
+
+        <!-- LINE targets (split halves) -->
+        <div class="target line" id="edge-n-a" data-type="line" title="edge-n-a"></div>
+        <div class="target line" id="edge-n-b" data-type="line" title="edge-n-b"></div>
+        <div class="target line" id="edge-e-a" data-type="line" title="edge-e-a"></div>
+        <div class="target line" id="edge-e-b" data-type="line" title="edge-e-b"></div>
+        <div class="target line" id="edge-s-a" data-type="line" title="edge-s-a"></div>
+        <div class="target line" id="edge-s-b" data-type="line" title="edge-s-b"></div>
+        <div class="target line" id="edge-w-a" data-type="line" title="edge-w-a"></div>
+        <div class="target line" id="edge-w-b" data-type="line" title="edge-w-b"></div>
+
+        <div class="target line" id="diag-nw-se-a" data-type="line" title="diag-nw-se-a"></div>
+        <div class="target line" id="diag-nw-se-b" data-type="line" title="diag-nw-se-b"></div>
+        <div class="target line" id="diag-ne-sw-a" data-type="line" title="diag-ne-sw-a"></div>
+        <div class="target line" id="diag-ne-sw-b" data-type="line" title="diag-ne-sw-b"></div>
+
+        <!-- Extra diagonals for FULL -->
+        <div class="target line" id="diag-left-ur" data-type="line" title="diag-left-ur"></div>
+        <div class="target line" id="diag-left-dr" data-type="line" title="diag-left-dr"></div>
+        <div class="target line" id="diag-right-ul" data-type="line" title="diag-right-ul"></div>
+        <div class="target line" id="diag-right-dl" data-type="line" title="diag-right-dl"></div>
+      </div>
+
+      <!-- Ranks Tables: one independent summary per layer -->
+      <section class="table-wrap" aria-label="Ranks">
+        <div class="summary-block">
+          <h3 class="summary-title" id="summary-title-user">Your items</h3>
+          <table id="summary-user">
+            <thead>
+              <tr id="rank-head-user">
+                <th>Item</th><th>List</th><th>N</th><th>Mode</th><th>Slot</th><th>Rank</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="summary-block">
+          <h3 class="summary-title" id="summary-title-flove">Floves</h3>
+          <table id="summary-flove">
+            <thead>
+              <tr id="rank-head-flove">
+                <th>Item</th><th>List</th><th>N</th><th>Mode</th><th>Slot</th><th>Rank</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="geometry-actions">
+        <button class="btn geometry" id="btn-see-geometry" type="button"><span>◎ See Geometry</span></button>
+      </div>
+
+      <div class="bottom">
+        <button class="btn save" id="btn-save" type="button"><span>💾 Save</span></button>
+        <button class="btn share" id="btn-share" type="button"><span>🔗 Share</span></button>
+        <button class="btn publish" id="btn-publish" type="button"><span>⬇️ Publish</span></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Share/Import Modal -->
+  <dialog id="json-dialog">
+    <form method="dialog">
+      <h3 id="json-title">Data</h3>
+      <textarea id="json-area" class="json-area"></textarea>
+      <div class="row row-top">
+        <button class="tool" id="json-copy" type="button">Copy</button>
+        <button class="tool" type="submit">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Rename Items Modal -->
+  <dialog id="rename-dialog">
+    <form method="dialog" class="dialog-form">
+      <h3 class="dialog-h3">Rename items</h3>
+      <p class="dialog-note">Changes update the sidebar labels only. The summary table keeps the original names unless you tick the option below.</p>
+      <div class="rename-body" id="rename-body"></div>
+      <label class="dialog-check">
+        <input type="checkbox" id="apply-to-placed">
+        <span>Also update names in placed items (will affect the summary table)</span>
+      </label>
+      <div class="row row-top-lg">
+        <button class="tool" id="rename-apply" type="button">Apply</button>
+        <button class="tool" type="submit">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- See Geometry overlay -->
+  <dialog id="geometry-dialog" aria-labelledby="geo-title">
+    <div class="geo-head">
+      <div>
+        <h2 id="geo-title">Geometry</h2>
+        <p>All selections from both layers, overlaid on the board.</p>
+      </div>
+      <form method="dialog"><button class="tool" type="submit">Close</button></form>
+    </div>
+    <div class="geo-legend">
+      <span><i class="legend-dot user" aria-hidden="true"></i>Your items</span>
+      <span><i class="legend-dot flove" aria-hidden="true"></i>Floves</span>
+      <span id="geo-count"></span>
+    </div>
+    <div class="geo-stage" id="geo-stage">
+      <div class="geo-frame"></div>
+      <div class="geo-cross-h"></div>
+      <div class="geo-cross-v"></div>
+      <div class="geo-divider"></div>
+      <svg class="geo-triangle" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="31,70 50,30 69,70"/></svg>
+      <div class="geo-dots" id="geo-dots"></div>
+      <div class="geo-chips" id="geo-chips"></div>
+      <p class="geo-empty" id="geo-empty">No selections yet. Drop an item on the board, then open this view.</p>
+    </div>
+  </dialog>
+
+  <!-- Big overlay modal (invades navigation) -->
+  <dialog id="nav-modal">
+    <div class="content">
+      <div class="dialog-head">
+        <h2 class="dialog-h2">Overlay</h2>
+        <form method="dialog"><button class="tool" type="submit">Close</button></form>
+      </div>
+      <p class="dialog-lede">This is a fullscreen overlay modal that intentionally invades the navigation space.</p>
+    </div>
+  </dialog>
+
+  <!-- About modal -->
+  <dialog id="about-dialog">
+    <div class="about-head">
+      <svg class="onty-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true" focusable="false">
+        <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 8H56V56H8Z" stroke="var(--accent)"/>
+          <path d="M20 20H44V44H20Z" stroke="var(--accent)"/>
+          <path d="M44 44L37.7 37.7M26.3 26.3L11 11" stroke="var(--sig)"/>
+          <path d="M18 14L11 11L14 18" stroke="var(--sig)"/>
+          <circle cx="32" cy="32" r="4.4" fill="var(--sig)"/>
+        </g>
+      </svg>
+      <div>
+        <h2>onty</h2>
+        <p class="kicker">Axis &amp; Square board</p>
+      </div>
+      <form method="dialog"><button class="about-close" type="submit" aria-label="Close">✕</button></form>
+    </div>
+    <p>onty is a board for placing ideas on axes, squares and triangles. Drag items from the lists, then read their ranks and geometry.</p>
+    <p>onty is a board of axes and squares. Drag any item from the lists and drop it on a point or a line of the grid; the placement stays there, coloured by its list, and lands in the table with a rank.</p>
+    <ul>
+      <li><b>2 · Polarity</b> — a half square split left and right.</li>
+      <li><b>3 · Triangle</b> — three vertices inside a half square; <b>4 · Axis</b> is the four-direction cross.</li>
+      <li><b>5, 7 and 12</b> — square levels: corners and centre, then midlines, then eight split edges and four split diagonals.</li>
+      <li><b>Flove lists</b> — filter by category, subcategory, number and list; press Go to apply the selection.</li>
+      <li><b>See Geometry</b> — every selection from both layers on one wide board.</li>
+      <li><b>Rename</b> — labels change in the sidebar, and optionally on placed items.</li>
+      <li><b>Local</b> — the board, your names and your choices stay in this browser.</li>
+    </ul>
+    <p class="about-foot">Save keeps the board; Share exports it; Publish downloads the state and a plain-text summary.</p>
+    <div class="about-actions">
+      <form method="dialog"><button type="submit">Close</button></form>
+      <button class="primary" id="start-tour" type="button">Intro Tour</button>
+    </div>
+  </dialog>
+
+  <!-- Intro tour -->
+  <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div class="tour-spot" id="tour-spot"></div>
+    <div class="tour-card" id="tour-card">
+      <p class="tour-step" id="tour-step">Step 1 / 6</p>
+      <h3 id="tour-title">This is onty</h3>
+      <p id="tour-text"></p>
+      <div class="tour-nav">
+        <button id="tour-skip" type="button">Skip</button>
+        <span class="spacer"></span>
+        <button id="tour-back" type="button">Back</button>
+        <button class="primary" id="tour-next" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span class="tiny">Offline prototype · All data stays in your browser.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = (sel, root=document)=>root.querySelector(sel);
+  const $$ = (sel, root=document)=>Array.from(root.querySelectorAll(sel));
+  const STATE_KEY = 'axis-square-state-v5';
+  const STATE_VERSION = 8;
+  const NAMES_KEY = 'axis-square-names-v1';
+  const SUPPORTED = new Set([2,3,4,5,7,12]);
+
+  const MODES = {
+    '2':  { label:'2 · Polarity', short:'2',  geometry:'polarity', slots:2,
+            targets:['polarity-l','polarity-r'],
+            hint:'half square, split left / right' },
+    '3':  { label:'3 · Triangle', short:'3',  geometry:'triangle', slots:3,
+            targets:['tri-bl','tri-top','tri-br'],
+            hint:'half square, three triangle vertices' },
+    '4':  { label:'4 · Axis',     short:'4',  geometry:'axis',     slots:4,
+            targets:['axis-n','axis-e','axis-s','axis-w'],
+            hint:'cross with four directions' },
+    '5':  { label:'5 · Mini',     short:'5',  geometry:'square',   slots:5,
+            targets:['center','vertex-nw','vertex-ne','vertex-se','vertex-sw'],
+            hint:'square, corners and centre' },
+    '7':  { label:'7 · Medium',   short:'7',  geometry:'square',   slots:7,
+            targets:['center','vertex-nw','vertex-ne','vertex-se','vertex-sw','midline-l','midline-r'],
+            hint:'square, corners, centre and two midlines' },
+    '12': { label:'12 · Full',    short:'12', geometry:'square',   slots:12,
+            targets:['edge-n-a','edge-n-b','edge-e-a','edge-e-b',
+                     'edge-s-a','edge-s-b','edge-w-a','edge-w-b',
+                     'diag-nw-se-a','diag-nw-se-b','diag-ne-sw-a','diag-ne-sw-b'],
+            hint:'full square: eight split edges and four split diagonals' }
+  };
+  const MODE_KEYS = ['2','3','4','5','7','12'];
+
+  // Data: 23 user lists × 15 items (IDs stay stable)
+  const emojis = ['🜚','♞','♜','◆','✦','✸','⚑','☼','✿','♣','☯','✪','☄','✺','★','✧','✱','⬡','⬢','⬣','⬤','◈','♠'];
+  const lists = Array.from({length:23}, (_,i)=>{
+    const id = String(i+1).padStart(2,'0');
+    const hue = Math.round((i*360/23))%360;
+    const color = `hsl(${hue} 70% 55%)`;
+    const items = Array.from({length:15}, (_,k)=> ({
+      id: `item-${id}-${String(k+1).padStart(3,'0')}`,
+      label: `Item ${id}-${String(k+1).padStart(3,'0')}`
+    }));
+    return { id:`list-${id}`, name:`List ${id}`, icon: emojis[i%emojis.length], color, items };
+  });
+
+  // Apply saved names map
+  function loadNamesMap(){
+    try{ return JSON.parse(localStorage.getItem(NAMES_KEY)||'{}'); }catch{ return {}; }
+  }
+  function applyNamesMap(map, targetLists=lists){
+    Object.entries(map).forEach(([key,label])=>{
+      const [listId, itemId] = key.split('|');
+      const L = targetLists.find(l=>l.id===listId);
+      const it = L?.items.find(i=>i.id===itemId);
+      if(it && typeof label==='string') it.label = label;
+    });
+  }
+  const namesMap = loadNamesMap();
+  applyNamesMap(namesMap);
+
+  // Preloaded "floves": parsed from the plain-text source at the end of this page.
+  const FLOVE_CATEGORY_BY_SOURCE = {
+    1:'metaphysics', 2:'metaphysics', 3:'metaphysics', 4:'metaphysics',
+    5:'science', 6:'science', 7:'science', 8:'science', 9:'science', 10:'science',
+    11:'science', 12:'science', 13:'science', 14:'science', 15:'science', 16:'science',
+    17:'psychosocial',
+    18:'biology', 19:'biology', 20:'biology', 21:'biology', 22:'biology', 23:'biology',
+    24:'biology', 25:'biology', 26:'biology', 27:'biology',
+    28:'linguistics', 29:'linguistics',
+    30:'psychosocial', 31:'psychosocial', 32:'psychosocial', 33:'psychosocial'
+  };
+  const FLOVE_CATEGORY_LABEL = {
+    all:'All', metaphysics:'Metaphysics', science:'Science', biology:'Biology',
+    linguistics:'Linguistics', psychosocial:'Psychosocial', economy:'Economy'
+  };
+  const FLOVE_PARENT_CATS = ['metaphysics','science','biology','linguistics','psychosocial'];
+  const FLOVE_CATEGORY_COLOR = {
+    all:'#4cc9f0', metaphysics:'#ff5a3c', science:'#3b82f6', biology:'#22a06b',
+    linguistics:'#8b5cf6', psychosocial:'#e0499b', economy:'#6b6bd9'
+  };
+  // Parent → subcategories. Add more entries here and map their sources below.
+  const FLOVE_CATEGORY_SUBS = {
+    science: [{key:'math', label:'Math'}],
+    psychosocial: [{key:'economy', label:'Economy'}]
+  };
+  const FLOVE_SUB_COLOR = { math:'#3b82f6', economy:'#6b6bd9' };
+  const FLOVE_SUB_LABEL = { math:'Math', economy:'Economy' };
+  const FLOVE_SUB_BY_SOURCE = {
+    6:'math', 7:'math', 8:'math', 9:'math', 10:'math',
+    17:'economy'
+  };
+  let floveMode = false;
+  let floveCats = new Set();          // staged category filter (multi-select)
+  let floveSubs = new Set();          // staged subcategory filter (multi-select)
+  let floveListSel = new Set();       // staged source-list filter (multi-select)
+  let floveNums = new Set();          // staged count filter (multi-select)
+  let appliedCats = new Set();        // filters currently shown in the sidebar
+  let appliedSubs = new Set();
+  let appliedLists = new Set();
+  let appliedNums = new Set();
+  let full12Half = false;
+  let floveLists = [];
+  let floveLegacyLists = [];
+
+  const cleanLabel = s => String(s||'').replace(/\s+/g,' ').trim();
+  const roman = n => ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n-1] || String(n);
+
+  function dedupe(items){
+    const seen = new Set();
+    return items.filter(x=>{
+      const k = x.toLowerCase();
+      if(seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+  }
+  function splitItemLine(line){
+    let t = cleanLabel(line);
+    if(!t || /^\(.*\)$/.test(t)) return [];
+    t = t.replace(/^(Extended|See more|More|Continue)\s*:\s*/i,'');
+    const colon = t.indexOf(':');
+    if(colon > 0 && colon < t.length-1){
+      const prefix = t.slice(0,colon).trim();
+      if(prefix && prefix.split(/\s+/).length <= 4) t = t.slice(colon+1).trim();
+    }
+    return t.split(',').map(cleanLabel).filter(Boolean);
+  }
+  function trySplitUniformLines(g){
+    if(!g || g.lines.length < 2) return null;
+    const counts = g.lines.map(l=>l.length);
+    const first = counts[0];
+    if(first < 2 || !counts.every(n=>n===first)) return null;
+    if(!SUPPORTED.has(first)) return null;
+    return g.lines.map(l=>dedupe(l));
+  }
+  function parseFloveSource(){
+    const src = document.getElementById('flove-source');
+    if(!src) return [];
+    const blocks = [];
+    let cur = null;
+    src.textContent.split(/\r?\n/).forEach(line=>{
+      const m = line.match(/^\s*List\s*(\d+)\s*:\s*(.*)$/i);
+      if(m){ cur = { num:parseInt(m[1],10), title:m[2].trim(), lines:[] }; blocks.push(cur); }
+      else if(cur){ cur.lines.push(line); }
+    });
+
+    const out = [];
+    blocks.forEach((b, bi)=>{
+      let title = b.title.replace(/[:,]\s*$/,'').trim();
+      if(title.includes(',')) title = title.split(',')[0].trim();
+      if(!title) title = `List ${b.num}`;
+
+      // Split the raw block into a base part plus Extended / See more parts.
+      const segments = [];
+      let seg = { kind:'base', groups:[] };
+      segments.push(seg);
+      let group = null;
+      b.lines.forEach(raw=>{
+        const t = raw.trim();
+        if(!t){ group = null; return; }
+        const ext = t.match(/^(Extended|See more|More|Continue)\s*:\s*(.*)$/i);
+        if(ext){
+          seg = { kind: ext[1].toLowerCase().startsWith('ext') ? 'ext' : 'more', groups:[] };
+          segments.push(seg);
+          group = { items:[], lines:[] };
+          seg.groups.push(group);
+          const rest = ext[2].trim();
+          if(rest){
+            const items = splitItemLine(rest);
+            group.lines.push(items);
+            group.items.push(...items);
+          }
+          return;
+        }
+        const items = splitItemLine(t);
+        if(!items.length){ group = null; return; }
+        if(!group){ group = { items:[], lines:[] }; seg.groups.push(group); }
+        group.lines.push(items);
+        group.items.push(...items);
+      });
+
+      segments.forEach(s=>{
+        s.groups = s.groups.map(g=>({ items:dedupe(g.items), lines:g.lines })).filter(g=>g.items.length);
+      });
+
+      const produced = [];
+      const push = (items, kind, idx)=> produced.push({ kind, items:dedupe(items), idx });
+      segments.forEach(s=>{
+        if(!s.groups.length) return;
+        if(s.kind !== 'base'){
+          let gi = 0;
+          s.groups.forEach(g=>{
+            const split = trySplitUniformLines(g);
+            if(split) split.forEach(items=> push(items, s.kind, gi++));
+            else push(g.items, s.kind, gi++);
+          });
+          return;
+        }
+        const total = s.groups.reduce((n,g)=>n+g.items.length,0);
+        const allSingles = s.groups.every(g=>g.items.length===1);
+        if(s.groups.length === 1){
+          const g = s.groups[0];
+          const split = trySplitUniformLines(g);
+          if(split) split.forEach((items,i)=> push(items,'base',i));
+          else push(g.items,'base',0);
+          return;
+        }
+        if(allSingles && total <= 7){
+          push(s.groups.flatMap(g=>g.items), 'base', 0);
+          return;
+        }
+        if(SUPPORTED.has(total)){
+          push(s.groups.flatMap(g=>g.items), 'base', 0);
+          return;
+        }
+        let gi = 0;
+        s.groups.forEach(g=>{
+          const split = trySplitUniformLines(g);
+          if(split) split.forEach(items=> push(items,'base',gi++));
+          else push(g.items,'base',gi++);
+        });
+      });
+
+      // A combined 12-item list is the "all" list used by the 12 mode.
+      const allItems = dedupe(segments.flatMap(s=>s.groups.flatMap(g=>g.items)));
+      // Only merge a base + extended pair into one 12 list. A source with
+      // three 4-item groups (Teleology) stays three 4 lists, not one 12.
+      if(produced.length===2 && allItems.length===12 && !produced.some(p=>p.items.length===12)){
+        produced.push({ kind:'all', items:allItems, idx:0 });
+      }
+      if(!produced.length) return;
+
+      const baseCount = produced.filter(p=>p.kind==='base').length;
+      let baseSeen = 0, extSeen = 0, moreSeen = 0;
+      produced.forEach((p, pi)=>{
+        let suffix = '';
+        if(p.kind==='base'){
+          baseSeen++;
+          if(baseCount > 1) suffix = ` · ${roman(baseSeen)}`;
+        }else if(p.kind==='ext'){
+          extSeen++;
+          suffix = extSeen > 1 ? ` · ext ${roman(extSeen)}` : ' · ext';
+        }else if(p.kind==='more'){
+          moreSeen++;
+          suffix = moreSeen > 1 ? ` · more ${roman(moreSeen)}` : ' · more';
+        }else if(p.kind==='all'){
+          suffix = ' · all';
+        }
+        const idNum = String(b.num).padStart(2,'0');
+        const category = FLOVE_CATEGORY_BY_SOURCE[b.num] || 'metaphysics';
+        const sub = FLOVE_SUB_BY_SOURCE[b.num] || null;
+        out.push({
+          id: `flove-${idNum}-${pi+1}`,
+          name: `${title}${suffix}`,
+          icon: emojis[(bi + pi) % emojis.length],
+          color: FLOVE_SUB_COLOR[sub] || FLOVE_CATEGORY_COLOR[category],
+          count: p.items.length,
+          sourceNum: b.num,
+          part: p.kind,
+          category,
+          sub,
+          categoryLabel: sub ? FLOVE_SUB_LABEL[sub] : FLOVE_CATEGORY_LABEL[category],
+          items: p.items.map((label,k)=>({
+            id: `flove-item-${idNum}-${pi+1}-${String(k+1).padStart(3,'0')}`,
+            label
+          }))
+        });
+      });
+    });
+    floveLegacyLists = blocks.map((b, bi)=>{
+      let title = b.title.replace(/[:,]\s*$/,'').trim();
+      if(title.includes(',')) title = title.split(',')[0].trim();
+      if(!title) title = `List ${b.num}`;
+      const items = [];
+      b.lines.forEach(line=>{
+        const t = cleanLabel(line);
+        if(!t || /^\(.*\)$/.test(t)) return;
+        splitItemLine(t).forEach(x=>items.push(x));
+      });
+      const unique = dedupe(items);
+      const idNum = String(b.num).padStart(2,'0');
+      const hue = Math.round((bi*360/Math.max(1,blocks.length))%360);
+      return {
+        id: `flove-${idNum}`,
+        name: title,
+        icon: emojis[bi % emojis.length],
+        color: `hsl(${hue} 70% 55%)`,
+        legacy: true,
+        items: unique.map((label,k)=>({
+          id: `flove-item-${idNum}-${String(k+1).padStart(3,'0')}`,
+          label
+        }))
+      };
+    });
+    return out;
+  }
+  function listById(id){
+    return lists.find(l=>l.id===id)
+        || floveLists.find(l=>l.id===id)
+        || floveLegacyLists.find(l=>l.id===id);
+  }
+  function activeLayer(){ return floveMode ? 'flove' : 'user'; }
+  function currentSlotCount(){ return MODES[currentMode()]?.slots || 5; }
+  function subsForCategory(cat){ return FLOVE_CATEGORY_SUBS[cat] || []; }
+  function categoryHasSubFilter(cat){
+    return subsForCategory(cat).some(s=>appliedSubs.has(s.key));
+  }
+  function visibleLists(){
+    if(!floveMode) return lists;
+    return floveLists.filter(L=>{
+      if(!SUPPORTED.has(L.items.length)) return false;
+      if(appliedCats.size && !appliedCats.has(L.category)) return false;
+      if(appliedSubs.size && categoryHasSubFilter(L.category)){
+        if(!L.sub || !appliedSubs.has(L.sub)) return false;
+      }
+      if(appliedLists.size && !appliedLists.has(L.sourceNum)) return false;
+      if(appliedNums.size && !appliedNums.has(L.items.length)) return false;
+      return true;
+    });
+  }
+
+  const modeRadios = $$('input[name="mode"]');
+  const sidebar = $('#sidebar');
+  const canvas = $('#canvas');
+  const btnSave = $('#btn-save');
+  const btnShare = $('#btn-share');
+  const btnPublish = $('#btn-publish');
+  const jsonDialog = $('#json-dialog');
+  const jsonTitle = $('#json-title');
+  const jsonArea = $('#json-area');
+  const summaryRefs = {
+    user: { head: $('#rank-head-user'), body: $('#summary-user tbody'), title: $('#summary-title-user') },
+    flove: { head: $('#rank-head-flove'), body: $('#summary-flove tbody'), title: $('#summary-title-flove') }
+  };
+  const btnLoadFloves = $('#btn-load-floves');
+  const btnSeeGeometry = $('#btn-see-geometry');
+  const geometryDialog = $('#geometry-dialog');
+
+  const tools = $('#tools');
+  const menuToggle = $('#menu-toggle');
+  const brandWrap = $('.brand-wrap');
+  function setMenu(open){
+    tools.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+  }
+  menuToggle.addEventListener('click', ()=> setMenu(!tools.classList.contains('open')));
+  document.addEventListener('click', ev=>{ if(!brandWrap.contains(ev.target)) setMenu(false); });
+  document.addEventListener('keydown', ev=>{ if(ev.key==='Escape') setMenu(false); });
+  $$('#tools .tool').forEach(b=> b.addEventListener('click', ()=> setMenu(false)));
+
+  const bookWrap = $('#book-wrap');
+  const bookBtn = $('#book-btn');
+  const bookMenu = $('#book-menu');
+  const bookLists = $('#book-lists');
+  const bookSubs = $('#book-subs');
+  const bookNums = $('#book-nums');
+  const bookExtra = $('#book-extra');
+  const bookMore = $('#book-more');
+  function bookSources(){
+    const map = new Map();
+    floveLists.forEach(L=>{
+      if(!map.has(L.sourceNum)) map.set(L.sourceNum, {
+        num: L.sourceNum,
+        label: L.name.split(' · ')[0],
+        category: L.category,
+        sub: L.sub
+      });
+    });
+    return [...map.values()].sort((a,b)=>a.num-b.num);
+  }
+  function renderBookLists(){
+    if(!bookLists) return;
+    bookLists.innerHTML = '';
+    bookSources().forEach(src=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'book-list book-source' + (floveListSel.has(src.num) ? ' active' : '');
+      b.dataset.list = src.num;
+      b.style.setProperty('--cat', FLOVE_SUB_COLOR[src.sub] || FLOVE_CATEGORY_COLOR[src.category] || '#6b7280');
+      b.textContent = src.label;
+      b.addEventListener('click', ()=>{
+        floveListSel.has(src.num) ? floveListSel.delete(src.num) : floveListSel.add(src.num);
+        b.classList.toggle('active', floveListSel.has(src.num));
+        syncBookCats();
+        applyBookFilters();
+      });
+      bookLists.appendChild(b);
+    });
+  }
+  function renderBookSubs(){
+    if(!bookSubs) return;
+    bookSubs.innerHTML = '';
+    const parents = [...floveCats].filter(c=>subsForCategory(c).length);
+    bookSubs.hidden = !parents.length;
+    if(!parents.length) return;
+    parents.forEach(cat=>{
+      const row = document.createElement('div');
+      row.className = 'book-subrow';
+      const parentBtn = document.querySelector(`.book-cat[data-cat="${cat}"]`);
+      if(parentBtn) row.style.marginLeft = Math.max(0, parentBtn.offsetLeft) + 'px';
+      subsForCategory(cat).forEach(s=>{
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'book-list book-sub' + (floveSubs.has(s.key) ? ' active' : '');
+        b.dataset.sub = s.key;
+        b.style.setProperty('--cat', FLOVE_SUB_COLOR[s.key] || FLOVE_CATEGORY_COLOR[cat]);
+        b.textContent = s.label;
+        b.addEventListener('click', ()=>{
+          floveSubs.has(s.key) ? floveSubs.delete(s.key) : floveSubs.add(s.key);
+          b.classList.toggle('active', floveSubs.has(s.key));
+          syncBookCats();
+          applyBookFilters();
+        });
+        row.appendChild(b);
+      });
+      bookSubs.appendChild(row);
+    });
+  }
+  function renderBookNums(){
+    if(!bookNums) return;
+    bookNums.innerHTML = '';
+    MODE_KEYS.map(Number).forEach(n=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'book-list book-num' + (floveNums.has(n) ? ' active' : '');
+      b.dataset.num = n;
+      b.style.setProperty('--cat', 'var(--accent)');
+      b.textContent = n;
+      b.addEventListener('click', ()=>{
+        toggleNumFilter(n, true);
+      });
+      bookNums.appendChild(b);
+    });
+  }
+  function syncBookCats(){
+    const none = floveCats.size===0 && floveSubs.size===0 && floveListSel.size===0 && floveNums.size===0;
+    $$('.book-cat').forEach(b=>{
+      const cat = b.dataset.cat;
+      b.classList.toggle('active', cat==='all' ? none : floveCats.has(cat));
+    });
+    $$('.book-source').forEach(b=>{
+      b.classList.toggle('active', floveListSel.has(Number(b.dataset.list)));
+    });
+    $$('.book-sub').forEach(b=>{
+      b.classList.toggle('active', floveSubs.has(b.dataset.sub));
+    });
+    $$('.book-num').forEach(b=>{
+      b.classList.toggle('active', floveNums.has(Number(b.dataset.num)));
+    });
+  }
+  function resetBookStaged(){
+    floveCats = new Set(appliedCats);
+    floveSubs = new Set(appliedSubs);
+    floveListSel = new Set(appliedLists);
+    floveNums = new Set(appliedNums);
+    renderBookSubs();
+    syncBookCats();
+  }
+  function applyBookFilters(){
+    appliedCats = new Set(floveCats);
+    appliedSubs = new Set(floveSubs);
+    appliedLists = new Set(floveListSel);
+    appliedNums = new Set(floveNums);
+    if(floveMode) buildSidebar();
+    saveState();
+  }
+  function setBookMenu(open){
+    bookMenu.hidden = !open;
+    bookBtn.setAttribute('aria-expanded', String(open));
+    if(open && bookExtra && bookMore){
+      bookExtra.hidden = true;
+      bookMore.textContent = 'More';
+    }
+    resetBookStaged();
+  }
+  bookBtn.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    setMenu(false);
+    setBookMenu(bookMenu.hidden);
+  });
+  if(bookMore) bookMore.addEventListener('click', ()=>{
+    bookExtra.hidden = !bookExtra.hidden;
+    bookMore.textContent = bookExtra.hidden ? 'More' : 'Less';
+  });
+  $$('.book-cat').forEach(b=> b.addEventListener('click', ()=>{
+    const cat = b.dataset.cat;
+    if(cat==='all'){
+      floveCats.clear();
+      floveSubs.clear();
+      floveListSel.clear();
+      floveNums.clear();
+      appliedCats.clear();
+      appliedSubs.clear();
+      appliedLists.clear();
+      appliedNums.clear();
+      renderBookSubs();
+      syncBookCats();
+      if(floveMode) buildSidebar();
+      saveState();
+      setBookMenu(false);
+    } else {
+      if(floveCats.has(cat)){
+        floveCats.delete(cat);
+        subsForCategory(cat).forEach(s=>floveSubs.delete(s.key));
+      } else {
+        floveCats.add(cat);
+      }
+      renderBookSubs();
+      syncBookCats();
+      applyBookFilters();
+      // The sidebar updates immediately; the menu stays open for more picks.
+    }
+  }));
+  document.addEventListener('click', ev=>{ if(!bookWrap.contains(ev.target)) setBookMenu(false); });
+  document.addEventListener('keydown', ev=>{ if(ev.key==='Escape') setBookMenu(false); });
+  $('#tool-about').addEventListener('click', ()=> $('#about-dialog').showModal());
+  const toolWhy = $('#tool-why');
+  if (toolWhy) toolWhy.addEventListener('click', ()=>{
+    const t = $('#start-tour');
+    if (t) t.click();
+  });
+  $('#tool-reset').addEventListener('click', doReset);
+  $('#btn-reset-top').addEventListener('click', doReset);
+  $('#tool-export').addEventListener('click', ()=>openExport());
+  $('#tool-import').addEventListener('click', ()=>openImport());
+  $('#tool-overlay').addEventListener('click', ()=>$('#nav-modal').showModal());
+  $('#tool-rename').addEventListener('click', openRename);
+
+  // placed items set to avoid duplicates in lists
+  const placedSet = new Set(); // key = layer|listId|itemId
+  // Build sidebar
+  function makePill(L, it){
+    const pill = document.createElement('div');
+    pill.className = 'pill';
+    pill.draggable = true;
+    pill.tabIndex = 0;
+    pill.dataset.listId = L.id;
+    pill.dataset.itemId = it.id;
+    pill.textContent = it.label;
+    pill.style.borderColor = L.color;
+    pill.addEventListener('dragstart', ev=>{
+      ev.dataTransfer.setData('text/plain', JSON.stringify({listId:L.id, itemId:it.id}));
+      ev.dataTransfer.effectAllowed = 'move';
+    });
+    return pill;
+  }
+  let pendingOpen = null;
+  function availableCounts(L){
+    if(floveMode && L.sourceNum){
+      const set = new Set(floveLists.filter(x=>x.sourceNum===L.sourceNum).map(x=>x.items.length));
+      return [...set].filter(n=>SUPPORTED.has(n)).sort((a,b)=>a-b);
+    }
+    return MODE_KEYS.map(Number).filter(n=>n<=L.items.length);
+  }
+  function selectListCount(L, n){
+    pendingOpen = { layer: activeLayer(), listId: L.id, sourceNum: L.sourceNum || null, count: n };
+    const r = modeRadios.find(x=>x.value===String(n));
+    if(r){
+      r.checked = true;
+      r.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
+  function toggleNumFilter(n, setMode=true){
+    const add = !floveNums.has(n);
+    // A list has one count: choosing a number replaces the previous number
+    // filter, so lists without that count really disappear.
+    floveNums = add ? new Set([n]) : new Set();
+    appliedNums = new Set(floveNums);
+    syncBookCats();
+    if(add && setMode){
+      const r = modeRadios.find(x=>x.value===String(n));
+      if(r && !r.checked){
+        r.checked = true;
+        r.dispatchEvent(new Event('change',{bubbles:true}));
+        saveState();
+        return;
+      }
+    }
+    if(floveMode) buildSidebar();
+    saveState();
+  }
+  function selectFloveCount(L, n){
+    if(floveNums.has(n)){
+      pendingOpen = null;
+      toggleNumFilter(n, false);
+      return;
+    }
+    pendingOpen = { layer: activeLayer(), listId: L.id, sourceNum: L.sourceNum || null, count: n };
+    toggleNumFilter(n, true);
+  }
+  function itemsFor(L, layer, limit=L.items.length){
+    const wrap = document.createElement('div');
+    wrap.className = 'items';
+    wrap.id = `items-${L.id}`;
+    L.items.slice(0, limit).forEach(it=>{
+      if(!placedSet.has(`${layer}|${L.id}|${it.id}`)) wrap.appendChild(makePill(L, it));
+    });
+    return wrap;
+  }
+  function countChipsForUser(L){
+    const box = document.createElement('span');
+    box.className = 'counts';
+    const available = availableCounts(L);
+    MODE_KEYS.map(Number).forEach(n=>{
+      const has = available.includes(n);
+      const active = has && n===Number(currentMode());
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'count-chip' + (has ? ' has-list' : ' is-empty') + (active ? ' active' : '');
+      chip.disabled = !has;
+      chip.setAttribute('aria-pressed', String(active));
+      chip.title = has ? `Show ${n} items from ${L.name}` : `No ${n}-item list for ${L.name}`;
+      chip.textContent = n;
+      if(has) chip.addEventListener('click', ev=>{
+        ev.preventDefault(); ev.stopPropagation();
+        selectListCount(L, n);
+      });
+      box.appendChild(chip);
+    });
+    return box;
+  }
+  function countChipsForSource(allParts, base){
+    const box = document.createElement('span');
+    box.className = 'counts';
+    const counts = new Map();
+    allParts.forEach(p=>counts.set(p.items.length, (counts.get(p.items.length)||0)+1));
+    MODE_KEYS.map(Number).forEach(n=>{
+      const mult = counts.get(n) || 0;
+      const has = mult > 0;
+      const active = has && floveNums.has(n);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'count-chip' + (has ? ' has-list' : ' is-empty') + (active ? ' active' : '');
+      if(mult === 2) chip.classList.add('has-multi-2');
+      else if(mult > 2) chip.classList.add('has-multi-3');
+      chip.setAttribute('aria-pressed', String(active));
+      chip.title = `Filter the ${n}-item lists across the active categories${mult>1 ? ` — ${mult} lists in ${base.name.split(' · ')[0]}` : ''}`;
+      chip.textContent = n;
+      chip.addEventListener('click', ev=>{
+        ev.preventDefault(); ev.stopPropagation();
+        if(has){
+          const rep = allParts.find(p=>p.items.length===n) || base;
+          selectFloveCount(rep, n);
+        } else {
+          pendingOpen = null;
+          toggleNumFilter(n, true);
+        }
+      });
+      box.appendChild(chip);
+    });
+    return box;
+  }
+  function buildUserSidebar(source, layer){
+    source.forEach(L=>{
+      const details = document.createElement('details');
+      details.className = 'list';
+      details.id = `details-${L.id}`;
+      const summary = document.createElement('summary');
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.style.background = L.color;
+      badge.style.color = '#0c0f14';
+      badge.textContent = `${L.icon} ${L.name}`;
+      summary.appendChild(badge);
+      summary.appendChild(countChipsForUser(L));
+      details.appendChild(summary);
+      details.appendChild(itemsFor(L, layer, Math.min(L.items.length, currentSlotCount())));
+      if(pendingOpen && pendingOpen.layer===layer){
+        const sameList = L.id===pendingOpen.listId && L.items.length===pendingOpen.count;
+        if(sameList){ details.open = true; pendingOpen = null; }
+      }
+      sidebar.appendChild(details);
+    });
+  }
+  function buildFloveSidebar(source, layer){
+    const groups = new Map();
+    source.forEach(L=>{
+      if(!groups.has(L.sourceNum)) groups.set(L.sourceNum, []);
+      groups.get(L.sourceNum).push(L);
+    });
+    groups.forEach((parts, srcNum)=>{
+      const allParts = floveLists.filter(x=>x.sourceNum===srcNum && SUPPORTED.has(x.items.length));
+      const base = allParts[0] || parts[0];
+      const details = document.createElement('details');
+      details.className = 'list flove-group';
+      details.id = `details-flove-${String(srcNum).padStart(2,'0')}`;
+      const summary = document.createElement('summary');
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.style.background = base.color;
+      badge.style.color = '#0c0f14';
+      badge.textContent = `${base.icon} ${base.name.split(' · ')[0]}`;
+      summary.appendChild(badge);
+      if(base.categoryLabel){
+        const cat = document.createElement('span');
+        cat.className = 'list-cat';
+        cat.textContent = base.categoryLabel;
+        cat.style.borderColor = base.color;
+        cat.style.color = base.color;
+        summary.appendChild(cat);
+      }
+      summary.appendChild(countChipsForSource(allParts, base));
+      details.appendChild(summary);
+
+      const body = document.createElement('div');
+      body.className = 'subchapters';
+      const hasSubs = allParts.length > 1;
+      if(hasSubs){
+        parts.forEach(part=>{
+          const sub = document.createElement('details');
+          sub.className = 'sublist';
+          sub.id = `details-${part.id}`;
+          const subSum = document.createElement('summary');
+          const baseLabel = base.name.split(' · ')[0];
+          let suffix = part.name.slice(baseLabel.length).replace(/^ · /, '').trim();
+          if(!suffix) suffix = part.part || 'list';
+          const name = document.createElement('span');
+          name.className = 'sub-name';
+          name.textContent = suffix;
+          const count = document.createElement('span');
+          count.className = 'sub-count';
+          count.textContent = `${part.items.length} items`;
+          subSum.appendChild(name);
+          subSum.appendChild(count);
+          sub.appendChild(subSum);
+          sub.appendChild(itemsFor(part, layer, part.items.length));
+          if(pendingOpen && pendingOpen.layer===layer && pendingOpen.sourceNum===srcNum
+             && part.items.length===pendingOpen.count){
+            sub.open = true;
+          }
+          body.appendChild(sub);
+        });
+      } else {
+        body.appendChild(itemsFor(parts[0], layer, parts[0].items.length));
+      }
+      details.appendChild(body);
+      const wanted = pendingOpen && pendingOpen.layer===layer && pendingOpen.sourceNum===srcNum;
+      details.open = hasSubs || floveNums.size>0 || !!wanted;
+      if(wanted) pendingOpen = null;
+      sidebar.appendChild(details);
+    });
+  }
+  function buildSidebar(){
+    sidebar.innerHTML = '';
+    const layer = activeLayer();
+    const source = visibleLists();
+    if(floveMode && !source.length){
+      const note = document.createElement('p');
+      note.className = 'empty-note';
+      note.textContent = 'No flove lists match these category, sub, number and list filters.';
+      sidebar.appendChild(note);
+      return;
+    }
+    if(floveMode) buildFloveSidebar(source, layer);
+    else buildUserSidebar(source, layer);
+  }
+  function removePillFromSidebar(listId, itemId){
+    const pill = $(`.pill[data-list-id="${listId}"][data-item-id="${itemId}"]`);
+    if(pill) pill.remove();
+  }
+  function removePlacedPillsFromSidebar(){
+    const layer = activeLayer();
+    placements.filter(p=>p.layer===layer).forEach(p=> removePillFromSidebar(p.listId, p.itemId));
+  }
+
+  // Geometry helpers
+  function rect(el){ return el.getBoundingClientRect(); }
+  function canvasRect(){ return rect(canvas); }
+  function boxRect(){ return rect($('#square')); }
+  function squareBox(){
+    const r = boxRect(), c = canvasRect();
+    return { left:r.left-c.left, right:r.right-c.left, top:r.top-c.top, bottom:r.bottom-c.top, width:r.width, height:r.height };
+  }
+  function corner(which){
+    const r = boxRect(); const c = canvasRect();
+    const x = {nw:r.left, ne:r.right, se:r.right, sw:r.left}[which]-c.left;
+    const y = {nw:r.top,  ne:r.top,   se:r.bottom, sw:r.bottom}[which]-c.top;
+    return {x,y};
+  }
+  function center(){ const c = canvasRect(); return {x:c.width/2, y:c.height/2}; }
+  function centerOffset(dx,dy){ const c=canvasRect(); return {x:c.width/2+dx*c.width, y:c.height/2+dy*c.height}; }
+  function polarityPoint(side){
+    const b = squareBox();
+    return {x:b.left + b.width*(side==='l'?0.25:0.75), y:b.top + b.height/2};
+  }
+  function triPoint(which){
+    const b = squareBox();
+    // Triangle sits on the middle half of the square: apex 3/4 up,
+    // base vertices at the half-height marks.
+    if(which==='top') return {x:b.left+b.width/2, y:b.top + b.height*0.25};
+    return {x:b.left + b.width*(which==='bl'?0.25:0.75), y:b.top + b.height*0.75};
+  }
+  function boardBox(){
+    const b = squareBox();
+    if(currentMode()==='12' && full12Half){
+      // Upper half of the square, split by a horizontal midline.
+      return {left:b.left, right:b.right, top:b.top, bottom:b.top+b.height/2, width:b.width, height:b.height/2};
+    }
+    return b;
+  }
+  function boardCorner(which){
+    const b = boardBox();
+    return {
+      x: {nw:b.left, ne:b.right, se:b.right, sw:b.left}[which],
+      y: {nw:b.top,  ne:b.top,   se:b.bottom, sw:b.bottom}[which]
+    };
+  }
+  function boardCenter(){
+    const b = boardBox();
+    return {x:b.left+b.width/2, y:b.top+b.height/2};
+  }
+  function edgeHalf(side, half){
+    const b = boardBox();
+    const w = b.width, h = b.height;
+    if(side==='n' || side==='s'){
+      const y = side==='n' ? b.top : b.bottom;
+      const mid = half==='a' ? b.left + w*0.25 : b.left + w*0.75;
+      return {x:mid,y,width:w/2,rot:0};
+    }else{
+      const x = side==='e' ? b.right : b.left;
+      const mid = half==='a' ? b.top + h*0.25 : b.top + h*0.75;
+      return {x,y:mid,width:h/2,rot:90};
+    }
+  }
+  function diagHalf(which, half){
+    const a = which==='a' ? boardCorner('nw') : boardCorner('ne');
+    const b = which==='a' ? boardCorner('se') : boardCorner('sw');
+    const mid = boardCenter();
+    const start = (half==='a') ? a : mid;
+    const end   = (half==='a') ? mid : b;
+    return lineBetween(start,end);
+  }
+  function lineBetween(p1,p2){
+    const dx=p2.x-p1.x, dy=p2.y-p1.y;
+    const cx=(p1.x+p2.x)/2, cy=(p1.y+p2.y)/2;
+    const ang = Math.atan2(dy,dx)*180/Math.PI;
+    const dist = Math.hypot(dx,dy);
+    return {x:cx,y:cy,width:dist,rot:ang};
+  }
+  function axisEnd(side){
+    const c = canvasRect(); const padX=c.width*0.06, padY=c.height*0.06;
+    return {
+      n:{x:c.width/2,y:padY}, s:{x:c.width/2,y:c.height-padY},
+      e:{x:c.width-padX,y:c.height/2}, w:{x:padX,y:c.height/2},
+    }[side];
+  }
+  function axisToCorner(side, cornerKey){
+    return lineBetween(axisEnd(side), corner(cornerKey));
+  }
+
+  // Targets meta. modes:[] means legacy-only (shown in See Geometry, never droppable).
+  const targets = {
+    'polarity-l': {modes:['2'], label:'left half',  pos:()=>polarityPoint('l'), kind:'point'},
+    'polarity-r': {modes:['2'], label:'right half', pos:()=>polarityPoint('r'), kind:'point'},
+    'tri-bl':     {modes:['3'], label:'triangle bottom-left',  pos:()=>triPoint('bl'), kind:'point'},
+    'tri-top':    {modes:['3'], label:'triangle top',          pos:()=>triPoint('top'), kind:'point'},
+    'tri-br':     {modes:['3'], label:'triangle bottom-right', pos:()=>triPoint('br'), kind:'point'},
+
+    'vertex-nw': {modes:['5','7'], label:'top-left',     pos:()=>corner('nw'), kind:'point'},
+    'vertex-ne': {modes:['5','7'], label:'top-right',    pos:()=>corner('ne'), kind:'point'},
+    'vertex-se': {modes:['5','7'], label:'bottom-right', pos:()=>corner('se'), kind:'point'},
+    'vertex-sw': {modes:['5','7'], label:'bottom-left',  pos:()=>corner('sw'), kind:'point'},
+    'center':    {modes:['5','7'], label:'centre', pos:()=>center(), kind:'point'},
+    'center-up':   {modes:[], label:'centre up',   pos:()=>centerOffset(0,-0.22), kind:'point'},
+    'center-down': {modes:[], label:'centre down', pos:()=>centerOffset(0, 0.22), kind:'point'},
+    'midline-l': {modes:['7'], label:'left midline',  pos:()=>centerOffset(-0.18, 0), kind:'point'},
+    'midline-r': {modes:['7'], label:'right midline', pos:()=>centerOffset( 0.18, 0), kind:'point'},
+
+    'axis-n': {modes:['4'], label:'north', pos:()=>axisEnd('n'), kind:'point'},
+    'axis-s': {modes:['4'], label:'south', pos:()=>axisEnd('s'), kind:'point'},
+    'axis-e': {modes:['4'], label:'east',  pos:()=>axisEnd('e'), kind:'point'},
+    'axis-w': {modes:['4'], label:'west',  pos:()=>axisEnd('w'), kind:'point'},
+
+    'edge-n-a': {modes:['12'], label:'top-left half',     pos:()=>edgeHalf('n','a'), kind:'line'},
+    'edge-n-b': {modes:['12'], label:'top-right half',    pos:()=>edgeHalf('n','b'), kind:'line'},
+    'edge-e-a': {modes:['12'], label:'right-top half',    pos:()=>edgeHalf('e','a'), kind:'line'},
+    'edge-e-b': {modes:['12'], label:'right-bottom half', pos:()=>edgeHalf('e','b'), kind:'line'},
+    'edge-s-a': {modes:['12'], label:'bottom-left half',  pos:()=>edgeHalf('s','a'), kind:'line'},
+    'edge-s-b': {modes:['12'], label:'bottom-right half', pos:()=>edgeHalf('s','b'), kind:'line'},
+    'edge-w-a': {modes:['12'], label:'left-top half',     pos:()=>edgeHalf('w','a'), kind:'line'},
+    'edge-w-b': {modes:['12'], label:'left-bottom half',  pos:()=>edgeHalf('w','b'), kind:'line'},
+
+    'diag-nw-se-a': {modes:['12'], label:'diag nw-centre', pos:()=>diagHalf('a','a'), kind:'line'},
+    'diag-nw-se-b': {modes:['12'], label:'diag centre-se', pos:()=>diagHalf('a','b'), kind:'line'},
+    'diag-ne-sw-a': {modes:['12'], label:'diag ne-centre', pos:()=>diagHalf('b','a'), kind:'line'},
+    'diag-ne-sw-b': {modes:['12'], label:'diag centre-sw', pos:()=>diagHalf('b','b'), kind:'line'},
+    'diag-left-ur': {modes:[], label:'diag west-ne',   pos:()=>axisToCorner('w','ne'), kind:'line'},
+    'diag-left-dr': {modes:[], label:'diag west-se',   pos:()=>axisToCorner('w','se'), kind:'line'},
+    'diag-right-ul':{modes:[], label:'diag east-nw',   pos:()=>axisToCorner('e','nw'), kind:'line'},
+    'diag-right-dl':{modes:[], label:'diag east-sw',   pos:()=>axisToCorner('e','sw'), kind:'line'}
+  };
+
+  // placements
+  let placements = []; // {id,layer,listId,itemId,itemLabel,targetId,mode}
+
+  function setupTargets(){
+    $$('.target', canvas).forEach(t=>{
+      t.addEventListener('dragover', ev=>{ev.preventDefault(); t.classList.add('highlight');});
+      t.addEventListener('dragleave', ()=>t.classList.remove('highlight'));
+      t.addEventListener('drop', ev=>{
+        ev.preventDefault(); t.classList.remove('highlight');
+        let data; try{ data = JSON.parse(ev.dataTransfer.getData('text/plain')); }catch{}
+        if(!data) return;
+        const id = t.id;
+        if(!isTargetVisible(id)){ t.classList.add('shake'); setTimeout(()=>t.classList.remove('shake'),280); return; }
+        const L = listById(data.listId);
+        const it = L?.items.find(x=>x.id===data.itemId);
+        if(!L||!it) return;
+        const layer = activeLayer();
+        const key = `${layer}|${L.id}|${it.id}`;
+        if(placedSet.has(key)) return;
+        const mode = currentMode();
+        const pid = `${key}|${id}|${Date.now()}`;
+        placements.push({ id:pid, layer, listId:L.id, itemId:it.id, itemLabel:it.label, targetId:id, mode });
+        placedSet.add(key);
+        removePillFromSidebar(L.id, it.id);
+        rebuildStacks(); rebuildTable(); saveState();
+      });
+    });
+  }
+
+  function currentMode(){
+    const v = (modeRadios.find(r=>r.checked)||{}).value;
+    return MODES[v] ? v : '5';
+  }
+  function currentGeometry(){ return MODES[currentMode()].geometry; }
+  function isTargetVisible(id){
+    const meta = targets[id];
+    return !!meta && meta.modes.includes(currentMode());
+  }
+
+  function placeTargets(){
+    const geo = currentGeometry();
+    const squareOn = geo==='square' || geo==='polarity' || geo==='triangle';
+    $('#square').hidden = !squareOn;
+    $('#axis-h').hidden = geo!=='axis';
+    $('#axis-v').hidden = geo!=='axis';
+    const half12 = currentMode()==='12' && full12Half;
+    $('#half-divider').hidden = geo!=='polarity';
+    $('#half-h-divider').hidden = !half12;
+    $('#half-square').hidden = geo!=='triangle';
+    const mini = $('#btn-12-half');
+    if(mini){
+      mini.hidden = currentMode()!=='12';
+      mini.setAttribute('aria-pressed', String(full12Half));
+    }
+
+    $$('.target', canvas).forEach(el=>{
+      const id = el.id; const meta = targets[id];
+      if(!meta || !isTargetVisible(id)){ el.style.display='none'; return; }
+      el.style.display='block';
+      const p = meta.pos();
+      if(meta.kind==='point'){
+        el.style.left = p.x+'px'; el.style.top=p.y+'px';
+        el.style.width='90px'; el.style.height='36px'; el.style.transform='translate(-50%,-50%)';
+      }else{
+        el.style.left = p.x+'px'; el.style.top=p.y+'px';
+        el.style.width = (p.width)+'px';
+        el.style.height = '24px';
+        el.style.transform = `translate(-50%,-50%) rotate(${p.rot||0}deg)`;
+      }
+    });
+
+    rebuildStacks();
+  }
+
+  // Stacks positioning with offsets to avoid overlap
+  function listNumber(listId){
+    const m = String(listId||'').match(/(?:list|flove)-(\d+)/);
+    return m ? parseInt(m[1],10) : 999;
+  }
+  function stackOffsetFor(targetId){
+    if(targetId==='polarity-l') return {dx:-18, dy:18};
+    if(targetId==='polarity-r') return {dx: 18, dy:18};
+    if(targetId==='tri-top') return {dx: 0, dy:24};
+    if(targetId==='tri-bl') return {dx:-14, dy:-40};
+    if(targetId==='tri-br') return {dx: 14, dy:-40};
+    if(targetId==='vertex-nw') return {dx: 0, dy:18};
+    if(targetId==='vertex-ne') return {dx: 0, dy:18};
+    if(targetId==='vertex-sw') return {dx: 0, dy:-40};
+    if(targetId==='vertex-se') return {dx: 0, dy:-40};
+    if(targetId==='center-up') return {dx:0, dy:18};
+    if(targetId==='center-down') return {dx:0, dy:-40};
+    if(targetId.startsWith('edge-n')) return {dx: targetId.endsWith('-a') ? -40 : 40, dy: 28};
+    if(targetId.startsWith('edge-s')) return {dx: targetId.endsWith('-a') ? -40 : 40, dy: -40};
+    if(targetId.startsWith('edge-e')) return {dx: -40, dy: targetId.endsWith('-a') ? -30 : 30};
+    if(targetId.startsWith('edge-w')) return {dx:  40, dy: targetId.endsWith('-a') ? -30 : 30};
+    if(targetId==='diag-nw-se-a') return {dx: 24, dy: 24};
+    if(targetId==='diag-nw-se-b') return {dx: -24, dy: -24};
+    if(targetId==='diag-ne-sw-a') return {dx: -24, dy: 24};
+    if(targetId==='diag-ne-sw-b') return {dx: 24, dy: -24};
+    if(targetId.startsWith('diag-left')) return {dx: 18, dy: 0};
+    if(targetId.startsWith('diag-right'))return {dx: -18, dy: 0};
+    if(targetId==='axis-w') return {dx: 24, dy: 0};
+    if(targetId==='axis-e') return {dx: -24, dy: 0};
+    if(targetId==='axis-n') return {dx: 0, dy: 24};
+    if(targetId==='axis-s') return {dx: 0, dy: -24};
+    return {dx:0, dy:18};
+  }
+  function rebuildStacks(){
+    $$('.stack', canvas).forEach(s=>s.remove());
+    let maxBottom = 0;
+    const byTarget = placements.reduce((acc,p)=>((acc[p.targetId]||(acc[p.targetId]=[])).push(p),acc),{});
+    Object.entries(byTarget).forEach(([tid, arr])=>{
+      if(!isTargetVisible(tid)) return;
+      const el = $('#'+tid); if(!el || el.style.display==='none') return;
+      const b = el.getBoundingClientRect();
+      const c = canvas.getBoundingClientRect();
+      const {dx,dy} = stackOffsetFor(tid);
+      const stack = document.createElement('div');
+      stack.className='stack';
+      stack.style.left = (b.left - c.left + dx) + 'px';
+      const baseY = b.top - c.top;
+      stack.style.top = (baseY + dy) + 'px';
+      arr.sort((a,b)=> (a.layer==='user'?0:1) - (b.layer==='user'?0:1) || listNumber(a.listId)-listNumber(b.listId));
+      arr.forEach(p=>{
+        const L = listById(p.listId);
+        const chip = document.createElement('div');
+        chip.className = `chip layer-${p.layer}`;
+        chip.textContent = `${p.layer==='flove' ? '✦ ' : ''}${L ? L.icon+' ' : ''}${p.itemLabel}`;
+        if(L) chip.style.borderColor = L.color;
+        stack.appendChild(chip);
+      });
+      canvas.appendChild(stack);
+      maxBottom = Math.max(maxBottom, (baseY+dy) + stack.getBoundingClientRect().height);
+    });
+    const needed = Math.max(640, maxBottom + 60);
+    canvas.style.minHeight = needed + 'px';
+  }
+
+  function rankForTarget(tid, mode=currentMode()){
+    const order = MODES[mode]?.targets || [];
+    const idx = order.indexOf(tid);
+    return idx>=0 ? idx+1 : 999;
+  }
+  function slotLabel(tid){ return targets[tid]?.label || tid; }
+
+  // Ranks tables: one independent summary per layer
+  function rebuildTable(){
+    ['user','flove'].forEach(layer=>{
+      const ref = summaryRefs[layer];
+      ref.body.innerHTML='';
+      const rows = placements.filter(pl=>pl.layer===layer).map(pl=>{
+        const mode = MODES[pl.mode] ? pl.mode : currentMode();
+        return { pl, mode, rank: rankForTarget(pl.targetId, mode), L: listById(pl.listId) };
+      });
+      const modeIndex = m => {
+        const i = MODE_KEYS.indexOf(String(m));
+        return i<0 ? 999 : i;
+      };
+      rows.sort((a,b)=> modeIndex(a.mode)-modeIndex(b.mode) || a.rank-b.rank || listNumber(a.pl.listId)-listNumber(b.pl.listId) || a.pl.itemLabel.localeCompare(b.pl.itemLabel));
+      const n = currentSlotCount();
+      ref.title.innerHTML = `${layer==='user'?'Your items':'Floves'} <span class="sub">· ${rows.length} placed${layer==='flove'?` · mode ${currentMode()} (${n} slots)`:''}</span>`;
+      if(!rows.length){
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6; td.className='empty-note'; td.textContent='No placements yet.';
+        tr.appendChild(td); ref.body.appendChild(tr); return;
+      }
+      let lastMode = null;
+      rows.forEach(({pl, mode, rank, L})=>{
+        if(mode!==lastMode){
+          lastMode = mode;
+          const groupCount = rows.filter(r=>r.mode===mode).length;
+          const gtr = document.createElement('tr');
+          gtr.className = 'summary-mode-row';
+          const gtd = document.createElement('td');
+          gtd.colSpan = 6;
+          gtd.textContent = `${MODES[mode]?.short || mode} · ${groupCount} selected`;
+          gtr.appendChild(gtd);
+          ref.body.appendChild(gtr);
+        }
+        const tr = document.createElement('tr');
+        const vals = [
+          `${pl.layer==='flove'?'✦ ':''}${pl.itemLabel}`,
+          L ? `${L.icon} ${L.name}` : pl.listId,
+          L ? L.items.length : '',
+          MODES[mode]?.short || mode,
+          slotLabel(pl.targetId),
+          rank>=999 ? '—' : rank
+        ];
+        vals.forEach((v,i)=>{
+          const td = document.createElement('td');
+          td.textContent = v;
+          if(i===0 && L) td.style.borderLeft = `3px solid ${L.color}`;
+          tr.appendChild(td);
+        });
+        ref.body.appendChild(tr);
+      });
+    });
+  }
+
+  // Persistence / share
+  function resolveMode(s){
+    if(s && MODES[String(s.mode||'')]) return String(s.mode);
+    if(s && s.shape==='axis') return '4';
+    if(s && s.mode==='mini') return '5';
+    if(s && s.mode==='medium') return '7';
+    if(s && s.mode==='full') return '12';
+    return '5';
+  }
+  function saveNamesMap(){ localStorage.setItem(NAMES_KEY, JSON.stringify(namesMap)); }
+  function saveState(){
+    const state = {
+      version:STATE_VERSION, mode: currentMode(), floveMode,
+      floveCats:[...appliedCats], floveSubs:[...appliedSubs],
+      floveListSel:[...appliedLists], floveNums:[...appliedNums],
+      full12Half, placements, placed:Array.from(placedSet)
+    };
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  }
+  function loadState(){
+    const raw = localStorage.getItem(STATE_KEY);
+    if(!raw) return;
+    try{
+      const s = JSON.parse(raw);
+      const mode = resolveMode(s);
+      modeRadios.forEach(r=> r.checked = (r.value===mode));
+      floveMode = s.floveMode !== undefined ? !!s.floveMode : s.active==='flove';
+      const rawCats = Array.isArray(s.floveCats) ? s.floveCats
+        : (s.floveFilter && s.floveFilter!=='all' ? [s.floveFilter] : []);
+      const cats = rawCats.filter(c=>FLOVE_PARENT_CATS.includes(c));
+      const subs = new Set(Array.isArray(s.floveSubs) ? s.floveSubs : []);
+      if(rawCats.includes('economy')){ cats.push('psychosocial'); subs.add('economy'); }
+      floveCats = new Set(cats);
+      floveSubs = subs;
+      floveListSel = new Set((Array.isArray(s.floveListSel) ? s.floveListSel : []).map(Number));
+      const savedNums = (Array.isArray(s.floveNums) ? s.floveNums : []).map(Number);
+      floveNums = new Set(savedNums.slice(-1));
+      if(floveNums.size && !floveNums.has(Number(mode))){
+        // The saved mode is the newest number selection; drop a stale filter.
+        floveNums = new Set([Number(mode)]);
+      }
+      appliedCats = new Set(floveCats);
+      appliedSubs = new Set(floveSubs);
+      appliedLists = new Set(floveListSel);
+      appliedNums = new Set(floveNums);
+      if(floveMode && floveNums.size){
+        const savedNum = String([...floveNums][0]);
+        modeRadios.forEach(r=> r.checked = r.value===savedNum);
+      }
+      full12Half = !!s.full12Half;
+      const imported = [];
+      if(s.layers && typeof s.layers==='object'){
+        ['user','flove'].forEach(layer=>{
+          (Array.isArray(s.layers[layer])?s.layers[layer]:[]).forEach(p=>imported.push({...p, layer}));
+        });
+      }else if(Array.isArray(s.placements)){
+        s.placements.forEach(p=>imported.push({...p, layer:p.layer==='flove'?'flove':'user'}));
+      }
+      imported.forEach(p=>{ p.mode = resolveMode({ mode: p.mode || mode, shape:s.shape }); });
+      placements = imported;
+      placedSet.clear();
+      placements.forEach(p=>placedSet.add(`${p.layer}|${p.listId}|${p.itemId}`));
+    }catch{}
+  }
+  function exportState(){
+    const layers = { user: [], flove: [] };
+    placements.forEach(p=>{ (layers[p.layer]||(layers[p.layer]=[])).push(p); });
+    return { version:STATE_VERSION, mode: currentMode(), active: activeLayer(), floveCats:[...appliedCats], floveSubs:[...appliedSubs], floveListSel:[...appliedLists], floveNums:[...appliedNums], full12Half, layers };
+  }
+  function openExport(){
+    jsonTitle.textContent='Export JSON';
+    jsonArea.value=JSON.stringify(exportState(),null,2);
+    jsonDialog.showModal();
+    $('#json-copy').onclick = ()=>navigator.clipboard.writeText(jsonArea.value);
+  }
+  function openImport(){
+    jsonTitle.textContent='Import JSON (paste below)';
+    jsonArea.value=''; jsonDialog.showModal();
+    jsonDialog.addEventListener('close', ()=>{
+      const t = jsonArea.value.trim(); if(!t) return;
+      try{
+        const s = JSON.parse(t);
+        const mode = resolveMode(s);
+        modeRadios.forEach(r=> r.checked = (r.value===mode));
+        floveMode = s.floveMode !== undefined ? !!s.floveMode : s.active==='flove';
+        const rawCats = Array.isArray(s.floveCats) ? s.floveCats
+          : (s.floveFilter && s.floveFilter!=='all' ? [s.floveFilter] : []);
+        const cats = rawCats.filter(c=>FLOVE_PARENT_CATS.includes(c));
+        const subs = new Set(Array.isArray(s.floveSubs) ? s.floveSubs : []);
+        if(rawCats.includes('economy')){ cats.push('psychosocial'); subs.add('economy'); }
+        floveCats = new Set(cats);
+        floveSubs = subs;
+        floveListSel = new Set((Array.isArray(s.floveListSel) ? s.floveListSel : []).map(Number));
+        const savedNums = (Array.isArray(s.floveNums) ? s.floveNums : []).map(Number);
+      floveNums = new Set(savedNums.slice(-1));
+        appliedCats = new Set(floveCats);
+        appliedSubs = new Set(floveSubs);
+        appliedLists = new Set(floveListSel);
+        appliedNums = new Set(floveNums);
+        full12Half = !!s.full12Half;
+        const imported = [];
+        if(s.layers && typeof s.layers==='object'){
+          ['user','flove'].forEach(layer=>{
+            (Array.isArray(s.layers[layer])?s.layers[layer]:[]).forEach(p=>imported.push({...p, layer}));
+          });
+        }else if(Array.isArray(s.placements)){
+          s.placements.forEach(p=>imported.push({...p, layer:p.layer==='flove'?'flove':'user'}));
+        }
+        imported.forEach(p=>{ p.mode = resolveMode({ mode: p.mode || mode, shape:s.shape }); });
+        placements = imported;
+        placedSet.clear(); placements.forEach(p=> placedSet.add(`${p.layer}|${p.listId}|${p.itemId}`));
+        syncBookCats();
+        updateLoadFlovesButton();
+        buildSidebar(); removePlacedPillsFromSidebar();
+        placeTargets(); rebuildTable(); saveState();
+      }catch{ alert('Invalid JSON'); }
+    }, {once:true});
+  }
+
+  // Rename items UX
+  function openRename(){
+    const dlg = $('#rename-dialog');
+    const body = $('#rename-body');
+    body.innerHTML = '';
+    visibleLists().forEach(L=>{
+      const det = document.createElement('details');
+      det.className='rename-group';
+      const sum = document.createElement('summary');
+      sum.textContent = `${L.icon} ${L.name} (${L.items.length})`;
+      det.appendChild(sum);
+      const wrap = document.createElement('div');
+      wrap.className='rename-list';
+      L.items.forEach(it=>{
+        const key = `${L.id}|${it.id}`;
+        const label = document.createElement('label');
+        const span = document.createElement('span'); span.textContent = it.id.split('-').slice(-1)[0];
+        span.style.opacity = '.65';
+        const input = document.createElement('input');
+        input.value = it.label;
+        input.dataset.key = key;
+        label.appendChild(span);
+        label.appendChild(input);
+        wrap.appendChild(label);
+      });
+      det.appendChild(wrap);
+      body.appendChild(det);
+    });
+    dlg.showModal();
+    $('#rename-apply').onclick = ()=>{
+      const updatePlaced = $('#apply-to-placed').checked;
+      $$('#rename-body input').forEach(inp=>{
+        const key = inp.dataset.key;
+        const val = inp.value.trim();
+        if(val){
+          namesMap[key] = val;
+          const [listId,itemId] = key.split('|');
+          const L = listById(listId);
+          const it = L?.items.find(i=>i.id===itemId);
+          if(it) it.label = val;
+          if(updatePlaced){
+            placements.forEach(p=>{
+              if(p.listId===listId && p.itemId===itemId) p.itemLabel = val;
+            });
+          }
+        }
+      });
+      saveNamesMap();
+      buildSidebar(); removePlacedPillsFromSidebar();
+      rebuildStacks(); rebuildTable(); saveState();
+      dlg.close();
+    };
+  }
+
+  // Reset
+  function doReset(e){
+    if(e) e.preventDefault();
+    localStorage.removeItem(STATE_KEY);
+    placements = [];
+    placedSet.clear();
+    floveMode = false;
+    floveCats = new Set();
+    floveSubs = new Set();
+    floveListSel = new Set();
+    floveNums = new Set();
+    appliedCats = new Set();
+    appliedSubs = new Set();
+    appliedLists = new Set();
+    appliedNums = new Set();
+    full12Half = false;
+    renderBookSubs();
+    syncBookCats();
+    modeRadios.forEach(r=> r.checked = (r.value==='5'));
+    updateLoadFlovesButton();
+    buildSidebar(); placeTargets(); rebuildTable(); saveState();
+  }
+
+  // Buttons
+  btnSave.addEventListener('click', saveState);
+  btnShare.addEventListener('click', ()=>{
+    const text = JSON.stringify(exportState(), null, 2);
+    if(navigator.share){ navigator.share({title:'onty', text}).catch(()=>openExport()); }
+    else openExport();
+  });
+  btnPublish.addEventListener('click', ()=>{
+    const data = exportState();
+    const a = document.createElement('a');
+    const j = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    a.href = URL.createObjectURL(j); a.download='axis-square-state.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    const rankLine = p=>{
+      const L = listById(p.listId);
+      const mode = MODES[p.mode] ? p.mode : currentMode();
+      const rk = rankForTarget(p.targetId, mode);
+      return `${p.itemLabel} — ${L?.name||p.listId} (${L?.items.length||'?'}) @ ${slotLabel(p.targetId)} [mode ${mode}, rank ${rk>=999?'—':rk}]`;
+    };
+    const userText = placements.filter(p=>p.layer==='user').map(rankLine).join('\n') || '(none)';
+    const floveText = placements.filter(p=>p.layer==='flove').map(rankLine).join('\n') || '(none)';
+    const phrases = `ONTY SUMMARY\nMode: ${MODES[currentMode()].label} (${currentSlotCount()} slots)\n\nYOUR ITEMS\n${userText}\n\nFLOVES\n${floveText}\n`;
+    const a2 = document.createElement('a');
+    const t = new Blob([phrases], {type:'text/plain'});
+    a2.href = URL.createObjectURL(t); a2.download='axis-square-summary.txt'; a2.click();
+    setTimeout(()=>URL.revokeObjectURL(a2.href), 1000);
+  });
+
+  // Load floves: swaps the sidebar source and keeps its own placement layer
+  function updateLoadFlovesButton(){
+    btnLoadFloves.setAttribute('aria-pressed', String(floveMode));
+    btnLoadFloves.title = floveMode
+      ? 'Flove lists are shown. Use the book filters or press again to bring back your own items.'
+      : 'Load the preloaded flove lists. Press again to bring back your own items.';
+  }
+  btnLoadFloves.addEventListener('click', ()=>{
+    floveMode = !floveMode;
+    if(floveMode && !floveLists.length) floveLists = parseFloveSource();
+    if(floveMode){
+      applyNamesMap(namesMap, floveLists);
+      applyNamesMap(namesMap, floveLegacyLists);
+      renderBookLists();
+      syncBookCats();
+    }
+    updateLoadFlovesButton();
+    buildSidebar();
+    removePlacedPillsFromSidebar();
+    rebuildStacks();
+    rebuildTable();
+    saveState();
+  });
+
+  modeRadios.forEach(el=> el.addEventListener('change', ()=>{
+    // The mode number is the last number selection, whether floves are on or off.
+    floveNums = new Set([Number(currentMode())]);
+    appliedNums = new Set(floveNums);
+    syncBookCats();
+    buildSidebar();
+    removePlacedPillsFromSidebar();
+    placeTargets();
+    rebuildTable();
+    saveState();
+  }));
+  $('#btn-12-half').addEventListener('click', ()=>{
+    full12Half = !full12Half;
+    placeTargets();
+    saveState();
+  });
+  window.addEventListener('resize', placeTargets);
+
+  // See Geometry: all placements overlaid on one wide board
+  const NORM = (()=>{
+    const L=0.12, R=0.88, T=0.10, B=0.90;
+    const w=R-L, h=B-T;
+    const n = {};
+    n['polarity-l'] = {x:L+w*0.25, y:0.5};
+    n['polarity-r'] = {x:L+w*0.75, y:0.5};
+    n['tri-bl'] = {x:L+w*0.25, y:T+h*0.75};
+    n['tri-top'] = {x:L+w*0.5, y:T+h*0.25};
+    n['tri-br'] = {x:L+w*0.75, y:T+h*0.75};
+    n['vertex-nw'] = {x:L,y:T}; n['vertex-ne'] = {x:R,y:T};
+    n['vertex-se'] = {x:R,y:B}; n['vertex-sw'] = {x:L,y:B};
+    n['center'] = {x:0.5,y:0.5};
+    n['center-up'] = {x:0.5,y:0.28}; n['center-down'] = {x:0.5,y:0.72};
+    n['midline-l'] = {x:0.32,y:0.5}; n['midline-r'] = {x:0.68,y:0.5};
+    n['axis-n'] = {x:0.5,y:0.06}; n['axis-s'] = {x:0.5,y:0.94};
+    n['axis-e'] = {x:0.94,y:0.5}; n['axis-w'] = {x:0.06,y:0.5};
+    n['edge-n-a'] = {x:L+w*0.25,y:T}; n['edge-n-b'] = {x:L+w*0.75,y:T};
+    n['edge-s-a'] = {x:L+w*0.25,y:B}; n['edge-s-b'] = {x:L+w*0.75,y:B};
+    n['edge-e-a'] = {x:R,y:T+h*0.25}; n['edge-e-b'] = {x:R,y:T+h*0.75};
+    n['edge-w-a'] = {x:L,y:T+h*0.25}; n['edge-w-b'] = {x:L,y:T+h*0.75};
+    n['diag-nw-se-a'] = {x:(L+0.5)/2,y:(T+0.5)/2};
+    n['diag-nw-se-b'] = {x:(R+0.5)/2,y:(B+0.5)/2};
+    n['diag-ne-sw-a'] = {x:(R+0.5)/2,y:(T+0.5)/2};
+    n['diag-ne-sw-b'] = {x:(L+0.5)/2,y:(B+0.5)/2};
+    n['diag-left-ur'] = {x:(0.06+R)/2,y:(0.5+T)/2};
+    n['diag-left-dr'] = {x:(0.06+R)/2,y:(0.5+B)/2};
+    n['diag-right-ul'] = {x:(0.94+L)/2,y:(0.5+T)/2};
+    n['diag-right-dl'] = {x:(0.94+L)/2,y:(0.5+B)/2};
+    return n;
+  })();
+  function targetNorm(id){
+    const p = NORM[id] || {x:0.5,y:0.5};
+    if(currentMode()==='12' && full12Half && MODES['12'].targets.includes(id)){
+      const T = 0.10;
+      return {x: p.x, y: T + (p.y - T)/2};
+    }
+    return p;
+  }
+  function renderGeometry(){
+    const dots = $('#geo-dots'), chips = $('#geo-chips');
+    dots.innerHTML=''; chips.innerHTML='';
+    const ids = new Set(Object.keys(targets));
+    placements.forEach(p=> ids.add(p.targetId));
+    const byTarget = placements.reduce((acc,p)=>((acc[p.targetId]||(acc[p.targetId]=[])).push(p),acc),{});
+    ids.forEach(id=>{
+      const pos = targetNorm(id);
+      const dot = document.createElement('i');
+      dot.className = 'geo-dot' + (byTarget[id] ? ' occupied' : '');
+      dot.style.left = (pos.x*100)+'%';
+      dot.style.top = (pos.y*100)+'%';
+      dots.appendChild(dot);
+    });
+    Object.entries(byTarget).forEach(([tid, arr])=>{
+      const pos = targetNorm(tid);
+      const stack = document.createElement('div');
+      stack.className = 'geo-stack' + (pos.y > 0.62 ? ' flip' : '');
+      stack.style.left = (pos.x*100)+'%';
+      stack.style.top = (pos.y*100)+'%';
+      const tx = pos.x < 0.2 ? '0' : pos.x > 0.8 ? '-100%' : '-50%';
+      const ty = pos.y > 0.62 ? '-100%' : '0';
+      stack.style.transform = `translate(${tx},${ty})`;
+      arr.sort((a,b)=> (a.layer==='user'?0:1)-(b.layer==='user'?0:1));
+      arr.forEach(p=>{
+        const L = listById(p.listId);
+        const chip = document.createElement('div');
+        chip.className = `geo-chip layer-${p.layer}`;
+        chip.textContent = `${p.layer==='flove'?'✦ ':''}${p.itemLabel}${L?' · '+L.name:''}`;
+        chip.title = `${slotLabel(p.targetId)} · mode ${p.mode||'?'}`;
+        if(L) chip.style.borderColor = L.color;
+        stack.appendChild(chip);
+      });
+      chips.appendChild(stack);
+    });
+    const userCount = placements.filter(p=>p.layer==='user').length;
+    const floveCount = placements.filter(p=>p.layer==='flove').length;
+    $('#geo-count').textContent = `${placements.length} placement${placements.length===1?'':'s'} · ${userCount} yours · ${floveCount} floves`;
+    $('#geo-empty').classList.toggle('hidden', placements.length>0);
+  }
+  function sizeGeoCross(){
+    const stage = $('#geo-stage');
+    const line = $('.geo-cross-h');
+    if(!stage || !line) return;
+    line.style.width = (stage.clientHeight * 0.9) + 'px';
+  }
+  btnSeeGeometry.addEventListener('click', ()=>{
+    renderGeometry();
+    geometryDialog.showModal();
+    requestAnimationFrame(sizeGeoCross);
+  });
+  window.addEventListener('resize', ()=>{ if(geometryDialog.open) sizeGeoCross(); });
+
+  // Intro tour
+  const TOUR = [
+    {sel:'.brand-wrap', title:'This is onty', text:'Click the logo or the name to open the menu: About, Reset, Rename, Export, Import and the overlay.'},
+    {sel:'.menus', title:'Modes 2 · 3 · 4 · 5 · 7 · 12', text:'Pick the number of slots. 2 is polarity (left/right half), 3 is a triangle, 4 is the axis, and 5, 7 and 12 are square levels.'},
+    {sel:'#sidebar', title:'Your lists', text:'In flove mode the book filters categories, subs, numbers and individual lists. Press Go to apply them, then drag an item onto the board.'},
+    {sel:'#canvas', title:'Place it', text:'Drop the item on a point or a line. It stays there in its list colour and gets a rank.'},
+    {sel:'.table-wrap', title:'The table', text:'Every placement is listed with its list, item count, mode, slot and rank. Both layers are independent.'},
+    {sel:'.geometry-actions', title:'See Geometry', text:'Open a wide view of every selection from both layers, overlaid on the board.'},
+    {sel:'.bottom', title:'Keep it', text:'Save the board in the browser, share it, or publish the state plus a plain-text summary.'}
+  ];
+  const tourEl = $('#tour'), tourSpot = $('#tour-spot'), tourCard = $('#tour-card');
+  const tourTitle = $('#tour-title'), tourText = $('#tour-text'), tourStep = $('#tour-step'), tourNext = $('#tour-next');
+  const tourBack = $('#tour-back');
+  let tourIndex = 0;
+  const clamp = (n,min,max)=> Math.max(min, Math.min(max, n));
+  function placeTour(){
+    const el = $(TOUR[tourIndex].sel); if(!el) return;
+    const r = el.getBoundingClientRect(), pad = 8;
+    tourSpot.style.left = (r.left-pad)+'px';
+    tourSpot.style.top = (r.top-pad)+'px';
+    tourSpot.style.width = (r.width+pad*2)+'px';
+    tourSpot.style.height = (r.height+pad*2)+'px';
+    const vw = innerWidth, vh = innerHeight;
+    const cw = tourCard.offsetWidth, ch = tourCard.offsetHeight;
+    let left, top;
+    if(r.height > vh*0.5){
+      left = vw - cw - 16; top = vh - ch - 16;
+    }else{
+      left = clamp(r.left + r.width/2 - cw/2, 12, vw - cw - 12);
+      top = r.bottom + 14;
+      if(top + ch > vh - 12) top = r.top - ch - 14;
+      top = Math.max(12, top);
+    }
+    tourCard.style.left = left+'px';
+    tourCard.style.top = top+'px';
+  }
+  function showTourStep(i){
+    tourIndex = clamp(i, 0, TOUR.length-1);
+    const step = TOUR[tourIndex];
+    tourTitle.textContent = step.title;
+    tourText.textContent = step.text;
+    tourStep.textContent = `Step ${tourIndex+1} / ${TOUR.length}`;
+    tourNext.textContent = tourIndex===TOUR.length-1 ? 'Done' : 'Next';
+    tourBack.disabled = tourIndex===0;
+    const el = $(step.sel);
+    if(el){
+      const r = el.getBoundingClientRect();
+      const tall = r.height > innerHeight*0.7;
+      if(!tall && (r.top < 70 || r.bottom > innerHeight - 12)) el.scrollIntoView({block:'nearest'});
+    }
+    placeTour();
+    requestAnimationFrame(placeTour);
+  }
+  function startTour(){ tourEl.classList.add('open'); showTourStep(0); tourNext.focus(); }
+  function endTour(){ tourEl.classList.remove('open'); }
+  $('#start-tour').addEventListener('click', ()=>{
+    const dlg = $('#about-dialog'); if(dlg.open) dlg.close();
+    startTour();
+  });
+  tourNext.addEventListener('click', ()=> tourIndex===TOUR.length-1 ? endTour() : showTourStep(tourIndex+1));
+  $('#tour-back').addEventListener('click', ()=> showTourStep(tourIndex-1));
+  $('#tour-skip').addEventListener('click', endTour);
+  window.addEventListener('resize', ()=>{ if(tourEl.classList.contains('open')) placeTour(); });
+  window.addEventListener('scroll', ()=>{ if(tourEl.classList.contains('open')) placeTour(); }, {passive:true});
+  document.addEventListener('keydown', ev=>{
+    if(!tourEl.classList.contains('open')) return;
+    if(ev.key==='Escape') endTour();
+    if(ev.key==='ArrowRight') tourNext.click();
+    if(ev.key==='ArrowLeft') showTourStep(tourIndex-1);
+  });
+
+  // init
+  function init(){
+    floveLists = parseFloveSource();
+    applyNamesMap(namesMap, floveLists);
+    applyNamesMap(namesMap, floveLegacyLists);
+    renderBookLists();
+    renderBookNums();
+    loadState();
+    renderBookSubs();
+    syncBookCats();
+    updateLoadFlovesButton();
+    buildSidebar();
+    removePlacedPillsFromSidebar();
+    setupTargets();
+    placeTargets();
+    rebuildTable();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+})();
+</script>
+
+<script type="text/plain" id="flove-source">
+List 1: Teleology, x3
+Fine, Fatal, Experimental, Random
+
+Good, Bad, Tragic, Comic
+
+
+Extended: Ideal, Worst, Lucky, Boring
+
+
+
+
+List2: Theologies:
+
+Atheism, Pantheism, Monotheism, Pandeism
+
+
+Extended: Compatibilisms: Hard incompatibilism, Soft Incompatibilism, Hard Compatibilism, Soft Compatibilism
+
+
+
+
+List 3: Commands
+Love Now, Love Whole, Cheer past, Glorify party, 
+No envy, No steal, No kill, Be pure, Be honest, Control lust, 
+
+
+Extended: No naive, Be gentle
+
+
+
+
+List 4: Sins
+Pride, Greed, Wrath, Envy, Lust, 
+Gluttony, Sloth, 
+
+Extended: Deceit, Stupid, Treach, Boring, Wishful
+
+
+
+List 5: Time&Space
+Micro, Macro, Past, Now, Future
+
+Extended: Length, Width, Heigth, Time
+
+
+
+
+List 6: Numbers
+0, 1, 2, 3, 4, 5
+
+6, 7, 8, 9, 10, 11, 
+
+12, 13, 14, 15, 16
+
+17, 18, 19, 20, 21
+
+22, 23, 24, 25, 26
+
+27, 29, 31, 37, 41
+
+
+
+
+
+List 7: Linear rating
+0, 1, 2, 3, 4, 5
+
+6, 7, 8, 9, 10, 11, 
+
+12, 13, 14, 15, 16
+
+17, 18, 19, 20, 21
+
+22, 23, 24, 25, 26
+
+27, 29, 31, 37, 41
+
+
+
+
+List 8: Operators
+(The six basic ones)
+
+
+
+
+
+List 9: Logic
+
+Formal, Intuition, Finite, Infinite,
+
+Curiosity, Appliance, Association, Distribution, Conmutation
+
+
+
+List 10: Math
+
+Formal, Intuition, Finite, Infinite,
+
+
+
+
+List 11: Forces
+Gravity, Electromagnetism, Nuclea Strong, Nuclear weak
+
+
+List 12: Bosons
+Higgs, Gluon, Foton, Weak Boson
+
+
+List 13: Particles
+Boson, Meson, Nucleon, Lepton, 
+
+
+List 14: Categories
+Hadron, Polon, Boson, Fermion
+
+
+List 15: Leptons
+1Neutrino, 2Neutrino, 3Neutrino, Electron, Positron
+
+
+List 16: Chemistry
+H2, Silicon, Carbon, Nobles8
+
+
+List 17: Estates
+Plasma, Air, Fire, Earth, Water
+
+
+
+
+List 18: Evo. Bio.
+Sexual Signaling & Availability
+
+Reproductive Quantity & Regularity
+
+Matrifocal Prenatality and Postnatality
+
+Patrilateral Patrilineality and Patrilocality
+
+Life and Fertility Spans 
+
+
+
+
+List 19: Virology
+
+Transformation, Conjugation, Transduction
+
+
+List 20: Biology
+
+MtDNA, Reproduction, Y RNA
+
+Egg, Sperm
+
+Zygot
+
+
+
+List 21: BioBasics
+Homeostasis, Affector, Receptor
+
+Metabolism, Locomotion
+
+
+
+List 22: Systems
+
+Neuroinmune
+
+Inmune, Nervous, Endocrine, Digestive, Excretory
+
+Reproductive, Integumentary, Muscular, Circulatory
+
+Skeletal, Respiratory
+
+
+See more: Lympathic, Somatic, 
+
+
+
+List 23: Senses
+
+View, Hear, Taste, Touch, Smell
+
+
+
+List 24: Tastes
+
+Bitter, Salty, Sweet, Umami, Sour
+
+
+
+List 25: Glands
+
+Adrenal, Pituitary, Hypothalamus, Pancreas, Thymus, Thyroides, Gonads
+
+
+
+
+List 26: Flexible Joints
+
+Ankle left, ankle right, Knee rigth, Knee left, Waist rigth, waist left
+
+Wrist right, Wrist left, Elbow right, Elbow letf, Shoulder left
+
+Shoulder right, Neck
+
+
+
+List 27: Muscular chains
+
+1111, 2222, 3333, 4444, 5555,
+
+6666, 7777, 8888, 9999, aaaa
+
+bbbb, cccc, dddd, eeee, gggg
+
+ffff, hhhh
+
+
+
+List 28: Linguistics
+
+Kinetical, Kinesical, Vocal, Textual, Facial
+
+
+
+List 29: Involuted Linguistics: 
+Dance, Prosody, Singing, Athletism, Acting
+
+
+
+
+List 30: Anthropologies
+
+
+
+List 31: Pathologies
+MANIA, STRANGE, EXCENTRIC, DELIRIUM                    
+TRAUMA, DRAMATIC, ERRATIC, STRESS 
+OBSESSIVE, COMPULSIVE, NEUROSIS, PSICOSIS
+DEPRESSION, ANXIOUS, FEARFUL, SKIZO
+SUICIDE, HURT ONESELF, VIOLENT, PSICHOPATHY
+                                                                       
+
+
+
+
+List 32: Deep Pathologies
+
+Mitomania, Sadism, Masoquism, Paedophilia, Narcissim 
+
+
+
+
+List 33: Sociologies
+
+Media, Militar, Political, Economic, Legal 
+
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fity · FLOVE</title>
+<meta name="description" content="Fity in three depths: Basic, Medium and Advanced.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 12 C 32 22 32 42 20 52 M44 12 C 32 22 32 42 44 52' fill='none' stroke='%23e84057' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{--bg:#faf9f7;--ink:#1e1e1e;--mut:#6b6b6b;--line:#d8d4cc;--card:#fff;--accent:#e84057}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Liberation Serif",serif;display:flex;flex-direction:column;min-height:100vh}
+  header{padding:16px 22px 0;max-width:1180px;width:100%;margin:0 auto}
+  .levels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+  .levels button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 22px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .levels button:hover{border-color:var(--ink)}
+  .levels button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{flex:1;max-width:1180px;width:100%;margin:0 auto;padding:0 22px 18px;min-height:0}
+  .frame-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;height:calc(100vh - 78px);min-height:520px}
+  iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+  @media (max-width:700px){.frame-wrap{height:calc(100vh - 108px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="levels" role="tablist" aria-label="Fity depth">
+    <button type="button" role="tab" id="tab-basic" aria-selected="true" aria-controls="frame" data-src="fity-basic.html">Basic</button>
+    <button type="button" role="tab" id="tab-medium" aria-selected="false" aria-controls="frame" data-src="fity-medium.html">Medium</button>
+    <button type="button" role="tab" id="tab-advanced" aria-selected="false" aria-controls="frame" data-src="fity-advanced.html">Advanced</button>
+  </div>
+</header>
+<main>
+  <div class="frame-wrap">
+    <iframe id="frame" title="Fity Basic" src="fity-basic.html"></iframe>
+  </div>
+</main>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll(".levels button"));
+  const frame = document.getElementById("frame");
+  function show(btn) {
+    tabs.forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+    frame.src = btn.dataset.src;
+    frame.title = "Fity " + btn.textContent;
+    try { history.replaceState(null, "", "#" + btn.textContent.toLowerCase()); } catch (e) {}
+  }
+  tabs.forEach(btn => btn.addEventListener("click", () => show(btn)));
+  const hash = (location.hash || "").replace("#", "").toLowerCase();
+  const initial = tabs.find(b => b.textContent.toLowerCase() === hash);
+  if (initial) show(initial);
+</script>
+</body>
+</html>

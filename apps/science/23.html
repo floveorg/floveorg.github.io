@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!-- flove-app-metadata
+schema: flove-app-metadata/1
+type: standard
+standard: development/standards/frontend/apps/apps.md#app-types
+registry: tools/apps/routing.json
+manifest: flove-fields/1
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math chains · FLOVE</title>
+<meta name="description" content="Build and explore math chains one operation at a time.">
+<style>
+:root{
+  --paper:#f3efe3;
+  --ink:#2b2924;
+  --line:rgba(78,72,58,.42);
+  --tile:#fcfaf2;
+  --lock:#dcd5c4;
+  --red:#b23a2e;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(16px,4vw,44px);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(rgba(120,110,88,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,110,88,.10) 1px,transparent 1px);
+  background-size:26px 26px;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  -webkit-font-smoothing:antialiased;
+}
+.app{width:min(980px,100%)}
+.machine{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  gap:clamp(8px,1.8vw,20px);
+  min-height:clamp(180px,30vh,260px);
+}
+.cell{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.cell.is-hidden{display:none}
+.numgrid{
+  display:grid;
+  grid-template-columns:minmax(52px,64px);
+  gap:9px;
+}
+.tile{
+  appearance:none;
+  border:2px solid var(--line);
+  background:var(--tile);
+  color:var(--ink);
+  border-radius:var(--radius);
+  min-height:clamp(48px,7.4vw,62px);
+  font-family:"Courier New",ui-monospace,monospace;
+  font-size:clamp(1.15rem,3vw,1.5rem);
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  box-shadow:0 2px 0 rgba(60,54,42,.28);
+  transition:transform .07s ease,background .15s ease,box-shadow .07s ease;
+  touch-action:manipulation;
+}
+.tile:hover{background:#fffdf6}
+.tile:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.tile:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tile.op{color:var(--red)}
+.tile.op.power{font-size:clamp(.9rem,2.2vw,1.05rem)}
+.tile.locked{background:var(--lock);cursor:default;box-shadow:none;border-color:rgba(78,72,58,.55)}
+@media (max-width:560px){
+  .numgrid{grid-template-columns:minmax(46px,54px);gap:7px}
+  .tile{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+</style>
+</head>
+<body>
+<h1 class="sr-only">Math chains</h1>
+<main class="app">
+  <section class="machine" aria-label="Math chain">
+    <div class="cell" id="cellA"></div>
+    <div class="cell cell-op is-hidden" id="cellOp"></div>
+    <div class="cell is-hidden" id="cellB"></div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var DIGITS = [2, 3];
+  var OPS = [
+    { k: "+", label: "+", fn: function (a,b){ return a + b; } },
+    { k: "−", label: "−", fn: function (a,b){ return a - b; } },
+    { k: "×", label: "×", fn: function (a,b){ return a * b; } },
+    { k: "÷", label: "÷", fn: function (a,b){ return a / b; } },
+    { k: "^", label: "xʸ", fn: function (a,b){ return Math.pow(a,b); }, power: true }
+  ];
+
+  var state = {
+    phase: "a",     // a → op → b → (result, then back to op)
+    acc: null,      // value carried forward
+    left: null,     // left operand shown in the first cell
+    op: null,       // chosen operator
+    extra: false
+  };
+
+  var cellA = document.getElementById("cellA");
+  var cellOp = document.getElementById("cellOp");
+  var cellB = document.getElementById("cellB");
+
+  function fmt(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    if (!isFinite(n)) return "∞";
+    if (Number.isInteger(n)) return String(n);
+    var r = Math.round(n * 1e9) / 1e9;
+    return String(r);
+  }
+
+  function opDef(k) {
+    for (var i = 0; i < OPS.length; i++) if (OPS[i].k === k) return OPS[i];
+    return null;
+  }
+
+  function makeButton(cls, text, label) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = text;
+    if (label) b.setAttribute("aria-label", label);
+    return b;
+  }
+
+  function renderDigits(cell, onPick) {
+    cell.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "numgrid";
+    DIGITS.forEach(function (d) {
+      var b = makeButton("tile", String(d), "Number " + d);
+      b.addEventListener("click", function () { onPick(d); });
+      grid.appendChild(b);
+    });
+    cell.appendChild(grid);
+  }
+
+  function renderOps() {
+    cellOp.innerHTML = "";
+    var grid = document.createElement("div");
+    grid.className = "numgrid";
+    OPS.forEach(function (o) {
+      if (o.power && !state.extra) return;
+      var b = makeButton("tile op" + (o.power ? " power" : ""), o.label, "Operator " + o.label);
+      b.addEventListener("click", function () { pickOp(o.k); });
+      grid.appendChild(b);
+    });
+    cellOp.appendChild(grid);
+  }
+
+  function render() {
+    // First cell: number grid only at the start, otherwise the locked operand.
+    if (state.phase === "a") {
+      renderDigits(cellA, pickA);
+    } else {
+      cellA.innerHTML = "";
+      var lockedA = makeButton("tile locked", fmt(state.left), "Starting number " + fmt(state.left));
+      lockedA.disabled = true;
+      cellA.appendChild(lockedA);
+    }
+
+    // Operator (middle) cell.
+    if (state.phase === "op") {
+      cellOp.classList.remove("is-hidden");
+      renderOps();
+    } else if (state.phase === "b") {
+      cellOp.classList.remove("is-hidden");
+      cellOp.innerHTML = "";
+      var lockedOp = makeButton("tile op locked", state.op, "Operator " + state.op);
+      lockedOp.disabled = true;
+      cellOp.appendChild(lockedOp);
+    } else {
+      cellOp.classList.add("is-hidden");
+      cellOp.innerHTML = "";
+    }
+
+    // Third cell: number grid while choosing the right operand.
+    if (state.phase === "b") {
+      cellB.classList.remove("is-hidden");
+      renderDigits(cellB, pickB);
+    } else {
+      cellB.classList.add("is-hidden");
+      cellB.innerHTML = "";
+    }
+
+  }
+
+  function focusFirst(cell) {
+    var b = cell.querySelector("button");
+    if (b) {
+      try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
+    }
+  }
+
+  function pickA(d) {
+    state.phase = "op";
+    state.left = d;
+    state.acc = d;
+    state.op = null;
+    render();
+    focusFirst(cellOp);
+  }
+
+  function pickOp(k) {
+    state.phase = "b";
+    state.op = k;
+    render();
+    focusFirst(cellB);
+  }
+
+  function pickB(d) {
+    var def = opDef(state.op);
+    if (!def) return;
+    if (state.op === "÷" && d === 0) return;
+    var before = state.acc;
+    var out = def.fn(before, d);
+    state.acc = out;
+    state.left = out;
+    state.op = null;
+    state.phase = "op";
+    render();
+    focusFirst(cellOp);
+  }
+
+  function reset() {
+    state.phase = "a";
+    state.acc = null;
+    state.left = null;
+    state.op = null;
+    render();
+    focusFirst(cellA);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { reset(); return; }
+    var k = e.key;
+    if (state.phase === "a" && DIGITS.indexOf(Number(k)) !== -1) { pickA(Number(k)); return; }
+    if (state.phase === "b" && DIGITS.indexOf(Number(k)) !== -1) { pickB(Number(k)); return; }
+    if (state.phase === "op") {
+      if (k === "^" && state.extra) { pickOp("^"); return; }
+      var map = { "+": "+", "-": "−", "*": "×", "x": "×", "X": "×", "/": "÷" };
+      if (map[k]) { pickOp(map[k]); }
+    }
+  });
+
+  render();
+})();
+</script>
+<script type="application/json" id="flove-fields">
+{
+  "schema": "flove-fields/1",
+  "app": "23",
+  "status": "complete",
+  "fields": [
+    { "id": "chain", "label": "Chain", "type": "text" },
+    { "id": "start", "label": "Start", "type": "text" },
+    { "id": "result", "label": "Result", "type": "text" }
+  ]
+}
+</script>
+<script>
+/* flove backbone — store, fields and the portrait surface. */
+window.floveStore = window.floveStore || {
+  get: function (key) { try { var v = localStorage.getItem(key); return v == null ? null : JSON.parse(v); } catch (_) { return null; } },
+  set: function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } }
+};
+window.floveFields = window.floveFields || function () {
+  var el = document.getElementById('flove-fields');
+  return el ? JSON.parse(el.textContent) : { schema: 'flove-fields/1', app: '23', fields: [] };
+};
+window.flovePortrait = window.flovePortrait || {
+  get: function () {
+    var a = (document.getElementById('cellA') || {}).textContent || '';
+    var op = (document.getElementById('cellOp') || {}).textContent || '';
+    var b = (document.getElementById('cellB') || {}).textContent || '';
+    a = a.trim(); op = op.trim(); b = b.trim();
+    return {
+      schema: 'flove-portrait/1',
+      app: '23',
+      version: '1.0',
+      generatedAt: new Date().toISOString(),
+      phrase: a ? 'Math chain: ' + a + ' ' + op + ' ' + b : 'No chain yet',
+      rows: [
+        { title: 'Start', items: [a] },
+        { title: 'Result', items: [b] },
+        { title: 'Chain', items: [a ? a + ' ' + op + ' ' + b : ''] }
+      ]
+    };
+  },
+  validate: function (p) { return { ok: !!(p && Array.isArray(p.rows)), errors: p && Array.isArray(p.rows) ? [] : ['rows'] }; },
+  consult: function () { var p = window.flovePortrait.get(); return { schema: 'flove-consult/1', app: p.app, version: p.version, generatedAt: new Date().toISOString(), rows: p.rows }; },
+  download: function () {
+    var blob = new Blob([JSON.stringify(window.flovePortrait.get(), null, 2)], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '23-portrait.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  },
+  share: function () {
+    var file = new File([JSON.stringify(window.flovePortrait.get(), null, 2)], '23-portrait.json', { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: 'Math chains' });
+    return Promise.resolve();
+  },
+  conformance: function () { var p = window.flovePortrait.get(); return { ok: window.flovePortrait.validate(p).ok, app: '23', schema: p.schema, rows: p.rows.length }; }
+};
+</script>
+</body>
+</html>
